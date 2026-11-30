@@ -16650,11 +16650,17 @@ const Individuals = (function(){
     const btn = $('indPickSave');
     btn.disabled = true;
     try{
+      // Talaba individual bosh sahifaga kirishi uchun ID (accessCode) avtomatik yaratiladi
+      const base = String(st.name || 'ind').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6) || 'ind';
+      const mk = () => base + '-' + Math.random().toString(36).slice(2, 6);
+      let accessCode = mk();
+      while(list.some(x => String(x.accessCode || '').trim().toLowerCase() === accessCode)) accessCode = mk();
       const doc = {
         uid: st.id,
         name: st.name || st.email || '',
         email: st.email || '',
         code: st.oquvProgressCode || '',
+        accessCode: accessCode,
         directions: DIRS.map(d => d.id).filter(id => pickDirs.has(id)),
         summary: { came: 0, late: 0, absent: 0, hwDone: 0, hwTotal: 0, paid: 0 },
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
