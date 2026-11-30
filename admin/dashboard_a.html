@@ -6637,6 +6637,127 @@ document.addEventListener('click', async (e) => {
   try { ojLoadPeriods(gid); } catch (err) {}
   openOjProgress(code, sname);
 });
+// ===== Talabani guruhga yoki Individuals'ga biriktirish (ID avtomatik beriladi) =====
+const SP_DIRS = [{ id: 'general', label: 'General English' }, { id: 'cefr', label: 'CEFR' }, { id: 'speaking', label: 'Speaking' }];
+function spAttachModal(){
+  let wrap = document.getElementById('modalSpAttach');
+  if(wrap) return wrap;
+  wrap = document.createElement('div');
+  wrap.className = 'modal-overlay'; wrap.id = 'modalSpAttach'; wrap.hidden = true;
+  wrap.innerHTML =
+    '<div class="modal-box" style="max-width:460px;">' +
+      '<h2 class="modal-title">Talabani biriktirish</h2>' +
+      '<div class="modal-form">' +
+        '<p id="spAttName" style="margin:0 0 12px;font-weight:700;"></p>' +
+        '<div style="display:flex;gap:8px;margin-bottom:14px;">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="spAttModeG">Guruhga</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="spAttModeI">Individualga</button>' +
+        '</div>' +
+        '<div id="spAttPanG">' +
+          '<label style="display:block;font-size:.82rem;font-weight:700;margin-bottom:6px;">O‘quv jarayoni guruhi</label>' +
+          '<select id="spAttSel" style="width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:.9rem;"></select>' +
+          '<p style="font-size:.78rem;color:var(--gray);margin:8px 0 0;">Talaba guruhga qo‘shiladi va unga O‘quv ID avtomatik beriladi.</p>' +
+        '</div>' +
+        '<div id="spAttPanI" hidden>' +
+          '<label style="display:block;font-size:.82rem;font-weight:700;margin-bottom:6px;">Yo‘nalishlar</label>' +
+          '<div id="spAttDirs" style="display:flex;gap:8px;flex-wrap:wrap;"></div>' +
+          '<p style="font-size:.78rem;color:var(--gray);margin:8px 0 0;">Talaba Individuals ro‘yxatiga qo‘shiladi va unga individual ID avtomatik beriladi.</p>' +
+        '</div>' +
+        '<p class="form-error" id="spAttErr" role="alert" hidden></p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn btn-primary" id="spAttSave" type="button">Biriktirish</button>' +
+          '<button class="btn btn-ghost" type="button" onclick="closeModal(\'modalSpAttach\')">Bekor</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(wrap);
+  wrap.addEventListener('click', (e) => { if(e.target === wrap) closeModal('modalSpAttach'); });
+  document.getElementById('spAttModeG').addEventListener('click', () => spAttachMode('g'));
+  document.getElementById('spAttModeI').addEventListener('click', () => spAttachMode('i'));
+  document.getElementById('spAttDirs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-dir]'); if(!b) return;
+    b.classList.toggle('btn-primary'); b.classList.toggle('btn-ghost');
+  });
+  document.getElementById('spAttSave').addEventListener('click', spAttachSave);
+  return wrap;
+}
+let _spAttMode = 'g';
+function spAttachMode(m){
+  _spAttMode = m;
+  document.getElementById('spAttPanG').hidden = m !== 'g';
+  document.getElementById('spAttPanI').hidden = m !== 'i';
+  document.getElementById('spAttModeG').className = 'btn btn-sm ' + (m === 'g' ? 'btn-primary' : 'btn-ghost');
+  document.getElementById('spAttModeI').className = 'btn btn-sm ' + (m === 'i' ? 'btn-primary' : 'btn-ghost');
+}
+async function spAttachOpen(){
+  const S = _spState; if(!S) return;
+  spAttachModal();
+  document.getElementById('spAttName').textContent = S.student.name || S.student.email || '';
+  document.getElementById('spAttErr').hidden = true;
+  document.getElementById('spAttDirs').innerHTML = SP_DIRS.map(d =>
+    '<button type="button" class="btn btn-sm btn-ghost" data-dir="' + d.id + '">' + d.label + '</button>').join('');
+  spAttachMode('g');
+  const sel = document.getElementById('spAttSel');
+  sel.innerHTML = '<option value="">Yuklanmoqda…</option>';
+  openModal('modalSpAttach');
+  try{
+    const snap = await ojGroupsSnap();
+    const groups = snap.docs.map(d => ({ id: d.id, name: d.data().name || '' }));
+    sel.innerHTML = groups.length
+      ? groups.map(g => '<option value="' + g.id + '" data-name="' + escapeHtml(g.name) + '">' + escapeHtml(g.name) + '</option>').join('')
+      : '<option value="">O‘quv jarayonida guruh yo‘q</option>';
+  }catch(e){ console.error(e); sel.innerHTML = '<option value="">Guruhlarni yuklab bo‘lmadi</option>'; }
+}
+async function spAttachSave(){
+  const S = _spState; if(!S) return;
+  const st = S.student, err = document.getElementById('spAttErr'), btn = document.getElementById('spAttSave');
+  err.hidden = true; btn.disabled = true;
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  const name = st.name || st.email || '';
+  try{
+    // Allaqachon biriktirilganmi? (qayta bosilib ketmasin)
+    const [iSnap, sSnap] = await Promise.all([db.collection('individuals').doc(st.id).get(), db.collection('students').doc(st.id).get()]);
+    if(iSnap.exists || (sSnap.exists && sSnap.data().oquvProgressCode)){
+      err.textContent = 'Bu talaba allaqachon biriktirilgan.'; err.hidden = false; btn.disabled = false; return;
+    }
+    if(_spAttMode === 'g'){
+      const sel = document.getElementById('spAttSel');
+      const gid = sel.value;
+      if(!gid){ err.textContent = 'Guruhni tanlang.'; err.hidden = false; btn.disabled = false; return; }
+      const gname = sel.options[sel.selectedIndex].dataset.name || sel.options[sel.selectedIndex].textContent;
+      const phone = String(st.phone || '').trim();
+      const sid = await ojGenUniqueCode();
+      await db.collection('oquv_groups').doc(gid).collection('students').doc(sid).set({ name: name, phone: phone, createdAt: ts });
+      await db.collection('oquv_progress').doc(sid).set({ name: name, phone: phone, group: gname, groupId: gid, createdAt: ts }, { merge: true });
+      await db.collection('students').doc(st.id).update({ oquvProgressCode: sid });
+      st.oquvProgressCode = sid;
+      showToast(name + ' “' + gname + '” guruhiga biriktirildi. ID: ' + sid);
+    } else {
+      const dirs = Array.prototype.map.call(document.querySelectorAll('#spAttDirs .btn-primary'), b => b.dataset.dir);
+      if(!dirs.length){ err.textContent = 'Kamida bitta yo‘nalishni tanlang.'; err.hidden = false; btn.disabled = false; return; }
+      // Individuals ichida takrorlanmaydigan ID
+      const all = await db.collection('individuals').get();
+      const taken = new Set(all.docs.map(d => String(d.data().accessCode || '').trim().toLowerCase()));
+      let code, tries = 0;
+      do { code = 'ID' + (1000 + Math.floor(Math.random() * 9000)); tries++; } while(taken.has(code.toLowerCase()) && tries < 50);
+      await db.collection('individuals').doc(st.id).set({
+        uid: st.id, name: name, email: st.email || '', code: '', accessCode: code, directions: dirs,
+        summary: { came: 0, late: 0, absent: 0, hwDone: 0, hwTotal: 0, paid: 0 }, createdAt: ts
+      });
+      // Talabaga ID kiritish shart bo'lmasin: kabinetida ham saqlab qo'yamiz
+      await db.collection('students').doc(st.id).update({ individualCode: code });
+      st.individualCode = code;
+      showToast(name + ' Individuals ga biriktirildi. ID: ' + code);
+    }
+    closeModal('modalSpAttach');
+    spLoad(st);
+  }catch(e){
+    console.error(e);
+    err.textContent = 'Xatolik: ' + (e.message || 'saqlab bo‘lmadi'); err.hidden = false;
+  }
+  btn.disabled = false;
+}
+document.addEventListener('click', (e) => { if(e.target.closest('[data-sp-attach]')) spAttachOpen(); });
 function spHeading(text){
   return '<h4 style="margin:1.1em 0 .5em;font-size:.95rem;">' + text + '</h4>';
 }
@@ -6777,6 +6898,8 @@ async function spLoad(student){
       entries = eSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       bonuses = bSnap.docs.map(d => d.data());
     }
+    let indDoc = null;
+    try{ const id = await db.collection('individuals').doc(student.id).get(); if(id.exists) indDoc = id.data(); }catch(e){}
     if(body.dataset.token !== token) return;   // boshqa talaba ochilgan bo'lsa
 
     const groupId = (prog && prog.groupId) || (gbMatch && gbMatch.group) || '';
@@ -6795,7 +6918,7 @@ async function spLoad(student){
     const months = spMonthsOf(norm, bonuses, gbMatch);
     const now = rpYm(new Date());
     _spState = {
-      student: student, code: code, groupName: groupName, groupId: groupId, norm: norm, bonuses: bonuses,
+      student: student, code: code, groupName: groupName, groupId: groupId, norm: norm, bonuses: bonuses, ind: indDoc,
       gb: gb, gbMatch: gbMatch, phones: phones, months: months,
       ym: months.indexOf(now) !== -1 ? now : 'all'
     };
@@ -6841,6 +6964,8 @@ function spRender(){
     spInfo('Saytga qo‘shilgan', escapeHtml(formatStudentCreatedAt(S.student.createdAt))),
     spInfo('O‘quv guruhi', S.groupName ? (S.groupId ? '<button type="button" data-sp-group title="Talabaning o‘quv jarayoni sahifasiga o‘tish" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--adm-blue,#2F6FED);cursor:pointer;text-decoration:underline;text-underline-offset:3px;">' + escapeHtml(S.groupName) + ' ›</button>' : escapeHtml(S.groupName)) : (S.code ? '-' : '<span style="color:var(--gray);">O‘quv jarayoniga bog‘lanmagan</span>')),
     spInfo('O‘quv ID', S.code ? escapeHtml(S.code) : '-'),
+    spInfo('Individual', S.ind ? ('<b>Biriktirilgan</b>' + (S.ind.accessCode ? ' · ID: <b>' + escapeHtml(S.ind.accessCode) + '</b>' : '')) : '<span style="color:var(--gray);">-</span>'),
+    (!S.code && !S.ind) ? ('<div style="margin:.7em 0 0;"><button type="button" class="btn btn-primary btn-sm" data-sp-attach>＋ Guruhga / Individualga biriktirish</button></div>') : '',
 
     '<div style="display:flex;align-items:center;gap:.6em;margin:1.1em 0 .2em;flex-wrap:wrap;">' +
       '<span style="font-size:.9rem;color:var(--gray);font-weight:700;">Davr:</span>' +
