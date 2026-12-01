@@ -1662,6 +1662,40 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
       </div>
       <!-- ===== /MAINTENANCE MODE CARD ===== -->
 
+      <!-- ===== SNOW FX CARD ===== -->
+      <div class="home-section-card" id="snowFxCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
+        <div class="home-section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">&#10052;&#65039; Qor va archa effekti</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Talabalar sahifasida tepadan pastga tushadigan qor parchalari va archalar. Yoqish/o&lsquo;chirish va miqdorini shu yerdan boshqarasiz.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:.6em; flex-shrink:0;">
+            <span id="snowStatusBadge" style="font-size:.78rem; font-weight:700; padding:4px 12px; border-radius:20px; background:rgba(200,200,200,.2); color:var(--gray);">O&lsquo;CHIRILGAN</span>
+            <label style="display:inline-flex; align-items:center; cursor:pointer;" title="Effektni yoqish/o&lsquo;chirish">
+              <input type="checkbox" id="snowToggle" style="width:0;height:0;opacity:0;position:absolute;">
+              <span id="snowToggleTrack" style="display:inline-block; width:48px; height:26px; border-radius:13px; background:#ccc; position:relative; transition:background .25s; flex-shrink:0;">
+                <span id="snowToggleThumb" style="display:block; width:20px; height:20px; border-radius:50%; background:#fff; position:absolute; top:3px; left:3px; transition:transform .25s; box-shadow:0 1px 4px rgba(0,0,0,.3);"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div id="snowControls" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px;">
+          <label class="field" style="margin:0;">
+            <span style="font-size:.85rem;">Qor parchalari miqdori: <b id="snowAmountVal">50</b>%</span>
+            <input type="range" id="snowAmount" min="5" max="100" step="5" value="50" style="width:100%; margin-top:8px;">
+          </label>
+          <label class="field" style="margin:0;">
+            <span style="font-size:.85rem;">Archalar miqdori: <b id="snowTreeVal">16</b>% <span style="font-weight:400; color:var(--gray);">(0 &mdash; archa yo&lsquo;q)</span></span>
+            <input type="range" id="snowTrees" min="0" max="60" step="2" value="16" style="width:100%; margin-top:8px;">
+          </label>
+        </div>
+        <div style="display:flex; gap:.7em; margin-top:14px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-amber btn-sm" id="snowSaveBtn">Saqlash</button>
+          <span id="snowSaveStatus" style="font-size:.82rem; color:var(--gray); min-height:1.2em;"></span>
+        </div>
+      </div>
+      <!-- ===== /SNOW FX CARD ===== -->
+
       <!-- ===== TELEGRAM BOT CARD ===== -->
       <div class="home-section-card" id="telegramBotCard" style="margin-bottom:28px;">
         <div class="home-section-head" style="margin-bottom:12px;">
@@ -8251,6 +8285,60 @@ async function notifyAbsentStudent(student, dateStr, note){
 
 })();
 // ===== /TELEGRAM BOT LOGIC =====
+
+// ===== SNOW FX SETTINGS =====
+(function(){
+  const toggle = document.getElementById('snowToggle');
+  if(!toggle) return;
+  const track = document.getElementById('snowToggleTrack'), thumb = document.getElementById('snowToggleThumb');
+  const badge = document.getElementById('snowStatusBadge'), amount = document.getElementById('snowAmount');
+  const trees = document.getElementById('snowTrees'), amountVal = document.getElementById('snowAmountVal');
+  const treeVal = document.getElementById('snowTreeVal'), saveBtn = document.getElementById('snowSaveBtn');
+  const status = document.getElementById('snowSaveStatus'), controls = document.getElementById('snowControls');
+
+  function ui(on){
+    track.style.background = on ? 'var(--teal,#2e6f6e)' : '#ccc';
+    thumb.style.transform = on ? 'translateX(22px)' : 'translateX(0)';
+    badge.textContent = on ? 'YOQILGAN' : "O'CHIRILGAN";
+    badge.style.background = on ? 'rgba(46,111,110,.14)' : 'rgba(200,200,200,.2)';
+    badge.style.color = on ? '#2e6f6e' : 'var(--gray)';
+    controls.style.opacity = on ? '1' : '.5';
+    amount.disabled = trees.disabled = !on;
+  }
+  function labels(){ amountVal.textContent = amount.value; treeVal.textContent = trees.value; }
+  toggle.addEventListener('change', () => ui(toggle.checked));
+  amount.addEventListener('input', labels); trees.addEventListener('input', labels);
+
+  async function load(){
+    try{
+      const d = await db.collection('settings').doc('site').get();
+      const x = d.exists ? d.data() : {};
+      toggle.checked = x.snowEnabled !== false;          // standart: yoqilgan
+      amount.value = Number.isFinite(x.snowAmount) ? x.snowAmount : 50;
+      trees.value = Number.isFinite(x.snowTrees) ? x.snowTrees : 16;
+      ui(toggle.checked); labels();
+    }catch(e){ ui(true); labels(); }
+  }
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; status.textContent = 'Saqlanmoqda…'; status.style.color = 'var(--gray)';
+    try{
+      await db.collection('settings').doc('site').set({
+        snowEnabled: toggle.checked,
+        snowAmount: Math.max(5, Math.min(100, Number(amount.value) || 50)),
+        snowTrees: Math.max(0, Math.min(60, Number(trees.value) || 0))
+      }, { merge: true });
+      status.textContent = toggle.checked ? 'Saqlandi: effekt talabalarda yoqilgan.' : "Saqlandi: effekt o'chirilgan.";
+      status.style.color = '#2e6f6e';
+      setTimeout(() => { status.textContent = ''; }, 4000);
+    }catch(err){
+      status.textContent = "Saqlashda xatolik. Qayta urinib ko'ring."; status.style.color = '#c0392b';
+    }finally{ saveBtn.disabled = false; }
+  });
+  load();
+  const nav = document.getElementById('navSiteSettings');
+  if(nav) nav.addEventListener('click', load);
+})();
+// ===== /SNOW FX SETTINGS =====
 
 // ===== MAINTENANCE MODE LOGIC =====
 (function(){
