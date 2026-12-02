@@ -1667,7 +1667,7 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
         <div class="home-section-head" style="margin-bottom:12px;">
           <div>
             <h2 style="margin:0 0 4px; font-size:1.1rem;">&#10052;&#65039; Qor effekti</h2>
-            <p style="margin:0; color:var(--gray); font-size:.85rem;">Saytda tepadan pastga tushadigan qor parchalari. Yoqish/o&lsquo;chirish, miqdori va tushish tezligini shu yerdan boshqarasiz. Slayderni surganingizda natija shu zahoti ko&lsquo;rinadi, hamma uchun yoqilishi uchun &laquo;Saqlash&raquo; ni bosing.</p>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Saytda tepadan pastga tushadigan qor parchalari. Yoqish/o&lsquo;chirish, miqdori va tushish tezligini shu yerdan boshqarasiz. Admin panelning o&lsquo;zida qor ko&lsquo;rsatilmaydi: o&lsquo;zgarishlar &laquo;Saqlash&raquo; bosilgach saytning boshqa sahifalarida ko&lsquo;rinadi.</p>
           </div>
           <div style="display:flex; align-items:center; gap:.6em; flex-shrink:0;">
             <span id="snowStatusBadge" style="font-size:.78rem; font-weight:700; padding:4px 12px; border-radius:20px; background:rgba(200,200,200,.2); color:var(--gray);">O&lsquo;CHIRILGAN</span>
@@ -8304,9 +8304,6 @@ async function notifyAbsentStudent(student, dateStr, note){
       snowSpeed: clamp(Number(speed.value) || 100, 20, 250)
     };
   }
-  // Saqlamasdan faqat shu brauzerda ko'rsatadi (site-settings.js dagi qor effekti orqali)
-  function preview(){ if(window.applySnowSettings) window.applySnowSettings(cfg(), { preview: true }); }
-
   function ui(on){
     track.style.background = on ? 'var(--teal,#2e6f6e)' : '#ccc';
     thumb.style.transform = on ? 'translateX(22px)' : 'translateX(0)';
@@ -8317,9 +8314,9 @@ async function notifyAbsentStudent(student, dateStr, note){
     amount.disabled = speed.disabled = !on;
   }
   function labels(){ amountVal.textContent = amount.value; speedVal.textContent = speed.value; }
-  toggle.addEventListener('change', () => { ui(toggle.checked); preview(); });
-  amount.addEventListener('input', () => { labels(); preview(); });
-  speed.addEventListener('input', () => { labels(); preview(); });
+  toggle.addEventListener('change', () => ui(toggle.checked));
+  amount.addEventListener('input', labels);
+  speed.addEventListener('input', labels);
 
   async function load(){
     try{
@@ -8329,15 +8326,12 @@ async function notifyAbsentStudent(student, dateStr, note){
       amount.value = Number.isFinite(x.snowAmount) ? x.snowAmount : 50;
       speed.value = Number.isFinite(x.snowSpeed) ? x.snowSpeed : 100;
       ui(toggle.checked); labels();
-      if(window.applySnowSettings) window.applySnowSettings(cfg());   // saqlangan holatga qaytarish
     }catch(e){ ui(true); labels(); }
   }
   saveBtn.addEventListener('click', async () => {
     saveBtn.disabled = true; status.textContent = 'Saqlanmoqda…'; status.style.color = 'var(--gray)';
     try{
-      const data = cfg();
-      await db.collection('settings').doc('site').set(data, { merge: true });
-      if(window.applySnowSettings) window.applySnowSettings(data);
+      await db.collection('settings').doc('site').set(cfg(), { merge: true });
       status.textContent = toggle.checked ? 'Saqlandi: qor effekti yoqilgan.' : "Saqlandi: qor effekti o'chirilgan.";
       status.style.color = '#2e6f6e';
       setTimeout(() => { status.textContent = ''; }, 4000);
