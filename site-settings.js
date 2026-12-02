@@ -389,12 +389,152 @@
     }
   }
 
+  // ---- Qor effekti: settings/site.snowEnabled / snowAmount / snowSpeed ----
+  // Admin panel > Sayt sozlamalari dagi "Qor effekti" kartasi orqali boshqariladi.
+  // Canvas shu skript yuklangan har bir sahifada o'zi yaratiladi.
+  const SNOW_CFG_KEY = 'efSnowCfg';
+  const snowFx = (function(){
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let cv = null, ctx = null, W = 0, H = 0, dpr = 1, raf = 0, last = 0, bound = false;
+    let items = [], cfg = { enabled: true, amount: 50, speed: 100 };
+    const MAX_DESKTOP = 110, MAX_MOBILE = 56;     // miqdor 100% bo'lganda zarralar soni
+
+    function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+    function num(v, def, min, max){
+      const n = (v === undefined || v === null || v === '') ? NaN : Number(v);
+      return isFinite(n) ? clamp(n, min, max) : def;
+    }
+    function target(){ return Math.round((W < 700 ? MAX_MOBILE : MAX_DESKTOP) * cfg.amount / 100); }
+    function make(initial){
+      return {
+        x: Math.random() * W, y: initial ? Math.random() * H : -20,
+        r: 1.2 + Math.random() * 3.4,
+        vy: 0.5 + Math.random() * 1.1,
+        sw: 0.4 + Math.random() * 0.9,
+        ph: Math.random() * 6.2832, sp: 0.005 + Math.random() * 0.012,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.02,
+        o: 0.55 + Math.random() * 0.4
+      };
+    }
+    function fit(){
+      const n = target();
+      while(items.length < n) items.push(make(true));
+      if(items.length > n) items.length = n;
+    }
+    function flake(x, y, r, o, rot){
+      ctx.globalAlpha = o;
+      if(r < 2.3){
+        // uzoqdagi mayda parcha: yumshoq xira nuqta
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.5, 'rgba(235,245,255,.7)');
+        g.addColorStop(1, 'rgba(235,245,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r * 1.8, 0, 6.2832); ctx.fill();
+        return;
+      }
+      // yaqindagi katta parcha: olti qirrali qor kristali
+      const L = r * 2.4;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(0.9, r * 0.32);
+      ctx.shadowColor = 'rgba(90,140,210,.85)'; ctx.shadowBlur = 3;   // och fonda ham ko'rinsin
+      for(let k = 0; k < 6; k++){
+        ctx.save(); ctx.rotate(k * Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -L);
+        ctx.moveTo(0, -L * 0.55); ctx.lineTo(L * 0.28, -L * 0.82);
+        ctx.moveTo(0, -L * 0.55); ctx.lineTo(-L * 0.28, -L * 0.82);
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, 6.2832); ctx.fill();
+      ctx.restore();
+    }
+    function frame(t){
+      raf = requestAnimationFrame(frame);
+      if(t - last < 28) return; last = t;            // ~35 kadr/s, yengil bo'lishi uchun
+      ctx.clearRect(0, 0, W, H);
+      const f = cfg.speed / 100;                     // tezlik koeffitsiyenti
+      for(let i = 0; i < items.length; i++){
+        const p = items[i];
+        p.ph += p.sp * 6 * f; p.y += p.vy * f; p.x += Math.sin(p.ph) * p.sw * f; p.rot += p.vr * f;
+        if(p.y > H + 30 || p.x < -30 || p.x > W + 30){ items[i] = make(false); continue; }
+        flake(p.x, p.y, p.r, p.o, p.rot);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function start(){ if(!raf && cv) raf = requestAnimationFrame(frame); }
+    function stop(){ if(raf){ cancelAnimationFrame(raf); raf = 0; } }
+    function resize(){
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fit();
+    }
+    function ensure(){
+      if(cv) return true;
+      if(!document.body) return false;
+      // eski, sahifaga qo'lda joylangan qor canvasi bo'lsa, ikki qavat bo'lib qolmasin
+      const old = document.getElementById('snowFx');
+      if(old){ try{ if(window.snowOff) window.snowOff(); }catch(e){} old.remove(); }
+      cv = document.createElement('canvas');
+      cv.id = 'siteSnowFx'; cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9990;';
+      document.body.appendChild(cv);
+      ctx = cv.getContext('2d');
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if(!bound){
+        bound = true;
+        window.addEventListener('resize', () => { if(cv) resize(); });
+        document.addEventListener('visibilitychange', () => {
+          if(document.hidden) stop(); else if(cfg.enabled && cv) start();
+        });
+      }
+      resize();
+      return true;
+    }
+    // data: settings/site hujjati (yoki {snowEnabled, snowAmount, snowSpeed}).
+    // preview=true bo'lsa keshga yozilmaydi (admin slayderni surib ko'rayotganda).
+    function applyData(data, preview){
+      let src = data || {};
+      const has = src.snowEnabled !== undefined || src.snowAmount !== undefined || src.snowSpeed !== undefined;
+      if(has){
+        if(!preview){
+          try{ localStorage.setItem(SNOW_CFG_KEY, JSON.stringify({
+            snowEnabled: src.snowEnabled, snowAmount: src.snowAmount, snowSpeed: src.snowSpeed })); }catch(e){}
+        }
+      } else {
+        // sozlamalar keshida qor maydonlari bo'lmasa (masalan boshqa forma yozib ketgan), oxirgi ma'lum qiymatni olamiz
+        try{ const c = JSON.parse(localStorage.getItem(SNOW_CFG_KEY) || 'null'); if(c) src = c; }catch(e){}
+      }
+      cfg = {
+        enabled: src.snowEnabled !== false,            // standart: yoqilgan
+        amount: num(src.snowAmount, 50, 5, 100),
+        speed: num(src.snowSpeed, 100, 20, 250)
+      };
+      if(reduce) return;                               // "harakatni kamaytirish" yoqilgan qurilmada qor yo'q
+      if(!cfg.enabled){
+        stop();
+        if(cv){ ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+        return;
+      }
+      if(!ensure()) return;
+      cv.style.display = '';
+      fit();
+      if(!document.hidden) start();
+    }
+    return { apply: applyData };
+  })();
+  // Admin paneldagi karta saqlagandan/surgandan keyin darrov ko'rsatish uchun
+  window.applySnowSettings = function(data, opts){ snowFx.apply(data, !!(opts && opts.preview)); };
+
   function applySettings(data){
     if(!data) return;
     // Boshqa skriptlar (masalan talaba kabineti "O'qituvchi haqida") shu ma'lumotdan foydalanadi
     window.__siteSettings = data;
     try{ window.dispatchEvent(new CustomEvent('siteSettingsApplied', { detail: data })); }catch(e){}
     applyChatsHidden(data.chatsHidden === true);
+    snowFx.apply(data, false);
     const root = document.documentElement.style;
 
     // ---- Colors ----
