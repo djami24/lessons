@@ -513,6 +513,11 @@
         speed: num(src.snowSpeed, 100, 20, 250)
       };
       if(reduce) return;                               // "harakatni kamaytirish" yoqilgan qurilmada qor yo'q
+      // admin panelda qor ko'rsatilmaydi (sozlama kartasi bor sahifa ham admin hisoblanadi)
+      if(IS_ADMIN_PAGE || document.getElementById('snowFxCard')){
+        stop(); if(cv){ ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+        return;
+      }
       if(!cfg.enabled){
         stop();
         if(cv){ ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
