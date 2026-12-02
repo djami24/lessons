@@ -1666,8 +1666,8 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
       <div class="home-section-card" id="snowFxCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
         <div class="home-section-head" style="margin-bottom:12px;">
           <div>
-            <h2 style="margin:0 0 4px; font-size:1.1rem;">&#10052;&#65039; Qor va archa effekti</h2>
-            <p style="margin:0; color:var(--gray); font-size:.85rem;">Talabalar sahifasida tepadan pastga tushadigan qor parchalari va archalar. Yoqish/o&lsquo;chirish va miqdorini shu yerdan boshqarasiz.</p>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">&#10052;&#65039; Qor effekti</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Saytda tepadan pastga tushadigan qor parchalari. Yoqish/o&lsquo;chirish, miqdori va tushish tezligini shu yerdan boshqarasiz. Slayderni surganingizda natija shu zahoti ko&lsquo;rinadi, hamma uchun yoqilishi uchun &laquo;Saqlash&raquo; ni bosing.</p>
           </div>
           <div style="display:flex; align-items:center; gap:.6em; flex-shrink:0;">
             <span id="snowStatusBadge" style="font-size:.78rem; font-weight:700; padding:4px 12px; border-radius:20px; background:rgba(200,200,200,.2); color:var(--gray);">O&lsquo;CHIRILGAN</span>
@@ -1685,8 +1685,8 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
             <input type="range" id="snowAmount" min="5" max="100" step="5" value="50" style="width:100%; margin-top:8px;">
           </label>
           <label class="field" style="margin:0;">
-            <span style="font-size:.85rem;">Archalar miqdori: <b id="snowTreeVal">16</b>% <span style="font-weight:400; color:var(--gray);">(0 &mdash; archa yo&lsquo;q)</span></span>
-            <input type="range" id="snowTrees" min="0" max="60" step="2" value="16" style="width:100%; margin-top:8px;">
+            <span style="font-size:.85rem;">Qor tushish tezligi: <b id="snowSpeedVal">100</b>% <span style="font-weight:400; color:var(--gray);">(100 &mdash; odatiy tezlik)</span></span>
+            <input type="range" id="snowSpeed" min="20" max="250" step="10" value="100" style="width:100%; margin-top:8px;">
           </label>
         </div>
         <div style="display:flex; gap:.7em; margin-top:14px; flex-wrap:wrap; align-items:center;">
@@ -8292,9 +8292,20 @@ async function notifyAbsentStudent(student, dateStr, note){
   if(!toggle) return;
   const track = document.getElementById('snowToggleTrack'), thumb = document.getElementById('snowToggleThumb');
   const badge = document.getElementById('snowStatusBadge'), amount = document.getElementById('snowAmount');
-  const trees = document.getElementById('snowTrees'), amountVal = document.getElementById('snowAmountVal');
-  const treeVal = document.getElementById('snowTreeVal'), saveBtn = document.getElementById('snowSaveBtn');
+  const speed = document.getElementById('snowSpeed'), amountVal = document.getElementById('snowAmountVal');
+  const speedVal = document.getElementById('snowSpeedVal'), saveBtn = document.getElementById('snowSaveBtn');
   const status = document.getElementById('snowSaveStatus'), controls = document.getElementById('snowControls');
+
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function cfg(){
+    return {
+      snowEnabled: toggle.checked,
+      snowAmount: clamp(Number(amount.value) || 50, 5, 100),
+      snowSpeed: clamp(Number(speed.value) || 100, 20, 250)
+    };
+  }
+  // Saqlamasdan faqat shu brauzerda ko'rsatadi (site-settings.js dagi qor effekti orqali)
+  function preview(){ if(window.applySnowSettings) window.applySnowSettings(cfg(), { preview: true }); }
 
   function ui(on){
     track.style.background = on ? 'var(--teal,#2e6f6e)' : '#ccc';
@@ -8303,11 +8314,12 @@ async function notifyAbsentStudent(student, dateStr, note){
     badge.style.background = on ? 'rgba(46,111,110,.14)' : 'rgba(200,200,200,.2)';
     badge.style.color = on ? '#2e6f6e' : 'var(--gray)';
     controls.style.opacity = on ? '1' : '.5';
-    amount.disabled = trees.disabled = !on;
+    amount.disabled = speed.disabled = !on;
   }
-  function labels(){ amountVal.textContent = amount.value; treeVal.textContent = trees.value; }
-  toggle.addEventListener('change', () => ui(toggle.checked));
-  amount.addEventListener('input', labels); trees.addEventListener('input', labels);
+  function labels(){ amountVal.textContent = amount.value; speedVal.textContent = speed.value; }
+  toggle.addEventListener('change', () => { ui(toggle.checked); preview(); });
+  amount.addEventListener('input', () => { labels(); preview(); });
+  speed.addEventListener('input', () => { labels(); preview(); });
 
   async function load(){
     try{
@@ -8315,19 +8327,18 @@ async function notifyAbsentStudent(student, dateStr, note){
       const x = d.exists ? d.data() : {};
       toggle.checked = x.snowEnabled !== false;          // standart: yoqilgan
       amount.value = Number.isFinite(x.snowAmount) ? x.snowAmount : 50;
-      trees.value = Number.isFinite(x.snowTrees) ? x.snowTrees : 16;
+      speed.value = Number.isFinite(x.snowSpeed) ? x.snowSpeed : 100;
       ui(toggle.checked); labels();
+      if(window.applySnowSettings) window.applySnowSettings(cfg());   // saqlangan holatga qaytarish
     }catch(e){ ui(true); labels(); }
   }
   saveBtn.addEventListener('click', async () => {
     saveBtn.disabled = true; status.textContent = 'Saqlanmoqda…'; status.style.color = 'var(--gray)';
     try{
-      await db.collection('settings').doc('site').set({
-        snowEnabled: toggle.checked,
-        snowAmount: Math.max(5, Math.min(100, Number(amount.value) || 50)),
-        snowTrees: Math.max(0, Math.min(60, Number(trees.value) || 0))
-      }, { merge: true });
-      status.textContent = toggle.checked ? 'Saqlandi: effekt talabalarda yoqilgan.' : "Saqlandi: effekt o'chirilgan.";
+      const data = cfg();
+      await db.collection('settings').doc('site').set(data, { merge: true });
+      if(window.applySnowSettings) window.applySnowSettings(data);
+      status.textContent = toggle.checked ? 'Saqlandi: qor effekti yoqilgan.' : "Saqlandi: qor effekti o'chirilgan.";
       status.style.color = '#2e6f6e';
       setTimeout(() => { status.textContent = ''; }, 4000);
     }catch(err){
