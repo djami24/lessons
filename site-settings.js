@@ -516,6 +516,12 @@
       // admin panelda qor ko'rsatilmaydi (sozlama kartasi bor sahifa ham admin hisoblanadi)
       if(IS_ADMIN_PAGE || document.getElementById('snowFxCard')){
         stop(); if(cv){ ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+        // sahifaga qo'lda joylangan eski qor canvasi bo'lsa, uni ham o'chiramiz
+        try{ if(window.snowOff) window.snowOff(); }catch(e){}
+        ['snowFx', 'siteSnowFx'].forEach(id => {
+          const el = document.getElementById(id);
+          if(el){ el.style.display = 'none'; if(id === 'snowFx') el.remove(); }
+        });
         return;
       }
       if(!cfg.enabled){
