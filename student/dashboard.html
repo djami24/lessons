@@ -9718,7 +9718,7 @@ void main() {
     resize(); window.addEventListener('resize', resize);
     var small = W < 700;
     var N = small ? 28 : 55;           // jami zarralar soni
-    var TREE_SHARE = 0.16;             // shundan archa ulushi
+    var TREE_SHARE = 0;             // shundan archa ulushi
     var items = [];
     function make(initial){
       var tree = Math.random() < TREE_SHARE;
@@ -9726,7 +9726,7 @@ void main() {
         tree: tree,
         x: Math.random() * W,
         y: initial ? Math.random() * H : -20,
-        r: tree ? 11 + Math.random() * 6 : 1.4 + Math.random() * 2.8,   // archa o'lchami / qor radiusi
+        r: tree ? 11 + Math.random() * 6 : 1.2 + Math.random() * 3.4,   // archa o'lchami / qor radiusi
         vy: tree ? 0.5 + Math.random() * 0.6 : 0.5 + Math.random() * 1.1,
         sw: 0.4 + Math.random() * 0.9,                                  // chapga-o'ngga tebranish amplitudasi
         ph: Math.random() * Math.PI * 2,
@@ -9737,12 +9737,34 @@ void main() {
       };
     }
     for(var i = 0; i < N; i++) items.push(make(true));
-    function flake(x, y, r, o){
+    function flake(x, y, r, o, rot){
       ctx.globalAlpha = o;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = 'rgba(120,160,220,.9)'; ctx.shadowBlur = 3;   // och fonda ham ko'rinsin
-      ctx.fill(); ctx.shadowBlur = 0;
+      if(r < 2.3){
+        // uzoqdagi mayda parcha: yumshoq xira nuqta
+        var g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.8);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.5, 'rgba(235,245,255,.7)');
+        g.addColorStop(1, 'rgba(235,245,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r * 1.8, 0, 6.2832); ctx.fill();
+        return;
+      }
+      // yaqindagi katta parcha: olti qirrali qor kristali
+      var L = r * 2.4;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(0.9, r * 0.32);
+      ctx.shadowColor = 'rgba(90,140,210,.85)'; ctx.shadowBlur = 3;   // och fonda ham ko'rinsin
+      for(var k = 0; k < 6; k++){
+        ctx.save(); ctx.rotate(k * Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -L);                       // asosiy nur
+        ctx.moveTo(0, -L * 0.55); ctx.lineTo(L * 0.28, -L * 0.82);                  // o'ng shox
+        ctx.moveTo(0, -L * 0.55); ctx.lineTo(-L * 0.28, -L * 0.82);                 // chap shox
+        ctx.stroke(); ctx.restore();
+      }
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.4, 0, 6.2832); ctx.fill();   // markaz
+      ctx.restore();
     }
     function tree(x, y, s, rot, o){
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(rot) * 0.25); ctx.globalAlpha = o;
@@ -9765,7 +9787,7 @@ void main() {
         var p = items[i];
         p.ph += p.sp * 6; p.y += p.vy; p.x += Math.sin(p.ph) * p.sw; p.rot += p.vr;
         if(p.y > H + 30 || p.x < -30 || p.x > W + 30){ items[i] = make(false); continue; }
-        if(p.tree) tree(p.x, p.y, p.r, p.rot, p.o); else flake(p.x, p.y, p.r, p.o);
+        if(p.tree) tree(p.x, p.y, p.r, p.rot, p.o); else flake(p.x, p.y, p.r, p.o, p.rot);
       }
       ctx.globalAlpha = 1;
     }
