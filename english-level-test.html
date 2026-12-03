@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ingliz tili darajasi testi — Djami Lessons</title>
+<meta name="description" content="A1 dan C2 gacha 20 ta savol: ingliz tili darajangizni bepul aniqlang.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("djami-theme")==="dark"?"dark":"light");}catch(e){}</script>
+<style>
+/* Djami Lessons dizayni: oppoq fon + katakli to'r, glass navbar/kartalar, qora "pill" tugmalar,
+   Merriweather (sarlavha) + Source Sans 3 (matn), tungi rejim ("djami-theme" kaliti bilan umumiy). */
+:root{
+  --font-body:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-display:'Merriweather',Georgia,serif;
+  --bg:#ffffff;--ink:#0b0b0c;--mute:#454b5c;
+  --acc:#0b0b0c;--acc-ink:#ffffff;--blue:var(--acc);
+  --pale:rgba(20,33,61,.06);--line:rgba(20,33,61,.2);
+  --card-bg:rgba(255,255,255,.62);
+  --card-sh:0 12px 32px -16px rgba(20,33,61,.28),inset 0 1px 0 rgba(255,255,255,.9);
+  --hi:#2e6fed;
+  --ok:#11804a;--okbg:#e5f6ec;--no:#c62828;--nobg:#fdecec;
+  --nav-bg:linear-gradient(135deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.34) 100%);
+  --nav-bd:rgba(255,255,255,.88);
+  --nav-sh:0 18px 40px -18px rgba(20,33,61,.38),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(46,111,237,.07);
+  --logo-bg:#0b0b0c;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#0d0f12;--ink:#f2f4f8;--mute:#b4bbc8;
+  --acc:#f2f4f8;--acc-ink:#0d0f12;
+  --pale:rgba(255,255,255,.07);--line:rgba(255,255,255,.2);
+  --card-bg:rgba(255,255,255,.05);
+  --card-sh:0 12px 32px -16px rgba(0,0,0,.7);
+  --hi:#7da6ff;
+  --ok:#47d38a;--okbg:#0f2a1e;--no:#ff7a7a;--nobg:#33161a;
+  --nav-bg:rgba(24,27,33,.78);--nav-bd:rgba(255,255,255,.12);
+  --nav-sh:0 18px 40px -18px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
+  --logo-bg:#14213d;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font:400 16px/1.55 var(--font-body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #2e6fed;outline-offset:3px}
+
+/* ===== Suzib yuruvchi glass navbar ===== */
+header.nav{position:sticky;top:14px;z-index:60;width:min(1200px,calc(100% - 28px));margin:14px auto 0;
+  padding:.5em .55em .5em 1.1em;display:flex;align-items:center;gap:1em;border-radius:22px;
+  background:var(--nav-bg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
+  border:1px solid var(--nav-bd);box-shadow:var(--nav-sh)}
+.brand{display:flex;align-items:center;gap:.6em;font-weight:800;font-size:1.15rem;letter-spacing:-.01em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.brand-mark{width:34px;height:34px;border-radius:8px;background:var(--logo-bg);padding:4px;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.nav-links{flex:1;display:flex;align-items:center;justify-content:center;gap:.3em}
+.nav-links a{padding:.55em 1.05em;border-radius:999px;font-weight:700;font-size:.92rem;text-decoration:none;color:var(--ink);
+  background:rgba(255,255,255,.85);border:1px solid rgba(20,33,61,.2);transition:background .2s,color .2s,border-color .2s}
+html[data-theme="dark"] .nav-links a{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
+.nav-links a:hover{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.nav-links .only-mobile{display:none}
+.nav-right{display:flex;align-items:center;gap:.5em}
+
+/* ===== Pill tugmalar (ikonka | chiziq | matn) ===== */
+.pill,.go,.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;box-sizing:border-box;
+  min-height:48px;padding:.4em 1.6em;border-radius:999px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);
+  font-family:inherit;font-weight:800;font-size:1rem;line-height:1;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;
+  transition:background .2s,color .2s,border-color .2s,transform .15s}
+.pill:hover,.go:hover,.hbtn:hover{background:var(--acc-ink);color:var(--acc)}
+.pill:active,.go:active,.hbtn:active{transform:scale(.98)}
+.pill-ic{width:1.35em;height:1.35em;flex:none}
+.pill-sep{display:block;align-self:center;width:1.5px;height:1.4em;background:currentColor;border-radius:2px;opacity:.8}
+.pill.sm,.hbtn{min-height:38px;padding:.3em 1.05em;font-size:.86rem;gap:.55em}
+.go.alt,.hbtn{background:var(--acc-ink);color:var(--acc)}
+.go.alt:hover,.hbtn:hover{background:var(--acc);color:var(--acc-ink)}
+.theme-btn{display:inline-grid;place-items:center;width:38px;height:38px;flex:none;padding:0;border-radius:999px;
+  background:var(--bg);color:var(--ink);border:2px solid var(--ink);transition:background .2s,color .2s}
+.theme-btn:hover{background:var(--ink);color:var(--bg)}
+.theme-btn svg{width:18px;height:18px;grid-area:1/1}
+.theme-btn .sun{display:none}
+html[data-theme="dark"] .theme-btn .sun{display:block}
+html[data-theme="dark"] .theme-btn .moon{display:none}
+.nav-toggle{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:38px;height:38px;flex:none;padding:0;
+  border-radius:14px;background:rgba(255,255,255,.85);border:1px solid rgba(20,33,61,.2)}
+html[data-theme="dark"] .nav-toggle{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+.nav-toggle span{width:18px;height:2px;background:var(--ink);border-radius:2px;transition:transform .2s,opacity .2s}
+.nav-toggle.is-open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-toggle.is-open span:nth-child(2){opacity:0}
+.nav-toggle.is-open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ===== Sahifa ===== */
+main{flex:1;width:100%;max-width:820px;margin:0 auto;padding:clamp(32px,5vw,60px) max(5vw,16px) 24px}
+h1{font:900 clamp(1.9rem,5vw,2.9rem)/1.18 var(--font-display);letter-spacing:-.01em;margin:0 0 .5em;text-wrap:balance}
+h2{font:900 clamp(1.3rem,3vw,1.7rem)/1.25 var(--font-display);margin:2.2em 0 .8em}
+.lead{font-size:1.12rem;line-height:1.65;color:var(--mute);max-width:36em;margin:0 0 1.6em}
+.stairs{width:100%;height:auto;display:block;margin:8px 0 28px}
+
+/* Til kartalari (glass) */
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1em}
+.lang{display:block;text-align:left;min-height:104px;padding:1.4em 1.5em;border-radius:12px;border:1px solid rgba(20,33,61,.14);
+  background:var(--card-bg);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:var(--card-sh);transition:border-color .2s,box-shadow .2s,transform .2s}
+html[data-theme="dark"] .lang{border-color:rgba(255,255,255,.12)}
+.lang:hover{border-color:var(--ink);transform:translateY(-2px)}
+.lang b{display:block;font-size:1.25rem;font-weight:800;margin-bottom:.15em}
+.lang span{color:var(--mute);font-size:.95rem}
+
+/* Raqamlar paneli (bosh sahifadagi statistika paneli kabi) */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 1.8em;padding:.3em 0;list-style:none;
+  background:var(--bg);border:2px solid var(--ink);border-radius:24px;overflow:hidden}
+.facts li{display:flex;align-items:center;gap:.8em;padding:.85em 1.1em;border-left:1.5px solid var(--ink);font-size:.88rem;line-height:1.35;color:var(--ink)}
+.facts li:first-child{border-left:0}
+.facts .ic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.facts .ic svg{width:19px;height:19px}
+.facts b{display:block;font:900 1.5rem/1.1 var(--font-display)}
+.note{font-size:.88rem;line-height:1.6;color:var(--mute);margin-top:1.8em}
+
+/* Savol */
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px;margin-bottom:22px}
+.strip i{height:8px;border-radius:4px;background:var(--pale);box-shadow:inset 0 0 0 1px var(--line)}
+.strip i.now{background:var(--acc);box-shadow:none}.strip i.ok{background:var(--ok);box-shadow:none}.strip i.no{background:var(--no);box-shadow:none}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-size:.95rem;font-weight:600;margin-bottom:12px;flex-wrap:wrap}
+.chip{background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:.82rem;padding:.35em .9em;border-radius:999px}
+.stem{font:700 clamp(1.2rem,3.3vw,1.6rem)/1.5 var(--font-display);margin:0 0 24px}
+.stem u{text-decoration:none;display:inline-block;min-width:3.2em;border-bottom:3px solid var(--ink);text-align:center;color:var(--ink);font-weight:900}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:.7em 1em;font-size:1.08rem;font-weight:600;
+  background:var(--card-bg);border:1.5px solid var(--line);border-radius:16px;
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:var(--card-sh);
+  transition:border-color .2s,background .2s,transform .2s}
+.opt:hover:not(:disabled){border-color:var(--ink);transform:translateY(-1px)}
+.opt kbd{font:800 .82rem var(--font-body);width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--pale);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.opt:hover:not(:disabled) kbd{background:var(--ink);color:var(--bg);box-shadow:none}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok kbd{background:var(--ok);color:#fff;box-shadow:none}
+.opt.no{border-color:var(--no);background:var(--nobg)}.opt.no kbd{background:var(--no);color:#fff;box-shadow:none}
+.opt.dim{opacity:.55}
+.fb{margin-top:20px;border-radius:16px;padding:1.1em 1.3em;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}.fb.no{background:var(--nobg);border-color:var(--no)}
+.fb h3{margin:0 0 6px;font:900 1.15rem/1.3 var(--font-display)}.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--no)}
+.fb p{margin:6px 0;color:var(--ink)}.fb .topic{font-size:.85rem;color:var(--mute);font-weight:600;margin-top:10px}
+.fb .ans{font-weight:800}
+.row{display:flex;gap:.8em;flex-wrap:wrap;margin-top:20px;align-items:center}
+
+/* Natija */
+.big{display:flex;gap:1.2em;align-items:center;flex-wrap:wrap;margin:8px 0 6px}
+.lvl{font:900 clamp(4.2rem,15vw,7rem)/1 var(--font-display);color:var(--ink)}
+.big h1{margin:0}.big p{margin:4px 0 0;color:var(--mute)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:1rem}
+.bar>div{height:14px;background:var(--pale);border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.bar>div>i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.bar b{font-weight:800}.bar span{text-align:right;color:var(--mute);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:.6em;padding:0;list-style:none}
+.tags li{background:var(--card-bg);border:1.5px solid var(--line);border-radius:999px;padding:.4em 1em;font-size:.95rem;font-weight:600}
+.tags li b{color:var(--ink);margin-right:.5em;background:var(--pale);border-radius:999px;padding:.1em .6em;font-size:.8rem}
+details{border-top:1.5px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.rv{padding:12px 0;border-bottom:1px solid var(--line);font-size:.98rem}
+.rv .s{font-family:var(--font-display);font-size:1rem;line-height:1.6;font-weight:700}
+.rv .k{color:var(--mute)}.rv .g{color:var(--ok);font-weight:800}.rv .r{color:var(--no);font-weight:800}
+.view{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+/* ===== Footer (glass) ===== */
+.site-footer{margin-top:4.5em;padding:3em 1.5em 0;
+  background:var(--card-bg);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  border-top:1px solid var(--nav-bd);box-shadow:0 -12px 32px -16px rgba(20,33,61,.16),inset 0 1px 0 rgba(255,255,255,.85)}
+html[data-theme="dark"] .site-footer{background:rgba(24,27,33,.7);border-top-color:rgba(255,255,255,.1);box-shadow:0 -12px 32px -16px rgba(0,0,0,.6)}
+.site-footer-inner{max-width:1115px;margin:0 auto;display:flex;flex-direction:column;gap:2.2em}
+.site-footer-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2.2em 3.5em}
+.site-footer-brand{display:flex;flex-direction:column;gap:.9em;max-width:320px}
+.site-footer-brand-row{display:flex;align-items:center;gap:.6em}
+.site-footer-brand-name{font:900 1.1rem var(--font-display)}
+.site-footer-tagline{font-size:.92rem;line-height:1.65;margin:0}
+.site-footer-cols{display:flex;gap:3.2em;flex-wrap:wrap}
+.site-footer-col-title{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800;margin:0 0 1.1em}
+.site-footer-col a{display:flex;align-items:center;gap:6px;text-decoration:none;font-size:.92rem;margin-bottom:.75em}
+.site-footer-col a:hover{text-decoration:underline;text-underline-offset:3px}
+.site-footer-col svg{width:1em;height:1em;flex:none}
+.site-footer-bottom{border-top:1px solid rgba(20,33,61,.1);padding:1.4em 0 2.2em;text-align:center;font-size:.85rem}
+html[data-theme="dark"] .site-footer-bottom{border-top-color:rgba(255,255,255,.12)}
+.site-footer-bottom p{margin:0}
+.powered-by{position:fixed;right:18px;bottom:14px;opacity:.4;z-index:500;pointer-events:none;font-size:9px;font-style:italic}
+.powered-by b{font-family:var(--font-display);font-weight:700;letter-spacing:.3px}
+
+@media (prefers-reduced-motion:reduce){.view{animation:none}.lang,.opt{transition:none}html{scroll-behavior:auto}}
+@media (max-width:860px){
+  header.nav{top:10px;margin-top:10px;width:calc(100% - 20px);border-radius:20px;padding:.45em .5em .45em .9em}
+  .brand{font-size:1rem;gap:.5em;min-width:0}
+  .brand-mark{width:32px;height:32px}
+  .nav-right{margin-left:auto}
+  .nav-toggle{display:flex}
+  .nav-links{position:absolute;top:calc(100% + 10px);left:0;right:0;flex:none;display:none;flex-direction:column;align-items:stretch;gap:.4em;
+    padding:.7em;border-radius:20px;border:1px solid var(--nav-bd);background:linear-gradient(135deg,#ffffff,#f1f5ff);
+    box-shadow:0 22px 48px -16px rgba(20,33,61,.45),inset 0 1px 0 #fff}
+  html[data-theme="dark"] .nav-links{background:linear-gradient(135deg,#1b1f26,#15181d);border-color:rgba(255,255,255,.12)}
+  .nav-links.is-open{display:flex}
+  .nav-links a{text-align:left;padding:.75em 1em}
+  .nav-links .only-mobile{display:block}
+  .nav-right .pill{display:none}
+  .theme-btn{width:34px;height:34px}
+}
+@media (max-width:700px){
+  .langs{grid-template-columns:1fr}.lang{min-height:0}
+  .facts{grid-template-columns:1fr}
+  .facts li{border-left:0;border-top:1.5px solid var(--ink)}.facts li:first-child{border-top:0}
+  .opts{grid-template-columns:1fr}
+  .strip{gap:2px}
+  .site-footer-top{flex-direction:column}
+}
+@media (max-width:400px){.hbtn{padding:.3em .8em}}
+</style>
+</head>
+<body>
+<div id="djamiBgGrid" aria-hidden="true" style="position:fixed;inset:0;z-index:-1;pointer-events:none;"></div>
+
+<header class="nav">
+  <a href="index.html" class="brand"><span class="brand-mark"><img src="assets/logo.png" alt="Djami Lessons"></span><span>Djami Lessons</span></a>
+  <nav class="nav-links" id="navLinks">
+    <a href="index.html">Bosh sahifa</a>
+    <a href="kirish.html">Reading Mock</a>
+    <a href="https://vocabme.netlify.app/index.html" target="_blank" rel="noopener">Lug'at</a>
+    <a href="blogs.html">Djami's Blog</a>
+    <a href="kirish.html?mode=login" class="only-mobile">Kirish</a>
+  </nav>
+  <div class="nav-right">
+    <span id="hdr"></span>
+    <a href="kirish.html?mode=login" class="pill sm"><svg class="pill-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3.5A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5H15"/><polyline points="10 16.5 14.5 12 10 7.5"/><line x1="14.5" y1="12" x2="3" y2="12"/></svg><i class="pill-sep" aria-hidden="true"></i><span>Kirish</span></a>
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="Tungi rejim" title="Tungi / kunduzgi rejim"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21.2 15a.6.6 0 0 0-.7-.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Menyu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="app"><p>Loading…</p></main>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-top">
+      <div class="site-footer-brand">
+        <div class="site-footer-brand-row">
+          <span class="brand-mark"><img src="assets/logo.png" alt="Djami Lessons"></span>
+          <span class="site-footer-brand-name">Djami Lessons</span>
+        </div>
+        <p class="site-footer-tagline">General English va CEFR kurslari bo‘yicha sifatli darslar, testlar va amaliy mashqlar.</p>
+      </div>
+      <div class="site-footer-cols">
+        <div class="site-footer-col">
+          <p class="site-footer-col-title">Havolalar</p>
+          <a href="index.html">Bosh sahifa</a>
+          <a href="https://vocabme.netlify.app" target="_blank" rel="noopener">Lug'at</a>
+          <a href="kirish.html">Reading Mock</a>
+          <a href="blogs.html">Djami's Blog</a>
+        </div>
+        <div class="site-footer-col">
+          <p class="site-footer-col-title">Bog'lanish</p>
+          <a href="https://t.me/djamiteacher" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>t.me/djamiteacher</span></a>
+          <a href="tel:+998905506707"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>+998 90 550 67 07</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="site-footer-bottom"><p>© 2026 Djami Lessons. Barcha huquqlar himoyalangan.</p></div>
+  </div>
+</footer>
+<div class="powered-by"><span>powered by <b>Djami</b></span></div>
+
+<script>
+/* Question bank. Each topic: level, id, title [en,ru,uz], explanation [en,ru,uz], items.
+   Item: "stem|correct|wrong|wrong|wrong" optionally followed by "@@en gloss@@ru gloss@@uz gloss".
+   The first option is always the correct one; options are shuffled at runtime. */
+window.BANK = [
+/* ===================== A1 ===================== */
+{lv:"A1",id:"be",t:["The verb 'to be'","Глагол to be","«To be» fe’li"],
+x:["Use 'am' with I, 'is' with he/she/it and singular nouns, 'are' with you/we/they and plural nouns.",
+"«am» — с I; «is» — с he/she/it и существительными в единственном числе; «are» — с you/we/they и существительными во множественном числе.",
+"«am» I bilan, «is» he/she/it va birlikdagi otlar bilan, «are» you/we/they va ko‘plikdagi otlar bilan ishlatiladi."],
+q:["I ___ from Uzbekistan.|am|is|are|be","My brother ___ twelve years old.|is|am|are|be","They ___ in the classroom now.|are|is|am|be","___ you a student?|Are|Is|Am|Be","The books ___ on the table.|are|is|am|be","It ___ cold today.|is|are|am|be","We ___ not tired.|are|is|am|be"]},
+
+{lv:"A1",id:"art",t:["A or an","Артикли a / an","A yoki an artikli"],
+x:["Use 'a' before a consonant SOUND and 'an' before a vowel SOUND: a university (/juː/), an hour (the h is silent). A singular countable noun needs an article.",
+"«a» ставится перед согласным ЗВУКОМ, «an» — перед гласным ЗВУКОМ: a university (/juː/), an hour (h не произносится). Исчисляемое существительное в единственном числе требует артикля.",
+"«a» undosh TOVUSH oldidan, «an» unli TOVUSH oldidan qo‘yiladi: a university (/juː/), an hour (h o‘qilmaydi). Birlikdagi sanaladigan ot oldida artikl bo‘lishi shart."],
+q:["He is ___ engineer.|an|a|some","This is ___ university in Tashkent.|a|an|some","I waited for ___ hour.|an|a|some","She is ___ good doctor.|a|an|some","There is ___ orange in the bag.|an|a|some","My father drives ___ old car.|an|a|some","I need ___ umbrella.|an|a|some"]},
+
+{lv:"A1",id:"plur",t:["Plural nouns","Множественное число","Otlarning ko‘plik shakli"],
+x:["Most nouns add -s; nouns ending in -s, -x, -ch, -sh add -es; consonant + y becomes -ies. Some nouns are irregular: child → children, man → men, foot → feet, mouse → mice, loaf → loaves.",
+"Обычно добавляется -s; после -s, -x, -ch, -sh — -es; согласная + y → -ies. Есть исключения: child → children, man → men, foot → feet, mouse → mice, loaf → loaves.",
+"Ko‘pincha -s qo‘shiladi; -s, -x, -ch, -sh bilan tugasa -es; undosh + y bo‘lsa -ies bo‘ladi. Istisnolar bor: child → children, man → men, foot → feet, mouse → mice, loaf → loaves."],
+q:["I have two ___.|children|childs|child|childrens","There are five ___ in the room.|boxes|boxs|box|boxies","Those ___ are very tall.|men|mans|man|mens","My ___ hurt after the long walk.|feet|foots|foot|feets","Cats like to catch ___.|mice|mouses|mouse|mices","There are many big ___ in China.|cities|citys|city|cityes","We need two ___ of bread.|loaves|loafes|loaf|loafs's"]},
+
+{lv:"A1",id:"ps3",t:["Present simple: he/she/it","Present Simple: he/she/it","Present Simple: he/she/it"],
+x:["In the present simple, add -s or -es to the verb after he, she, it or a singular noun: she goes, he watches, it cries.",
+"В Present Simple после he, she, it или существительного в единственном числе к глаголу добавляется -s/-es: she goes, he watches, it cries.",
+"Present Simple zamonida he, she, it yoki birlikdagi ot bilan fe’lga -s/-es qo‘shiladi: she goes, he watches, it cries."],
+q:["She ___ to school every day.|goes|go|going|is go","My father ___ coffee in the morning.|drinks|drink|drinking|is drink","He ___ English very well.|speaks|speak|speaking|is speak","The shop ___ at 9 o'clock every day.|opens|open|opening|opend","Ali ___ his homework after dinner.|does|do|doing|dos","My sister ___ in a bank.|works|work|working|is work","The baby ___ a lot at night.|cries|crys|cry|crying"]},
+
+{lv:"A1",id:"do",t:["Do / does in questions and negatives","Do / does в вопросах и отрицаниях","So‘roq va inkorda do / does"],
+x:["Present simple questions and negatives use 'do' (I/you/we/they) or 'does' (he/she/it) + the base verb: Does he play? She doesn't eat meat.",
+"Вопросы и отрицания в Present Simple строятся с «do» (I/you/we/they) или «does» (he/she/it) + глагол в начальной форме: Does he play? She doesn't eat meat.",
+"Present Simple’da so‘roq va inkor gaplar «do» (I/you/we/they) yoki «does» (he/she/it) + fe’lning asosiy shakli bilan tuziladi: Does he play? She doesn't eat meat."],
+q:["___ you like football?|Do|Does|Are|Is","___ your brother play the piano?|Does|Do|Is|Are","She ___ not eat meat.|does|do|is|are","We ___ not live in London.|do|does|are|is","Where ___ he work?|does|do|is|are","What time ___ they get up?|do|does|are|is","I ___ know the answer.|don't|doesn't|not|am not"]},
+
+{lv:"A1",id:"poss",t:["Possessive adjectives","Притяжательные местоимения","Egalik olmoshlari"],
+x:["Possessive adjectives go before a noun: my, your, his, her, its, our, their. Don't confuse 'its' (possession) with 'it's' (= it is), or 'their' with 'there'.",
+"Притяжательные местоимения стоят перед существительным: my, your, his, her, its, our, their. Не путайте «its» (его/её — принадлежность) и «it's» (= it is), «their» и «there».",
+"Egalik olmoshlari otdan oldin keladi: my, your, his, her, its, our, their. «its» (uning — egalik) va «it's» (= it is), «their» va «there» ni adashtirmang."],
+q:["This is my sister. ___ name is Nodira.|Her|His|She|Their","Tom and Anna love ___ dog.|their|they|them|there","I can't find ___ keys.|my|me|I|mine","He washes ___ car every Sunday.|his|he|him|he's","We visit ___ grandparents on Fridays.|our|us|we|ours","The cat is eating ___ food.|its|it's|it|it is"]},
+
+{lv:"A1",id:"pt",t:["Prepositions of time: in, on, at","Предлоги времени: in, on, at","Vaqt predloglari: in, on, at"],
+x:["'at' for clock times and 'at night'; 'on' for days and dates; 'in' for months, years, seasons and parts of the day (in the morning).",
+"«at» — с точным временем и «at night»; «on» — с днями недели и датами; «in» — с месяцами, годами, временами года и частями дня (in the morning).",
+"«at» — aniq soat va «at night» bilan; «on» — hafta kunlari va sanalar bilan; «in» — oylar, yillar, fasllar va kun qismlari bilan (in the morning)."],
+q:["My birthday is ___ May.|in|on|at|to","The lesson starts ___ 9 o'clock.|at|in|on|to","We don't go to school ___ Sunday.|on|in|at|to","I was born ___ 2010.|in|on|at|to","I drink tea ___ the morning.|in|on|at|to","I usually sleep well ___ night.|at|in|on|to","The concert is ___ 5 June.|on|in|at|to"]},
+
+{lv:"A1",id:"there",t:["There is / there are","There is / there are","There is / there are"],
+x:["'There is' + a singular or uncountable noun; 'there are' + a plural noun. Questions: Is there…? Are there…?",
+"«There is» + существительное в единственном числе или неисчисляемое; «there are» + существительное во множественном числе. Вопрос: Is there…? Are there…?",
+"«There is» + birlikdagi yoki sanalmaydigan ot; «there are» + ko‘plikdagi ot. So‘roq: Is there…? Are there…?"],
+q:["___ a bank on this street.|There is|There are|There be|It has","___ two cats in the garden.|There are|There is|There be|It has","___ any milk in the fridge?|Is there|Are there|There is|Have there","___ many students in our class.|There are|There is|There be|It has","How many people ___ in your family?|are there|is there|there are|there is","___ no water in the bottle.|There is|There are|There be|It has"]},
+
+{lv:"A1",id:"can",t:["Can / can't","Модальный глагол can","Can / can't modal fe’li"],
+x:["'can' is the same for all persons (no -s) and is followed by the base verb without 'to': she can swim, I can't read. Question: Can you…?",
+"«can» не меняется по лицам (без -s), после него глагол без «to»: she can swim, I can't read. Вопрос: Can you…?",
+"«can» shaxsga qarab o‘zgarmaydi (-s qo‘shilmaydi), undan keyin fe’l «to»siz keladi: she can swim, I can't read. So‘roq: Can you…?"],
+q:["She ___ swim very well.|can|cans|can to|is can","___ you help me, please?|Can|Do|Are|Does","I can't ___ this word.|read|to read|reading|reads","My grandfather ___ use a computer. He never learned.|can't|can|cans|isn't can","Penguins can't ___.|fly|to fly|flying|flies","___ he speak Russian?|Can|Does can|Is|Cans"]},
+
+{lv:"A1",id:"obj",t:["Object pronouns","Объектные местоимения","Obyekt olmoshlari"],
+x:["After a verb or a preposition use object pronouns: me, you, him, her, it, us, them. Subject pronouns (I, he, she, we, they) come before the verb.",
+"После глагола или предлога используются объектные местоимения: me, you, him, her, it, us, them. Местоимения I, he, she, we, they стоят перед глаголом (подлежащее).",
+"Fe’l yoki predlogdan keyin obyekt olmoshlari ishlatiladi: me, you, him, her, it, us, them. I, he, she, we, they esa fe’ldan oldin (ega sifatida) keladi."],
+q:["I love my grandmother. I visit ___ every week.|her|she|hers|herself","Where are my glasses? I can't see ___.|them|they|their|it","Can you help ___? We are lost.|us|we|our|ours","This is Mr Brown. Do you know ___?|him|he|his|himself","Please give ___ the book. I want to read it.|me|I|my|mine","The film was boring. I didn't like ___.|it|its|them|it's"]},
+
+{lv:"A1",id:"this",t:["This / these / that / those","This / these / that / those","This / these / that / those"],
+x:["this (singular) and these (plural) for things near you; that (singular) and those (plural) for things far from you.",
+"this (ед. ч.) и these (мн. ч.) — для того, что рядом; that (ед. ч.) и those (мн. ч.) — для того, что далеко.",
+"this (birlik) va these (ko‘plik) — yaqindagi narsalar uchun; that (birlik) va those (ko‘plik) — uzoqdagi narsalar uchun."],
+q:["___ books here are mine.|These|This|That|Is","Look at ___ bird over there!|that|these|those|this","___ is my phone in my hand.|This|These|Those|They","Who are ___ people over there?|those|that|this|these","Do you like ___ shoes I'm wearing?|these|this|that|it"]},
+
+{lv:"A1",id:"v1",t:["Everyday vocabulary","Базовая лексика","Kundalik so‘zlar"],
+x:["Learn everyday words in groups: family, food, weather, places, days of the week.",
+"Учите базовые слова группами: семья, еда, погода, места, дни недели.",
+"Kundalik so‘zlarni guruhlab o‘rganing: oila, ovqat, ob-havo, joylar, hafta kunlari."],
+q:["The opposite of 'big' is ___.|small|tall|long|fast@@small = little in size@@small — маленький@@small — kichik",
+"We eat ___ in the morning.|breakfast|dinner|lunch|supper@@breakfast is the first meal of the day@@breakfast — завтрак, первый приём пищи@@breakfast — nonushta, kunning birinchi ovqati",
+"My mother's brother is my ___.|uncle|cousin|nephew|grandfather@@uncle = the brother of your mother or father@@uncle — дядя (брат матери или отца)@@uncle — tog‘a yoki amaki (ona yoki otaning aka-ukasi)",
+"You cut paper with ___.|scissors|a spoon|a pillow|a towel@@scissors = a tool for cutting@@scissors — ножницы@@scissors — qaychi",
+"It's raining. Take your ___.|umbrella|sunglasses|swimsuit|fan@@an umbrella protects you from rain@@umbrella — зонт@@umbrella — soyabon",
+"A doctor works in a ___.|hospital|library|bakery|stadium@@a hospital is where doctors treat sick people@@hospital — больница@@hospital — kasalxona",
+"The day after Monday is ___.|Tuesday|Thursday|Sunday|Wednesday@@Monday → Tuesday → Wednesday@@Monday — понедельник, Tuesday — вторник@@Monday — dushanba, Tuesday — seshanba"]},
+
+/* ===================== A2 ===================== */
+{lv:"A2",id:"past",t:["Past simple","Past Simple","Past Simple (o‘tgan zamon)"],
+x:["Finished actions with past time words (yesterday, last week, ago) use the past simple. Regular verbs add -ed; many common verbs are irregular: go → went, write → wrote, buy → bought, lose → lost, hear → heard.",
+"Для завершённых действий с указанием прошлого (yesterday, last week, ago) используется Past Simple. Правильные глаголы получают -ed, у многих частых глаголов особые формы: go → went, write → wrote, buy → bought, lose → lost, hear → heard.",
+"O‘tmishdagi tugagan ish-harakat (yesterday, last week, ago) uchun Past Simple ishlatiladi. To‘g‘ri fe’llarga -ed qo‘shiladi, ko‘p fe’llar noto‘g‘ri: go → went, write → wrote, buy → bought, lose → lost, hear → heard."],
+q:["Yesterday I ___ to the cinema.|went|go|goed|have gone","She ___ a letter last week.|wrote|writed|writes|has written","We ___ football after school yesterday.|played|play|plaied|have played","He ___ his keys two days ago.|lost|losed|loses|has lost","They ___ a new car last year.|bought|buyed|buy|have bought","I ___ a strange noise last night.|heard|heared|hear|have heard","The train ___ at 6 pm yesterday.|arrived|arrive|arrives|has arrived"]},
+
+{lv:"A2",id:"did",t:["Past simple questions and negatives","Вопросы и отрицания в Past Simple","Past Simple’da so‘roq va inkor"],
+x:["Past simple questions and negatives use did / didn't + the BASE verb (not the past form): Did you see…? I didn't go.",
+"Вопросы и отрицания в Past Simple: did / didn't + глагол в НАЧАЛЬНОЙ форме (не в прошедшей): Did you see…? I didn't go.",
+"Past Simple’da so‘roq va inkor: did / didn't + fe’lning ASOSIY shakli (o‘tgan shakli emas): Did you see…? I didn't go."],
+q:["___ you see the match yesterday?|Did|Do|Were|Have","I ___ go out last night.|didn't|don't|wasn't|haven't","Where ___ you go last summer?|did|do|were|was","She didn't ___ the email yesterday.|read|reads|readed|reading","What ___ he say to you yesterday?|did|does|was|has","Did they ___ the bus this morning?|catch|caught|catched|catching"]},
+
+{lv:"A2",id:"prc",t:["Present continuous","Present Continuous","Present Continuous (hozirgi davomli zamon)"],
+x:["For actions happening now (now, at the moment, Look!, Listen!) use am/is/are + verb-ing.",
+"Для действий, происходящих сейчас (now, at the moment, Look!, Listen!), используется am/is/are + глагол с -ing.",
+"Hozir sodir bo‘layotgan ish-harakat uchun (now, at the moment, Look!, Listen!) am/is/are + fe’l-ing ishlatiladi."],
+q:["Look! The children ___ in the garden.|are playing|play|plays|is playing","I can't talk now. I ___ dinner.|am cooking|cook|cooking|cooks","She ___ a red dress today.|is wearing|wears|wear|wearing","Be quiet! The baby ___.|is sleeping|sleeps|sleep|are sleeping","What ___ you doing right now?|are|do|is|does","Listen! Somebody ___ at the door.|is knocking|knocks|knock|are knocking"]},
+
+{lv:"A2",id:"comp",t:["Comparatives","Сравнительная степень","Qiyosiy daraja"],
+x:["Short adjectives add -er (tall → taller, hot → hotter, easy → easier); long adjectives use 'more' (more expensive). Irregular: good → better, bad → worse. Use 'than' after a comparative.",
+"Короткие прилагательные получают -er (tall → taller, hot → hotter, easy → easier), длинные — «more» (more expensive). Исключения: good → better, bad → worse. После сравнительной степени — «than».",
+"Qisqa sifatlarga -er qo‘shiladi (tall → taller, hot → hotter, easy → easier), uzun sifatlar oldidan «more» qo‘yiladi (more expensive). Istisnolar: good → better, bad → worse. Qiyosdan keyin «than» keladi."],
+q:["My brother is ___ than me.|taller|more tall|tallest|tall","This book is ___ than that one.|more interesting|interestinger|most interesting|interesting","Today is ___ than yesterday.|hotter|hoter|more hot|hottest","Her English is ___ than mine.|better|gooder|more good|best","A car is ___ than a bike.|more expensive|expensiver|most expensive|expensive","This exercise is ___ than the first one.|easier|easyer|more easy|easiest","The weather today is ___ than last week.|worse|badder|more bad|worst"]},
+
+{lv:"A2",id:"sup",t:["Superlatives","Превосходная степень","Orttirma daraja"],
+x:["Use 'the' + -est for short adjectives (the highest) and 'the most' + long adjectives (the most intelligent). Irregular: good → the best, bad → the worst.",
+"Используйте «the» + -est для коротких прилагательных (the highest) и «the most» для длинных (the most intelligent). Исключения: good → the best, bad → the worst.",
+"Qisqa sifatlar uchun «the» + -est (the highest), uzun sifatlar uchun «the most» (the most intelligent). Istisnolar: good → the best, bad → the worst."],
+q:["Everest is ___ mountain in the world.|the highest|the higher|the most high|highest","This is ___ film I have ever seen.|the best|the better|the goodest|best","She is ___ student in our class.|the most intelligent|the intelligentest|the more intelligent|most intelligent","January is ___ month of the year here.|the coldest|the colder|the most cold|coldest","That was ___ day of my life.|the worst|the baddest|the worse|worst","Who is ___ person in your family?|the oldest|the older|the most old|oldest"]},
+
+{lv:"A2",id:"fut",t:["Future: will and going to","Будущее: will и going to","Kelasi zamon: will va going to"],
+x:["'will + base verb' for predictions, promises and decisions made at the moment of speaking (I'll answer it!). 'am/is/are going to + base verb' for plans you already have.",
+"«will + глагол» — для прогнозов, обещаний и решений, принятых в момент речи (I'll answer it!). «am/is/are going to + глагол» — для уже существующих планов.",
+"«will + fe’l» — taxmin, va’da va gapirayotgan paytda qabul qilingan qaror uchun (I'll answer it!). «am/is/are going to + fe’l» — oldindan rejalashtirilgan ishlar uchun."],
+q:["I think it ___ sunny tomorrow.|will be|is being|be|was","Next year she ___ 18.|will be|was|be|been","I'm ___ buy a new phone next month.|going to|will|go|going","Don't worry, I ___ tell anyone.|won't|don't|am not|not","The phone is ringing. — I ___ answer it!|'ll|am answer|answered|answering","They are going ___ a party on Saturday.|to have|have|having|had","___ you help me with my homework later?|Will|Do|Are|Did"]},
+
+{lv:"A2",id:"quant",t:["Some / any / much / many","Some / any / much / many","Some / any / much / many"],
+x:["much + uncountable nouns (water, time, sugar); many + plural countable nouns (apples, brothers). 'some' in positive sentences, offers and requests; 'any' in negatives and questions.",
+"much — с неисчисляемыми (water, time, sugar); many — с исчисляемыми во множественном числе (apples, brothers). «some» — в утверждениях, просьбах и предложениях; «any» — в отрицаниях и вопросах.",
+"much — sanalmaydigan otlar bilan (water, time, sugar); many — ko‘plikdagi sanaladigan otlar bilan (apples, brothers). «some» — darak gap, taklif va iltimosda; «any» — inkor va so‘roq gaplarda."],
+q:["How ___ sugar do you want?|much|many|a lot|few","How ___ brothers do you have?|many|much|lot|little","There isn't ___ milk left.|any|some|many|a","I'd like ___ water, please.|some|any|many|a","We don't have ___ time.|much|many|a few|few","There are ___ apples on the table.|some|any|much|a","Is there ___ bread?|any|many|a|few"]},
+
+{lv:"A2",id:"must",t:["Must / have to / mustn't / don't have to","Must / have to / mustn't / don't have to","Must / have to / mustn't / don't have to"],
+x:["must / have to = it is necessary (past: had to; he/she HAS to). mustn't = it is forbidden. don't have to = it is not necessary, you can choose.",
+"must / have to = необходимо (в прошлом: had to; he/she HAS to). mustn't = запрещено. don't have to = не обязательно, можно выбирать.",
+"must / have to = shart, kerak (o‘tgan zamonda: had to; he/she HAS to). mustn't = mumkin emas, taqiqlangan. don't have to = shart emas, ixtiyoriy."],
+q:["You ___ smoke in the hospital. It's not allowed.|mustn't|don't have to|must|have to","It's Sunday, so I ___ get up early. I can sleep longer.|don't have to|mustn't|must|have to","Students ___ wear a uniform at my school. It's a rule.|have to|has to|having to|haves to","She ___ work late yesterday.|had to|must|has to|have to","You ___ see this film! It's fantastic.|must|mustn't|don't have to|has to","Does he ___ wear glasses for reading?|have to|has to|must|having to"]},
+
+{lv:"A2",id:"pp",t:["Prepositions of place","Предлоги места","Joy predloglari"],
+x:["in = inside (in the bag); on = on a surface (on the wall, on the sofa); at = at a point or place (at the bus stop); between = in the middle of two things; next to = beside.",
+"in — внутри (in the bag); on — на поверхности (on the wall, on the sofa); at — у точки/места (at the bus stop); between — между двумя предметами; next to — рядом с.",
+"in — ichida (in the bag); on — ustida, sirtida (on the wall, on the sofa); at — biror nuqtada, joyda (at the bus stop); between — ikki narsa orasida; next to — yonida."],
+q:["The cat is sleeping ___ the sofa.|on|in|at|to","The keys are ___ my bag.|in|on|at|of","She is waiting ___ the bus stop.|at|in|on|to","The shop is ___ the bank and the café.|between|among|next|opposite of","The school is ___ to the park.|next|behind|opposite|between","There's a picture ___ the wall.|on|in|at|under"]},
+
+{lv:"A2",id:"pperf",t:["Present perfect: experience and results","Present Perfect: опыт и результат","Present Perfect: tajriba va natija"],
+x:["Present perfect = have/has + past participle (been, eaten, seen, broken). Use it for life experience (ever, never) and recent results (yet, already).",
+"Present Perfect = have/has + третья форма глагола (been, eaten, seen, broken). Используется для жизненного опыта (ever, never) и результата к настоящему моменту (yet, already).",
+"Present Perfect = have/has + fe’lning 3-shakli (been, eaten, seen, broken). Hayotiy tajriba (ever, never) va hozirgi natija (yet, already) uchun ishlatiladi."],
+q:["Have you ever ___ to Samarkand?|been|went|go|was","I have never ___ sushi.|eaten|ate|eat|eated","She ___ visited London three times.|has|have|is|did","___ you ever seen a lion?|Have|Has|Were|Are","We haven't ___ our homework yet.|finished|finish|finishing|finishes","He has ___ his leg, so he can't walk.|broken|broke|break|breaked"]},
+
+{lv:"A2",id:"v2",t:["Common words and word partners","Частые слова и сочетания","Ko‘p ishlatiladigan so‘z va birikmalar"],
+x:["Learn words together with their partners and their exact meaning.",
+"Запоминайте слова вместе с их привычными сочетаниями и точным значением.",
+"So‘zlarni ular bilan birga keladigan so‘zlar va aniq ma’nosi bilan birga yodlang."],
+q:["I need to ___ a doctor. I feel ill.|see|look|watch|meet@@see a doctor = visit a doctor for help@@see a doctor — сходить к врачу@@see a doctor — shifokorga ko‘rinmoq",
+"Can you ___ me your pen for a minute?|lend|borrow|take|give back@@lend = give something for a short time; borrow = take something for a short time@@lend — дать на время; borrow — взять на время@@lend — vaqtincha berib turmoq; borrow — vaqtincha olib turmoq",
+"Please ___ off the light when you leave.|turn|close|put|make@@turn off = stop a light or machine working@@turn off — выключить@@turn off — o‘chirmoq",
+"The museum is ___ on Mondays — you can't go in.|closed|close|closing|opened@@closed = not open@@closed — закрыт@@closed — yopiq",
+"He's very ___. He always helps other people.|kind|lazy|rude|angry@@kind = nice and helpful to others@@kind — добрый@@kind — mehribon",
+"What's the ___ like today? — It's sunny.|weather|whether|climate|sky@@weather = sun, rain, wind, temperature today; 'whether' means 'if'@@weather — погода; whether — «ли»@@weather — ob-havo; whether — «-mi» (yoki yo‘qmi)",
+"I'm ___ — can I have something to eat?|hungry|thirsty|angry|sleepy@@hungry = you need food; thirsty = you need a drink@@hungry — голодный; thirsty — хочет пить@@hungry — och; thirsty — chanqagan"]},
+
+/* ===================== B1 ===================== */
+{lv:"B1",id:"ppps",t:["Present perfect or past simple","Present Perfect или Past Simple","Present Perfect yoki Past Simple"],
+x:["Past simple for a finished time (last summer, in 1998, When…?). Present perfect for a period up to now (since, for, so far, this is the first time) — the action is connected to the present.",
+"Past Simple — для завершённого периода (last summer, in 1998, When…?). Present Perfect — для периода, длящегося до сих пор (since, for, so far, this is the first time); действие связано с настоящим.",
+"Past Simple — tugagan vaqt uchun (last summer, in 1998, When…?). Present Perfect — hozirgacha davom etayotgan davr uchun (since, for, so far, this is the first time); harakat hozirgi bilan bog‘liq."],
+q:["I ___ in Tashkent since 2015.|have lived|lived|live|am living","We ___ to Paris last summer.|went|have gone|have been|go","I ___ him for ten years.|have known|know|knew|am knowing","When ___ you start learning English?|did|have|do|has","He ___ three books so far this year.|has read|read|reads|was reading","My parents ___ married in 1998.|got|have got|get|have been","This is the first time I ___ snow.|have seen|saw|see|am seeing"]},
+
+{lv:"B1",id:"cond1",t:["First conditional","Условные предложения I типа","1-tur shart gaplar"],
+x:["First conditional (a real future possibility): If + present simple, will + base verb. Never use 'will' in the if-clause. 'Unless' = if not.",
+"Условное I типа (реальная возможность в будущем): If + Present Simple, will + глагол. В части с if «will» не ставится. «Unless» = если не.",
+"1-tur shart gap (kelajakdagi real imkoniyat): If + Present Simple, will + fe’l. If qismida «will» ishlatilmaydi. «Unless» = agar … -masa."],
+q:["If it rains tomorrow, we ___ at home.|will stay|stay|would stay|stayed","If you ___ hard, you will pass the exam.|study|will study|studied|would study","I'll call you if I ___ the news.|hear|will hear|heard|would hear","She ___ angry if you are late again.|will be|would be|was|were","Unless you hurry, you ___ the bus.|will miss|miss|would miss|missed","What will you do if you ___ the job?|don't get|won't get|didn't get|wouldn't get"]},
+
+{lv:"B1",id:"cond2",t:["Second conditional","Условные предложения II типа","2-tur shart gaplar"],
+x:["Second conditional (unreal or imaginary present/future): If + past simple, would + base verb. With 'be' we often use 'were' for all persons: If I were you…",
+"Условное II типа (нереальная/воображаемая ситуация в настоящем или будущем): If + Past Simple, would + глагол. С «be» часто используют «were» для всех лиц: If I were you…",
+"2-tur shart gap (hozirgi yoki kelajakdagi noreal holat): If + Past Simple, would + fe’l. «be» bilan barcha shaxslarda ko‘pincha «were» ishlatiladi: If I were you…"],
+q:["If I ___ rich, I would travel around the world.|were|am|will be|would be","If she had more time, she ___ a new language.|would learn|will learn|learns|learned","What would you do if you ___ a million dollars?|won|win|will win|would win","I ___ that car if I were you. It's too expensive.|wouldn't buy|won't buy|don't buy|didn't buy","If we lived by the sea, we ___ every day.|would swim|will swim|swim|swam","He would be healthier if he ___ so much.|didn't eat|doesn't eat|won't eat|wouldn't eat"]},
+
+{lv:"B1",id:"pass1",t:["Passive voice","Страдательный залог","Majhul nisbat (passiv)"],
+x:["Passive = be + past participle. Use it when the action is more important than who did it: English is spoken…, the bridge was built… 'by' introduces the doer.",
+"Пассив = be + третья форма глагола. Используется, когда важно действие, а не исполнитель: English is spoken…, the bridge was built… Исполнитель вводится через «by».",
+"Passiv = be + fe’lning 3-shakli. Kim bajargani emas, harakatning o‘zi muhim bo‘lganda ishlatiladi: English is spoken…, the bridge was built… Bajaruvchi «by» bilan beriladi."],
+q:["English ___ all over the world.|is spoken|speaks|is speaking|spoke","This bridge ___ in 1890.|was built|built|is built|has built","The letters ___ every morning.|are delivered|deliver|are delivering|delivered","My phone ___ yesterday.|was stolen|stole|is stolen|was stealing","The thief ___ by the police last night.|was caught|caught|is caught|has caught","These cars ___ in Japan.|are made|make|are making|made"]},
+
+{lv:"B1",id:"rel",t:["Relative clauses","Относительные придаточные","Nisbiy ergash gaplar"],
+x:["who for people, which (or that) for things, where for places, whose for possession (= his/her/their).",
+"who — для людей, which (или that) — для предметов, where — для мест, whose — для принадлежности (= его/её/их).",
+"who — odamlar uchun, which (yoki that) — narsalar uchun, where — joylar uchun, whose — egalik uchun (= uning/ularning)."],
+q:["The woman ___ lives next door is a nurse.|who|which|where|whose","This is the book ___ I told you about.|which|who|where|whose","That's the restaurant ___ we had our first date.|where|which|who|whose","I have a friend ___ father is a pilot.|whose|who|who's|which","The phone ___ I bought last week is broken.|that|who|where|whose","Do you know the man ___ is talking to Sara?|who|which|where|whose"]},
+
+{lv:"B1",id:"ger",t:["-ing or to + infinitive","Герундий или инфинитив","-ing yoki to + infinitiv"],
+x:["Some verbs are followed by -ing (enjoy, mind, finish, stop, avoid), others by to + infinitive (want, decide, promise, hope, plan). After prepositions (in, about, of) always use -ing.",
+"После одних глаголов идёт -ing (enjoy, mind, finish, stop, avoid), после других — to + инфинитив (want, decide, promise, hope, plan). После предлогов (in, about, of) всегда -ing.",
+"Ba’zi fe’llardan keyin -ing (enjoy, mind, finish, stop, avoid), boshqalaridan keyin to + infinitiv keladi (want, decide, promise, hope, plan). Predloglardan (in, about, of) keyin doim -ing."],
+q:["I enjoy ___ to music.|listening|to listen|listen|listened","She decided ___ a new car.|to buy|buying|buy|bought","Would you mind ___ the window?|opening|to open|open|opened","They want ___ abroad next year.|to study|studying|study|studied","He promised ___ me with my homework.|to help|helping|help|helped","I'm interested in ___ photography.|learning|to learn|learn|learned","Stop ___! I'm trying to sleep.|talking|to talk|talk|talked"]},
+
+{lv:"B1",id:"used",t:["Used to","Used to","Used to"],
+x:["used to + base verb = a past habit or state that is no longer true. In questions and negatives with did, write 'use to': Did you use to…? I didn't use to…",
+"used to + глагол = привычка или состояние в прошлом, которых больше нет. В вопросах и отрицаниях с did пишется «use to»: Did you use to…? I didn't use to…",
+"used to + fe’l = o‘tmishda bo‘lgan, hozir esa yo‘q odat yoki holat. did bilan so‘roq va inkorda «use to» yoziladi: Did you use to…? I didn't use to…"],
+q:["When I was a child, I ___ climb trees.|used to|use to|was used to|am used to","Did you ___ play with dolls?|use to|used to|using to|uses to","There ___ be a cinema here, but now it's a supermarket.|used to|use to|is used to|was use to","I ___ like vegetables, but now I love them.|didn't use to|didn't used to|not used to|wasn't use to","My grandfather ___ smoke, but he stopped ten years ago.|used to|uses to|is used to|was using to"]},
+
+{lv:"B1",id:"pcont",t:["Past continuous and past simple","Past Continuous и Past Simple","Past Continuous va Past Simple"],
+x:["Past continuous (was/were + -ing) for a longer action in progress; past simple for a shorter action that interrupts it: I was watching TV when the phone rang.",
+"Past Continuous (was/were + -ing) — для длительного действия в процессе; Past Simple — для короткого действия, которое его прерывает: I was watching TV when the phone rang.",
+"Past Continuous (was/were + -ing) — davom etayotgan uzoq harakat uchun; Past Simple — uni bo‘lgan qisqa harakat uchun: I was watching TV when the phone rang."],
+q:["I ___ TV when the phone rang.|was watching|watched|am watching|have watched","While she was cooking, she ___ her finger.|cut|was cutting|cuts|has cut","What ___ you doing at 8 pm last night?|were|did|was|are","They were playing tennis when it ___ to rain.|started|was starting|starts|has started","When I arrived, everyone ___.|was dancing|dances|has danced|dance","It ___ when we left the house, so we took umbrellas.|was raining|rains|has rained|is raining"]},
+
+{lv:"B1",id:"should",t:["Advice and obligation","Совет и обязанность","Maslahat va majburiyat"],
+x:["should / ought to = advice; shouldn't = it's a bad idea. mustn't = it is forbidden; don't need to / don't have to = it isn't necessary.",
+"should / ought to — совет; shouldn't — так делать не стоит. mustn't — запрещено; don't need to / don't have to — нет необходимости.",
+"should / ought to — maslahat; shouldn't — bunday qilmagan ma’qul. mustn't — taqiqlangan; don't need to / don't have to — zarurat yo‘q."],
+q:["You look tired. You ___ go to bed early.|should|shouldn't|mustn't|don't have to","You ___ eat so much sugar. It's bad for your teeth.|shouldn't|should|ought|don't have","You ought ___ see a dentist.|to|—|for|that","It's a secret. You ___ tell anyone!|mustn't|don't have to|needn't|should","You ___ bring food — there will be plenty at the party.|don't need to|mustn't|can't|couldn't"]},
+
+{lv:"B1",id:"make",t:["Make or do","Make или do","Make yoki do"],
+x:["make = create or produce (make a cake, a decision, a mistake, a noise, a phone call). do = tasks, work and activities (do homework, exercise, a favour, your best).",
+"make — создавать, производить (make a cake, a decision, a mistake, a noise, a phone call). do — задачи, работа, деятельность (do homework, exercise, a favour, your best).",
+"make — yaratmoq, tayyorlamoq (make a cake, a decision, a mistake, a noise, a phone call). do — vazifa, ish va faoliyat (do homework, exercise, a favour, your best)."],
+q:["I always ___ my homework after dinner.|do|make|take|have","Could you ___ me a favour?|do|make|give|have","She ___ a cake for my birthday.|made|did|took|went","We need to ___ a decision quickly.|make|do|get|go","I ___ some exercise every morning.|do|make|play|go","Please don't ___ so much noise.|make|do|take|give","He ___ his best, but he didn't win.|did|made|took|gave","Can I ___ a phone call?|make|do|play|give"]},
+
+{lv:"B1",id:"for",t:["For, since and ago","For, since и ago","For, since va ago"],
+x:["for + a period of time (for five years, for a long time). since + the starting point (since 2018, since breakfast). 'ago' goes with the past simple: two weeks ago.",
+"for + период (for five years, for a long time). since + начальная точка (since 2018, since breakfast). «ago» используется с Past Simple: two weeks ago.",
+"for + vaqt davomiyligi (for five years, for a long time). since + boshlanish nuqtasi (since 2018, since breakfast). «ago» Past Simple bilan ishlatiladi: two weeks ago."],
+q:["I have lived here ___ 2018.|since|for|from|during","She has worked at this company ___ five years.|for|since|from|during","We haven't seen him ___ last Christmas.|since|for|from|ago","They've been married ___ a long time.|for|since|from|ago","I haven't eaten anything ___ breakfast.|since|for|from|during","He has been ill ___ two weeks.|for|since|ago|from"]},
+
+{lv:"B1",id:"phr1",t:["Common phrasal verbs","Частые фразовые глаголы","Ko‘p ishlatiladigan frazali fe’llar"],
+x:["A phrasal verb is a verb + a particle; the particle changes the meaning, so learn each one as a whole expression.",
+"Фразовый глагол = глагол + частица; частица меняет значение, поэтому учите каждый как целое выражение.",
+"Frazali fe’l = fe’l + yuklama; yuklama ma’noni o‘zgartiradi, shuning uchun har birini yaxlit ibora sifatida yodlang."],
+q:["Can you ___ the children while I'm at work?|look after|look for|look up|look into@@look after = take care of@@look after — присматривать, заботиться@@look after — qarab turmoq, g‘amxo‘rlik qilmoq",
+"I'm ___ my glasses. Have you seen them?|looking for|looking after|looking at|looking out@@look for = try to find@@look for — искать@@look for — qidirmoq",
+"Please ___ your shoes before you come in.|take off|take up|put on|turn off@@take off = remove clothes or shoes@@take off — снимать (одежду, обувь)@@take off — yechmoq",
+"I ___ at 7 o'clock every day.|get up|get on|get off|get over@@get up = get out of bed@@get up — вставать (с постели)@@get up — o‘rnidan turmoq",
+"Don't ___! You can do it!|give up|give away|give out|give back@@give up = stop trying@@give up — сдаваться, бросать попытки@@give up — taslim bo‘lmoq, urinishni to‘xtatmoq",
+"Could you ___ this form, please?|fill in|fill up|fill on|fill at@@fill in = write information in a form@@fill in — заполнить (анкету, бланк)@@fill in — to‘ldirmoq (anketa, blank)",
+"I ___ my old friend at the market yesterday.|ran into|ran out|ran over|ran away@@run into = meet by chance@@run into — случайно встретить@@run into — tasodifan uchratib qolmoq"]},
+
+/* ===================== B2 ===================== */
+{lv:"B2",id:"cond3",t:["Third conditional","Условные предложения III типа","3-tur shart gaplar"],
+x:["Third conditional (an imaginary past — it didn't happen): If + past perfect (had + past participle), would have + past participle.",
+"Условное III типа (воображаемое прошлое — этого не случилось): If + Past Perfect (had + 3-я форма), would have + 3-я форма.",
+"3-tur shart gap (o‘tmishdagi xayoliy holat — aslida bo‘lmagan): If + Past Perfect (had + 3-shakl), would have + 3-shakl."],
+q:["If I had known about the party, I ___.|would have come|would come|will come|had come","If she ___ harder, she would have passed.|had studied|studied|would have studied|has studied","We wouldn't have got lost if we ___ a map.|had taken|took|would take|have taken","If you had told me, I ___ you.|would have helped|would help|had helped|will help","He ___ the accident if he had been more careful.|wouldn't have had|wouldn't have|didn't have|won't have","What would you have done if you ___ the train?|had missed|missed|would miss|have missed"]},
+
+{lv:"B2",id:"rep",t:["Reported speech","Косвенная речь","O‘zlashtirma gap"],
+x:["In reported speech the tense usually moves back (am → was, will → would, have done → had done). Reported questions use normal word order (where I lived, if I was). Reported commands: tell someone (not) to do something.",
+"В косвенной речи время обычно сдвигается назад (am → was, will → would, have done → had done). В косвенных вопросах прямой порядок слов (where I lived, if I was). Просьбы и приказы: tell someone (not) to do.",
+"O‘zlashtirma gapda zamon odatda bir pog‘ona orqaga suriladi (am → was, will → would, have done → had done). O‘zlashtirma so‘roqda oddiy so‘z tartibi (where I lived, if I was). Buyruq: tell someone (not) to do."],
+q:["'I am tired,' she said. → She said that she ___ tired.|was|were|be|have been","'I will call you,' he said. → He said he ___ call me.|would|was|did|has","'Where do you live?' she asked. → She asked me where ___.|I lived|did I live|do I live|I live did","'Don't touch it!' he said. → He told me ___ it.|not to touch|don't touch|to not touching|didn't touch","'Are you hungry?' she asked. → She asked me ___ hungry.|if I was|was I|that I was|if was I","'I have finished,' he said. → He said that he ___ finished.|had|has been|have|was"]},
+
+{lv:"B2",id:"pass2",t:["Passive in all tenses","Пассив во всех временах","Barcha zamonlarda passiv"],
+x:["Passive in any tense = be (in the right form) + past participle: will be built, is being repaired, haven't been cleaned, must be finished, being told. 'She is said to be…' = people say that she is…",
+"Пассив в любом времени = be (в нужной форме) + 3-я форма: will be built, is being repaired, haven't been cleaned, must be finished, being told. «She is said to be…» = говорят, что она…",
+"Har qanday zamonda passiv = be (kerakli shaklda) + 3-shakl: will be built, is being repaired, haven't been cleaned, must be finished, being told. «She is said to be…» = aytishlaricha, u…"],
+q:["The new hospital ___ next year.|will be built|will build|is building|will be build","The road ___ at the moment, so take another route.|is being repaired|is repairing|is repaired|has repairing","The windows ___ yet.|haven't been cleaned|haven't cleaned|aren't cleaning|didn't clean","I don't like ___ what to do.|being told|telling|be told|to telling","The report must ___ by Friday.|be finished|finish|finished|be finishing","She is said ___ very rich.|to be|being|be|that she is"]},
+
+{lv:"B2",id:"ded",t:["Modals of deduction about the past","Модальные глаголы предположения о прошлом","O‘tmish haqida taxmin modallari"],
+x:["must have + past participle = I'm sure it happened; can't have = I'm sure it didn't happen; might/may/could have = maybe it happened; should have = it was the right thing to do, but it didn't happen.",
+"must have + 3-я форма = уверен, что это было; can't have = уверен, что не было; might/may/could have = возможно, было; should have = следовало сделать, но не сделали.",
+"must have + 3-shakl = albatta shunday bo‘lgan; can't have = bo‘lishi mumkin emas; might/may/could have = balki bo‘lgandir; should have = qilish kerak edi, lekin qilinmagan."],
+q:["The streets are wet. It ___ rained last night.|must have|can't have|should|must","He ___ stolen the money — he was with me all evening.|can't have|must have|should have|would have","I'm not sure where Sara is. She ___ gone to the library.|might have|must|can't have|would","You ___ told me! I would have helped you.|should have|must have|can't have|would","They ___ got lost. They know the city very well.|can't have|must have|should have|need have","She's not answering. She ___ left her phone at home.|must have|can't|should|ought"]},
+
+{lv:"B2",id:"wish",t:["Wish and if only","Wish и if only","Wish va if only"],
+x:["wish / if only + past simple = we want the present to be different; + past perfect = regret about the past; + would = annoyance, we want someone to change their behaviour; wish + could for abilities.",
+"wish / if only + Past Simple — хотим, чтобы настоящее было другим; + Past Perfect — сожаление о прошлом; + would — раздражение, хотим, чтобы кто-то изменил поведение; wish + could — о способностях.",
+"wish / if only + Past Simple — hozirgi holat boshqacha bo‘lishini istash; + Past Perfect — o‘tmishdan afsuslanish; + would — kimningdir xatti-harakatidan norozilik; wish + could — qobiliyat haqida."],
+q:["I wish I ___ taller.|were|am|will be|would be","I wish I ___ to the party last night. It was great!|had gone|went|would go|have gone","I wish you ___ making that noise. It's annoying.|would stop|will stop|stop|are stopping","If only I ___ his phone number! I could call him now.|knew|know|would know|will know","She wishes she ___ so much money last month.|hadn't spent|didn't spend|wouldn't spend|doesn't spend","I wish I ___ speak Chinese.|could|can|will|would can"]},
+
+{lv:"B2",id:"ppc",t:["Present perfect continuous","Present Perfect Continuous","Present Perfect Continuous"],
+x:["Present perfect continuous (have/has been + -ing) for an activity that started in the past and is still going on, or has just stopped with visible results. Often with for, since, How long…?",
+"Present Perfect Continuous (have/has been + -ing) — действие началось в прошлом и продолжается сейчас или только что закончилось и виден результат. Часто с for, since, How long…?",
+"Present Perfect Continuous (have/has been + -ing) — o‘tmishda boshlanib, hozir ham davom etayotgan yoki hozirgina tugab, natijasi ko‘rinib turgan harakat. Ko‘pincha for, since, How long…? bilan."],
+q:["I ___ for you for two hours! Where were you?|have been waiting|am waiting|waited|wait","She's tired because she ___ all day.|has been working|works|is working|has been worked","How long ___ you been learning English?|have|are|did|were","It ___ since morning, and the streets are flooded.|has been raining|is raining|rains|rained","Your eyes are red. ___ you been crying?|Have|Are|Did|Were","They ___ this house since January and it's still not finished.|have been building|are building|built|build"]},
+
+{lv:"B2",id:"link",t:["Linking words of contrast and reason","Связки: контраст и причина","Bog‘lovchilar: zidlik va sabab"],
+x:["although / even though + a clause (subject + verb). despite / in spite of + a noun or -ing. However starts a new sentence and is followed by a comma. because + a clause; because of + a noun. as long as = only if.",
+"although / even though + придаточное (подлежащее + сказуемое). despite / in spite of + существительное или -ing. However начинает новое предложение, после него запятая. because + придаточное; because of + существительное. as long as = только если.",
+"although / even though + gap (ega + kesim). despite / in spite of + ot yoki -ing. However yangi gapni boshlaydi va undan keyin vergul qo‘yiladi. because + gap; because of + ot. as long as = faqat … bo‘lsa."],
+q:["___ it was raining, we went for a walk.|Although|Despite|However|Because of","___ the rain, we went for a walk.|Despite|Although|However|Even","The hotel was expensive. ___, it was very comfortable.|However|Although|Despite|Because","He was late ___ the traffic.|because of|because|although|despite","She passed the exam ___ she didn't study much.|even though|despite|in spite|however","I'll lend you the money ___ you pay me back next week.|as long as|unless|despite|although"]},
+
+{lv:"B2",id:"caus",t:["Have / get something done","Have / get something done","Have / get something done"],
+x:["have / get + object + past participle = someone else does a service for you (I had my hair cut). It is also used for bad experiences: She had her bag stolen.",
+"have / get + объект + 3-я форма = кто-то делает что-то для вас (I had my hair cut — мне подстригли волосы). Также о неприятных событиях: She had her bag stolen.",
+"have / get + obyekt + 3-shakl = ishni siz uchun boshqa kishi bajaradi (I had my hair cut — sochimni oldirdim). Noxush hodisalar uchun ham: She had her bag stolen."],
+q:["I ___ my hair cut yesterday.|had|made|did|was","We are having our house ___ next week.|painted|paint|to paint|painting","You should get your eyes ___.|tested|test|to test|testing","She had her bag ___ on the train.|stolen|steal|stole|to steal","Where do you ___ your car repaired?|get|make|do|let","I need to ___ my suit cleaned before the wedding.|have|make|let|do"]},
+
+{lv:"B2",id:"phr2",t:["Phrasal verbs (B2)","Фразовые глаголы (B2)","Frazali fe’llar (B2)"],
+x:["Phrasal verbs with the same verb can have very different meanings depending on the particle — learn them as whole expressions.",
+"Фразовые глаголы с одним и тем же глаголом могут сильно различаться по смыслу в зависимости от частицы — учите их целиком.",
+"Bir xil fe’lli frazali fe’llar yuklamaga qarab butunlay boshqa ma’no berishi mumkin — ularni yaxlit yodlang."],
+q:["The meeting has been ___ until next week.|put off|put up|put out|put on@@put off = postpone@@put off — отложить, перенести@@put off — keyinga qoldirmoq",
+"I can't ___ his rudeness any more.|put up with|put up|put down|put off@@put up with = tolerate@@put up with — терпеть, мириться@@put up with — chidamoq, toqat qilmoq",
+"Firefighters ___ the fire quickly.|put out|put off|put away|put up@@put out = make a fire stop burning@@put out — потушить@@put out — o‘chirmoq (olovni)",
+"She ___ her mother — they have the same smile.|takes after|takes up|takes over|takes in@@take after = look or behave like an older relative@@take after — быть похожим на родственника@@take after — (qarindoshga) o‘xshamoq",
+"We've ___ milk. Can you buy some?|run out of|run into|run over|run away@@run out of = have none left@@run out of — израсходовать, закончиться@@run out of — tugab qolmoq",
+"It took him months to ___ the illness.|get over|get through|get by|get on@@get over = recover from@@get over — оправиться, прийти в себя@@get over — tuzalib ketmoq, o‘ziga kelmoq",
+"The plane ___ an hour late.|took off|took up|took over|took after@@take off (plane) = leave the ground@@take off — взлететь@@take off — havoga ko‘tarilmoq (samolyot)"]},
+
+{lv:"B2",id:"wf1",t:["Word formation","Словообразование","So‘z yasalishi"],
+x:["Choose the right part of speech: adjectives describe nouns (creative, harmful), nouns name things (solution, increase). -ed adjectives describe how people feel (disappointed); -ing adjectives describe what causes the feeling (confusing).",
+"Выберите нужную часть речи: прилагательные описывают существительные (creative, harmful), существительные называют предметы (solution, increase). Прилагательные на -ed — о чувствах людей (disappointed), на -ing — о том, что вызывает чувство (confusing).",
+"To‘g‘ri so‘z turkumini tanlang: sifatlar otni tasvirlaydi (creative, harmful), otlar narsani nomlaydi (solution, increase). -ed sifatlar odamning his-tuyg‘usini (disappointed), -ing sifatlar esa shu tuyg‘uni uyg‘otuvchi narsani bildiradi (confusing)."],
+q:["She is a very ___ person — she always finds new ideas.|creative|creation|create|creatively","There has been a big ___ in prices this year.|increase|increasing|increased|increasingly","The instructions were ___ — nobody understood them.|confusing|confused|confusion|confuse","I was ___ with the service — it was terrible.|disappointed|disappointing|disappointment|disappoint","His ___ to help surprised everyone.|refusal|refuse|refusement|refused","Smoking is ___ to your health.|harmful|harmless|harm|harmfully","We need to find a ___ to this problem.|solution|solve|solving|solved"]},
+
+{lv:"B2",id:"futp",t:["Future continuous and future perfect","Future Continuous и Future Perfect","Future Continuous va Future Perfect"],
+x:["Future continuous (will be + -ing) = an action in progress at a certain future time. Future perfect (will have + past participle) = an action completed before a future time, often with 'by'.",
+"Future Continuous (will be + -ing) — действие будет в процессе в определённый момент будущего. Future Perfect (will have + 3-я форма) — действие завершится к моменту в будущем, часто с «by».",
+"Future Continuous (will be + -ing) — kelajakdagi ma’lum paytda davom etayotgan harakat. Future Perfect (will have + 3-shakl) — kelajakdagi paytgacha tugagan harakat, ko‘pincha «by» bilan."],
+q:["This time tomorrow I ___ on a beach.|will be lying|will lie|lie|will have lain","By 2030 they ___ the new airport.|will have built|will build|will be building|build","Don't call at 8 — we ___ dinner then.|will be having|will have had|have|had","By the time you arrive, I ___ cooking.|will have finished|will finish|finish|am finishing","Next year she ___ as a doctor for 15 years.|will have worked|will work|works|is working","___ you be using the car tonight? I need it.|Will|Are|Do|Have"]},
+
+{lv:"B2",id:"rel2",t:["Non-defining relative clauses","Неопределительные придаточные","Izohlovchi nisbiy gaplar"],
+x:["Non-defining clauses add extra information between commas; they use who/which, never 'that'. 'which' can refer to a whole previous clause. whose = possession; whom = object (formal).",
+"Неопределительные придаточные дают дополнительную информацию и выделяются запятыми; в них используется who/which, но не «that». «which» может относиться ко всему предыдущему предложению. whose — принадлежность; whom — объект (формально).",
+"Izohlovchi ergash gaplar qo‘shimcha ma’lumot beradi va vergul bilan ajratiladi; ularda who/which ishlatiladi, «that» emas. «which» butun oldingi gapga ishora qilishi mumkin. whose — egalik; whom — to‘ldiruvchi (rasmiy)."],
+q:["My brother, ___ lives in Moscow, is a lawyer.|who|that|which|whose","Samarkand, ___ is one of the oldest cities in the world, attracts many tourists.|which|that|who|where","The writer, ___ books are famous worldwide, gave a talk.|whose|who|which|that","He failed the test, ___ surprised everyone.|which|that|what|who","Our teacher, ___ we all respect, is retiring.|whom|which|that|whose","The house ___ I grew up has been sold.|where|which|whose|what"]},
+
+{lv:"B2",id:"so",t:["So, such, too, enough","So, such, too, enough","So, such, too, enough"],
+x:["such (a) + (adjective) + noun; so + adjective or adverb; both can be followed by 'that'. too + adjective = more than is good; adjective + enough = sufficient.",
+"such (a) + (прилагательное) + существительное; so + прилагательное или наречие; после обоих может идти «that». too + прилагательное = слишком; прилагательное + enough = достаточно.",
+"such (a) + (sifat) + ot; so + sifat yoki ravish; ikkalasidan keyin «that» kelishi mumkin. too + sifat = haddan tashqari; sifat + enough = yetarli."],
+q:["It was ___ a difficult exam that many students failed.|such|so|too|very","The exam was ___ difficult that many students failed.|so|such|too|enough","He is not old ___ to drive.|enough|too|so|such","The coffee is ___ hot to drink.|too|so|enough|such","They are ___ nice people!|such|so|too|enough","She spoke ___ quickly that I couldn't understand.|so|such|too|enough"]},
+
+/* ===================== C1 ===================== */
+{lv:"C1",id:"inv",t:["Inversion after negative adverbials","Инверсия после отрицательных наречий","Inkor ravishlardan keyingi inversiya"],
+x:["After negative or limiting expressions at the start of a sentence (Never, Rarely, Not only, Hardly, No sooner, Only after, Under no circumstances), the auxiliary comes before the subject, as in a question: Never have I seen…",
+"После отрицательных и ограничительных выражений в начале предложения (Never, Rarely, Not only, Hardly, No sooner, Only after, Under no circumstances) вспомогательный глагол ставится перед подлежащим, как в вопросе: Never have I seen…",
+"Gap boshida inkor yoki cheklovchi iboralardan keyin (Never, Rarely, Not only, Hardly, No sooner, Only after, Under no circumstances) yordamchi fe’l egadan oldin keladi, xuddi so‘roq gapdagidek: Never have I seen…"],
+q:["Never ___ such a beautiful sunset.|have I seen|I have seen|I saw|saw I","Not only ___ late, but he also forgot the documents.|was he|he was|he is|did he be","Rarely ___ to the cinema these days.|do we go|we go|we do go|go we","Hardly ___ arrived when the phone rang.|had I|I had|did I|have I","Only after the meeting ___ the truth.|did I realise|I realised|I did realise|realised I","Under no circumstances ___ the door.|should you open|you should open|you open|open you","No sooner ___ home than it started to rain.|had we got|we had got|did we got|we got"]},
+
+{lv:"C1",id:"mixc",t:["Mixed conditionals","Смешанные условные предложения","Aralash shart gaplar"],
+x:["Mixed conditionals combine times: If + past perfect → would + base verb (past cause, present result); If + past simple → would have + past participle (present or permanent cause, past result).",
+"Смешанные условные сочетают времена: If + Past Perfect → would + глагол (причина в прошлом, результат сейчас); If + Past Simple → would have + 3-я форма (причина в настоящем/постоянная, результат в прошлом).",
+"Aralash shart gaplar zamonlarni birlashtiradi: If + Past Perfect → would + fe’l (sabab o‘tmishda, natija hozir); If + Past Simple → would have + 3-shakl (sabab hozirgi/doimiy, natija o‘tmishda)."],
+q:["If I had taken the job, I ___ in London now.|would be living|would have lived|will live|had lived","If she weren't so shy, she ___ to the party last night.|would have gone|would go|went|had gone","If I ___ breakfast this morning, I wouldn't be so hungry now.|had eaten|ate|would eat|have eaten","We would be lost now if you ___ that map.|hadn't brought|didn't bring|wouldn't bring|haven't brought","If he ___ more ambitious, he would have applied for promotion years ago.|were|will be|would be|is","If I spoke French, I ___ the job in Paris last year.|would have got|would get|got|had got"]},
+
+{lv:"C1",id:"link2",t:["Advanced linking words","Продвинутые связки","Murakkab bog‘lovchilar"],
+x:["provided (that) = only if; whereas = a contrast between two facts; nevertheless = despite this (new sentence); consequently = as a result; notwithstanding = despite (+ noun); in case = as a precaution; Should you… = If you…",
+"provided (that) = только если; whereas = тогда как (контраст двух фактов); nevertheless = тем не менее; consequently = следовательно; notwithstanding = несмотря на (+ сущ.); in case = на случай, если; Should you… = Если вы…",
+"provided (that) = faqat … sharti bilan; whereas = holbuki (ikki fakt zidligi); nevertheless = shunga qaramay; consequently = natijada; notwithstanding = … ga qaramay (+ ot); in case = … bo‘lib qolsa deb; Should you… = Agar siz…"],
+q:["___ you have any questions, please contact us.|Should|Would|Unless|Whereas","I'll agree, ___ that you finish on time.|provided|unless|whereas|despite","Some people love the city, ___ others prefer the countryside.|whereas|despite|therefore|unless","The plan was expensive. ___, it was approved.|Nevertheless|Despite|Although|Whereas","He was exhausted; ___, he decided to stay at home.|consequently|nevertheless|whereas|although","___ his lack of experience, he got the job.|Notwithstanding|Although|Whereas|Provided","Take an umbrella ___ it rains.|in case|unless|whereas|so that"]},
+
+{lv:"C1",id:"idi1",t:["Idioms","Идиомы","Iboralar (idiomalar)"],
+x:["An idiom's meaning is different from the meaning of its individual words, so learn idioms as whole units.",
+"Значение идиомы отличается от значения отдельных слов, поэтому идиомы нужно учить целиком.",
+"Idioma ma’nosi alohida so‘zlar ma’nosidan farq qiladi, shuning uchun ularni yaxlit yodlash kerak."],
+q:["I didn't want the operation, but I had to ___.|bite the bullet|break the ice|hit the sack|spill the beans@@bite the bullet = make yourself do something difficult or unpleasant@@bite the bullet — стиснуть зубы и сделать неприятное@@bite the bullet — tishni-tishga qo‘yib, qiyin ishni qilmoq",
+"He told a funny story to ___ at the start of the meeting.|break the ice|bite the bullet|cut corners|pull my leg@@break the ice = help people relax at the start@@break the ice — разрядить обстановку@@break the ice — tanglikni yumshatmoq",
+"Don't believe him — he's just ___.|pulling your leg|breaking the ice|biting the bullet|hitting the roof@@pull someone's leg = joke, tease@@pull someone's leg — разыгрывать, подшучивать@@pull someone's leg — hazillashmoq, laqillatmoq",
+"The builders ___ and now the roof leaks.|cut corners|hit the nail on the head|broke the ice|called it a day@@cut corners = do something badly to save time or money@@cut corners — халтурить, экономить на качестве@@cut corners — ishni yengil-elpi qilmoq",
+"You've ___ — that's exactly the problem.|hit the nail on the head|cut corners|let off steam|beaten around the bush@@hit the nail on the head = say exactly the right thing@@hit the nail on the head — попасть в точку@@hit the nail on the head — aynan nishonga tegmoq",
+"We've worked for ten hours. Let's ___.|call it a day|call the shots|break a leg|face the music@@call it a day = stop working for today@@call it a day — закончить на сегодня@@call it a day — bugungi ishni tugatmoq",
+"Stop ___ and tell me what happened!|beating around the bush|hitting the nail on the head|calling it a day|breaking the ice@@beat around the bush = avoid saying something directly@@beat around the bush — ходить вокруг да около@@beat around the bush — gapni aylantirmoq"]},
+
+{lv:"C1",id:"wf2",t:["Advanced word formation","Сложное словообразование","Murakkab so‘z yasalishi"],
+x:["At C1 you need the correct prefixes (un-, in-, im-, ir-, dis-) and suffixes (-tion, -ence, -ity, -ly, -ing): irresponsible, implausible, inability, resilience.",
+"На уровне C1 важно правильно выбирать приставки (un-, in-, im-, ir-, dis-) и суффиксы (-tion, -ence, -ity, -ly, -ing): irresponsible, implausible, inability, resilience.",
+"C1 darajasida old qo‘shimchalar (un-, in-, im-, ir-, dis-) va qo‘shimchalarni (-tion, -ence, -ity, -ly, -ing) to‘g‘ri tanlash kerak: irresponsible, implausible, inability, resilience."],
+q:["The ___ of the new law caused protests.|introduction|introducing|introductory|introduce","His explanation was completely ___ — nobody believed it.|implausible|unplausible|displausible|plausibly","The film was ___ long — nearly four hours.|exceedingly|exceeding|exceed|excess","There is ___ evidence that the climate is changing.|overwhelming|overwhelmed|overwhelm|overwhelmingly","She showed great ___ in difficult times.|resilience|resilient|resiliently|resile","The company's ___ to adapt led to its failure.|inability|unability|disability|inable","His behaviour was completely ___.|irresponsible|unresponsible|inresponsible|disresponsible"]},
+
+{lv:"C1",id:"cleft",t:["Cleft sentences","Расщеплённые предложения (эмфаза)","Ajratilgan gaplar (urg‘u)"],
+x:["Cleft sentences add emphasis: What I need is…, It was X who/that…, All I want is…, The reason why… The verb after a 'What…' clause is usually singular (is/was).",
+"Расщеплённые предложения усиливают акцент: What I need is…, It was X who/that…, All I want is…, The reason why… После части с «What…» глагол обычно в единственном числе (is/was).",
+"Ajratilgan gaplar urg‘u beradi: What I need is…, It was X who/that…, All I want is…, The reason why… «What…» qismidan keyin fe’l odatda birlikda bo‘ladi (is/was)."],
+q:["___ I need is a long holiday.|What|That|Which|It","It was Ahmad ___ broke the window.|who|what|which|whom","___ was only when I got home that I noticed the mistake.|It|That|What|There","What surprised me ___ his reaction.|was|were|is being|did","All I want ___ some peace and quiet.|is|are|be|have","The reason ___ I'm calling is to apologise.|why|what|because|which"]},
+
+{lv:"C1",id:"subj",t:["Subjunctive and unreal past","Сослагательное наклонение","Shart-istak mayli (subjunctive)"],
+x:["After recommend, insist, demand, it is essential that…, formal English uses the base form for all persons (that he stop, that she be). After 'I'd rather (someone)…' and 'It's (high) time…' we use the past simple with a present meaning.",
+"После recommend, insist, demand, it is essential that… в формальном английском используется начальная форма глагола для всех лиц (that he stop, that she be). После «I'd rather (someone)…» и «It's (high) time…» — Past Simple со значением настоящего.",
+"recommend, insist, demand, it is essential that… dan keyin rasmiy ingliz tilida barcha shaxslar uchun fe’lning asosiy shakli ishlatiladi (that he stop, that she be). «I'd rather (someone)…» va «It's (high) time…» dan keyin Past Simple hozirgi ma’noda keladi."],
+q:["The doctor recommended that he ___ smoking.|stop|stops|stopped|will stop","It is essential that every student ___ on time.|be|was|will be|been","I demand that he ___ immediately.|leave|leaves|left|leaving","I'd rather you ___ smoke in here.|didn't|don't|won't|not","It's high time we ___ home.|went|go|will go|going","The committee proposed that the rule ___ changed.|be|is being|was being|will"]},
+
+{lv:"C1",id:"coll1",t:["Collocations","Устойчивые сочетания","Turg‘un birikmalar"],
+x:["Collocations are word partners that native speakers use: heavy rain, a keen interest, pay attention, take steps, a conscious effort, a grave mistake, make an argument.",
+"Коллокации — привычные сочетания слов у носителей: heavy rain, a keen interest, pay attention, take steps, a conscious effort, a grave mistake, make an argument.",
+"Kollokatsiyalar — ona tilida so‘zlashuvchilar ishlatadigan turg‘un so‘z juftliklari: heavy rain, a keen interest, pay attention, take steps, a conscious effort, a grave mistake, make an argument."],
+q:["There was ___ rain all night.|heavy|strong|big|thick","She has a ___ interest in politics.|keen|sharp|hard|heavy","She ___ attention to every detail.|paid|gave|made|took","We must ___ steps to reduce pollution.|take|make|do|put","He made a ___ effort to be polite.|conscious|aware|knowing|awake","It's a ___ mistake to ignore the problem.|grave|heavy|hard|deep","She ___ a strong argument for change.|made|did|built|took"]},
+
+{lv:"C1",id:"part",t:["Participle clauses","Причастные обороты","Sifatdoshli birikmalar"],
+x:["Participle clauses shorten sentences: -ing for an active or simultaneous action (Walking along…), the past participle for a passive meaning (Built in 1900…), Having + past participle for an action completed before the main one.",
+"Причастные обороты сокращают предложение: -ing — активное или одновременное действие (Walking along…), 3-я форма — пассивное значение (Built in 1900…), Having + 3-я форма — действие, завершённое до основного.",
+"Sifatdoshli birikmalar gapni qisqartiradi: -ing — faol yoki bir vaqtdagi harakat (Walking along…), 3-shakl — majhul ma’no (Built in 1900…), Having + 3-shakl — asosiy harakatdan oldin tugagan harakat."],
+q:["___ the letter, she started to cry.|Having read|Read|Have read|Being read","___ in 1900, the house needs a lot of repairs.|Built|Building|Having building|Build","___ along the street, I met an old friend.|Walking|Walked|Having walk|Walk","___ by the news, he couldn't speak.|Shocked|Shocking|Having shocking|Shock","___ finished his work, he went home.|Having|Being|Had|Have","The man ___ next to me on the bus was reading.|sitting|sits|who sitting|seated by"]},
+
+{lv:"C1",id:"deppr",t:["Dependent prepositions","Управление (предлоги после слов)","Bog‘liq predloglar"],
+x:["Many adjectives and verbs take a fixed preposition: good at, accused of, familiar with, depend on, apologise for, keen on, congratulate on. Learn them together.",
+"Многие прилагательные и глаголы требуют определённого предлога: good at, accused of, familiar with, depend on, apologise for, keen on, congratulate on. Учите их вместе.",
+"Ko‘p sifat va fe’llar ma’lum predlog talab qiladi: good at, accused of, familiar with, depend on, apologise for, keen on, congratulate on. Ularni birga yodlang."],
+q:["She is very good ___ mathematics.|at|in|on|with","He was accused ___ stealing the car.|of|for|with|about","I'm not familiar ___ this software.|with|to|about|of","The success of the project depends ___ everyone's effort.|on|of|from|at","She apologised ___ being late.|for|of|on|to","He's very keen ___ football.|on|in|at|of","They congratulated her ___ her promotion.|on|for|about|with"]},
+
+/* ===================== C2 ===================== */
+{lv:"C2",id:"inv2",t:["Formal inversion","Формальная инверсия","Rasmiy inversiya"],
+x:["In formal English 'if' can be dropped and the auxiliary inverted: Had I known = If I had known; Were he to = If he were to; Should you need = If you need. Inversion also follows Little, So + adjective, Not until.",
+"В формальном английском «if» можно опустить, поставив вспомогательный глагол вперёд: Had I known = If I had known; Were he to = If he were to; Should you need = If you need. Инверсия также после Little, So + прилагательное, Not until.",
+"Rasmiy ingliz tilida «if» tushirib qoldirilib, yordamchi fe’l oldinga chiqariladi: Had I known = If I had known; Were he to = If he were to; Should you need = If you need. Inversiya Little, So + sifat, Not until dan keyin ham bo‘ladi."],
+q:["___ I known about the problem, I would have acted sooner.|Had|If|Were|Should","___ he to resign, the company would be in trouble.|Were|Had|Should|Did","___ you need any further information, do not hesitate to contact us.|Should|Were|Had|Would","Little ___ that his life was about to change.|did he know|he knew|he did know|knew he","So great ___ the demand that tickets sold out in minutes.|was|did|had|were","Not until much later ___ how serious the situation was.|did we understand|we understood|we did understand|understood we"]},
+
+{lv:"C2",id:"syn",t:["Precise vocabulary","Точная лексика","Aniq so‘z tanlash"],
+x:["At C2 you must choose the exact word among words that look or sound alike.",
+"На уровне C2 нужно выбрать точное слово среди похожих по написанию или звучанию.",
+"C2 darajasida yozilishi yoki talaffuzi o‘xshash so‘zlar orasidan aynan keraklisini tanlash kerak."],
+q:["The government tried to ___ the impact of the crisis.|mitigate|militate|mediate|meditate@@mitigate = make something less severe@@mitigate — смягчать, уменьшать@@mitigate — yumshatmoq, kamaytirmoq",
+"His ___ remarks offended many people.|derogatory|deprecated|derivative|decorous@@derogatory = disrespectful, insulting@@derogatory — уничижительный, оскорбительный@@derogatory — kamsituvchi, haqoratli",
+"The statement was ___: it could be interpreted in two ways.|ambiguous|ambivalent|ambitious|amiable@@ambiguous = having more than one meaning (ambivalent = having mixed feelings)@@ambiguous — двусмысленный (ambivalent — испытывающий противоречивые чувства)@@ambiguous — ikki ma’noli (ambivalent — qarama-qarshi his-tuyg‘uli)",
+"She gave a ___ account of the events, leaving nothing out.|meticulous|meretricious|mercurial|mundane@@meticulous = extremely careful and detailed@@meticulous — скрупулёзный, тщательный@@meticulous — sinchkov, puxta",
+"Despite the setbacks, she remained ___ about the future.|sanguine|sanguinary|sardonic|saturnine@@sanguine = optimistic@@sanguine — оптимистичный@@sanguine — nekbin, umidvor",
+"His ___ manner made him unpopular with colleagues.|supercilious|supersonic|superfluous|supernatural@@supercilious = behaving as if you are better than others@@supercilious — высокомерный, надменный@@supercilious — kibrli, manman"]},
+
+{lv:"C2",id:"conf",t:["Commonly confused words","Часто путаемые слова","Ko‘p adashtiriladigan so‘zlar"],
+x:["Some English words look or sound similar but have different meanings or are different parts of speech.",
+"Некоторые английские слова похожи по написанию или звучанию, но различаются по значению или части речи.",
+"Ba’zi inglizcha so‘zlar yozilishi yoki talaffuzi o‘xshash, lekin ma’nosi yoki so‘z turkumi har xil."],
+q:["The new rules will ___ everyone in the company.|affect|effect|infect|effecting@@affect (verb) = influence; effect is usually a noun (a result)@@affect — влиять (глагол); effect — эффект, результат (сущ.)@@affect — ta’sir qilmoq (fe’l); effect — ta’sir, natija (ot)",
+"What are you ___? That I'm lying?|implying|inferring|imploring|impending@@imply = suggest indirectly (the speaker); infer = conclude (the listener)@@imply — намекать; infer — делать вывод@@imply — shama qilmoq; infer — xulosa chiqarmoq",
+"Please be ___ — this information is confidential.|discreet|discrete|discerned|distinct@@discreet = careful not to reveal secrets; discrete = separate@@discreet — сдержанный, умеющий хранить тайну; discrete — отдельный@@discreet — sir saqlay oladigan; discrete — alohida",
+"The ___ of the story is that honesty pays.|moral|morale|mortal|morel@@moral = the lesson of a story; morale = team spirit@@moral — мораль (урок); morale — боевой дух@@moral — ibrat, saboq; morale — ruhiy holat, kayfiyat",
+"He is the ___ of our school.|principal|principle|principality|principled@@principal = the head of a school; principle = a rule or belief@@principal — директор; principle — принцип@@principal — direktor; principle — tamoyil",
+"The doctor ___ him to rest for a week.|advised|adviced|advice|advicing@@advise = verb, advice = noun@@advise — советовать (глагол); advice — совет (сущ.)@@advise — maslahat bermoq (fe’l); advice — maslahat (ot)"]},
+
+{lv:"C2",id:"idi2",t:["Advanced idioms","Сложные идиомы","Murakkab idiomalar"],
+x:["Advanced idioms are often based on images or history; learn their meaning and typical context.",
+"Сложные идиомы часто основаны на образах или истории; запоминайте их значение и типичный контекст.",
+"Murakkab idiomalar ko‘pincha obraz yoki tarixga asoslanadi; ma’nosi va qo‘llanish holatini yodlang."],
+q:["After years of conflict, the two families finally ___.|buried the hatchet|jumped the gun|threw in the towel|rested on their laurels@@bury the hatchet = make peace@@bury the hatchet — помириться, зарыть топор войны@@bury the hatchet — yarashmoq",
+"He ___ and announced the results before they were confirmed.|jumped the gun|buried the hatchet|toed the line|got cold feet@@jump the gun = act too soon@@jump the gun — поспешить, действовать преждевременно@@jump the gun — shoshilmoq, vaqtidan oldin harakat qilmoq",
+"After winning one award, she didn't ___; she kept working harder.|rest on her laurels|throw in the towel|toe the line|get cold feet@@rest on your laurels = stop trying because of past success@@rest on one's laurels — почивать на лаврах@@rest on one's laurels — erishgan yutug‘iga qanoat qilib, harakatni to‘xtatmoq",
+"He was going to propose, but he ___ at the last minute.|got cold feet|jumped the gun|buried the hatchet|toed the line@@get cold feet = become too nervous to do something@@get cold feet — струсить в последний момент@@get cold feet — so‘nggi daqiqada qo‘rqib qolmoq",
+"The project is ___; we'll need a miracle to save it.|on its last legs|in the pipeline|above board|in the black@@on its last legs = about to fail or stop working@@on its last legs — на последнем издыхании@@on its last legs — barbod bo‘lish arafasida",
+"I'm afraid you've ___ — this task is too big for one person.|bitten off more than you can chew|rested on your laurels|buried the hatchet|toed the line@@bite off more than you can chew = take on more than you can manage@@взяться за непосильное дело@@kuchi yetmaydigan ishga qo‘l urmoq",
+"Employees who don't ___ are quickly dismissed in that company.|toe the line|jump the gun|get cold feet|break the mould@@toe the line = obey the rules@@toe the line — подчиняться правилам@@toe the line — qoidaga bo‘ysunmoq"]},
+
+{lv:"C2",id:"fpp",t:["Formal prepositional phrases","Формальные предложные обороты","Rasmiy predlogli iboralar"],
+x:["in light of = considering; by dint of = by means of; in lieu of = instead of; at odds with = in conflict with; on behalf of = representing someone; in accordance with = following (a rule or wish).",
+"in light of = с учётом; by dint of = благодаря, путём; in lieu of = вместо; at odds with = в противоречии с; on behalf of = от имени; in accordance with = в соответствии с.",
+"in light of = … ni hisobga olib; by dint of = … tufayli, … orqali; in lieu of = … o‘rniga; at odds with = … ga zid; on behalf of = … nomidan; in accordance with = … ga muvofiq."],
+q:["___ of the new evidence, the case was reopened.|In light|In lieu|On behalf|At odds","He succeeded ___ hard work and determination.|by dint of|in lieu of|on behalf of|at odds with","We received vouchers ___ a refund.|in lieu of|by dint of|in light of|at odds with","His actions are ___ his words.|at odds with|in lieu of|by dint of|on behalf of","I'm writing ___ my client, Mr Karimov.|on behalf of|by dint of|in lieu of|at odds with","The decision was made ___ the committee's recommendation.|in accordance with|in lieu of|by dint of|on behalf of"]},
+
+{lv:"C2",id:"conc",t:["Concessive and comparative structures","Уступительные и сравнительные конструкции","To‘siqsiz va qiyosiy qurilmalar"],
+x:["Adjective/adverb/verb + as + subject + verb means 'although': Strange as it may seem; Try as he might; Much as I admire him. 'The more…, the better…' shows two things changing together. 'Only by…' at the start causes inversion.",
+"Прилагательное/наречие/глагол + as + подлежащее + глагол = «хотя»: Strange as it may seem; Try as he might; Much as I admire him. «The more…, the better…» — чем больше…, тем лучше… «Only by…» в начале вызывает инверсию.",
+"Sifat/ravish/fe’l + as + ega + fe’l = «garchi … bo‘lsa ham»: Strange as it may seem; Try as he might; Much as I admire him. «The more…, the better…» — qancha ko‘p…, shuncha yaxshi… Boshda «Only by…» inversiya talab qiladi."],
+q:["___ as it may seem, the theory is correct.|Strange|Strangely|Stranger|Strangeness","Try ___ he might, he couldn't open the door.|as|though|so|how","Much ___ I admire him, I can't agree with him.|as|though|so|that","The more you practise, ___ you become.|the better|better|the best|more better","Only by working together ___ solve this problem.|can we|we can|we will|do we can","Exhausted ___ she was, she kept running.|though|despite|however|even"]},
+
+{lv:"C2",id:"phr3",t:["Advanced phrasal verbs","Сложные фразовые глаголы","Murakkab frazali fe’llar"],
+x:["Less common phrasal verbs often have figurative meanings; learn them in context.",
+"Менее частые фразовые глаголы часто имеют переносное значение; учите их в контексте.",
+"Kam uchraydigan frazali fe’llar ko‘pincha ko‘chma ma’noga ega; ularni kontekstda o‘rganing."],
+q:["The negotiations ___ because neither side would compromise.|broke down|broke up|broke out|broke in@@break down (talks) = fail@@break down — сорваться (о переговорах)@@break down — barbod bo‘lmoq (muzokaralar)",
+"It took me a while to ___ what she meant.|cotton on to|come up to|carry on with|catch up on@@cotton on (to) = begin to understand@@cotton on — догадаться, начать понимать@@cotton on — fahmlab qolmoq, tushunib yetmoq",
+"The government has decided to ___ on tax evasion.|clamp down|clamp up|clam down|clamp off@@clamp down on = take strict action against@@clamp down on — принять жёсткие меры против@@clamp down on — … ga qarshi qattiq choralar ko‘rmoq",
+"He tried to ___ his mistake by changing the subject.|gloss over|gloss up|gloss out|gloss through@@gloss over = treat something as unimportant to hide it@@gloss over — замять, обойти вниманием@@gloss over — e’tiborsiz qoldirib yashirmoq",
+"She ___ a story about why she was late, but nobody believed her.|cooked up|cooked out|cooked down|cooked over@@cook up = invent an excuse or story@@cook up — выдумать, состряпать@@cook up — to‘qib chiqarmoq",
+"Don't worry — the scandal will soon ___.|blow over|blow up|blow out|blow off@@blow over = pass without lasting effect@@blow over — утихнуть, забыться@@blow over — bosilib ketmoq, unutilmoq"]},
+
+{lv:"C2",id:"coll2",t:["Advanced collocations","Сложные коллокации","Murakkab kollokatsiyalar"],
+x:["Advanced collocations: raise doubts, spark controversy, a photographic memory, diametrically opposed, hold water (= be logical), inflict damage, a subtle difference.",
+"Сложные коллокации: raise doubts, spark controversy, a photographic memory, diametrically opposed, hold water (= быть убедительным), inflict damage, a subtle difference.",
+"Murakkab kollokatsiyalar: raise doubts, spark controversy, a photographic memory, diametrically opposed, hold water (= mantiqan asosli bo‘lmoq), inflict damage, a subtle difference."],
+q:["The report ___ serious doubts about the project.|raised|rose|arose|risen","The new policy has ___ a lot of controversy.|sparked|lit|fired|burned","She has a ___ memory — she never forgets a face.|photographic|photogenic|photographical|pictorial","The two theories are ___ opposed.|diametrically|dramatically|diagonally|drastically","His argument doesn't ___ water.|hold|keep|carry|contain","The scandal ___ irreparable damage on his reputation.|inflicted|afflicted|imposed|implicated","There is a ___ difference between the two words.|subtle|subtile|soft|thin"]}
+];
+
+</script>
+<script>
+{
+const T={
+en:{brand:"English Level Test",title:"Find your English level",intro:"Twenty questions from A1 to C2. After every answer you'll see at once whether it was right, and why the correct answer is correct.",
+f1:"questions",f2:"levels, A1 to C2",f3:"minutes, about",start:"Start the test",q:"Question {n} of 20",ok:"Correct!",no:"Not quite",ans:"Correct answer:",yours:"Your answer:",next:"Next question",fin:"See my result",
+res:"Your estimated level",score:"{c} of 20 correct",by:"Results by level",rev:"Topics to review",none:"No weak topics this time. Well done!",all:"Review all your answers",again:"New test with new questions",lang:"Language",quit:"Quit",
+fresh:"Each attempt picks questions you haven't seen yet, from a bank of {n}.",keys:"Tip: press 1–4 to answer and Enter for the next question.",topic:"Topic",
+lv:{pre:["Below A1","You are just starting. Learn basic words, 'to be', and simple present sentences, then try again."],
+A1:["Beginner","You understand and use very basic everyday expressions and simple sentences about yourself."],
+A2:["Elementary","You can talk about familiar topics — family, shopping, work — using simple sentences."],
+B1:["Intermediate","You understand the main points of clear speech and can handle most travel and everyday situations."],
+B2:["Upper-intermediate","You can communicate fluently with native speakers and understand complex texts on many topics."],
+C1:["Advanced","You use English flexibly and effectively for social, academic and professional purposes."],
+C2:["Proficient","You understand virtually everything and express yourself precisely, even in complex situations."]},
+disc:"This is a short placement estimate, not an official certificate."},
+ru:{brand:"Тест уровня английского",title:"Узнайте свой уровень английского",intro:"Двадцать вопросов от A1 до C2. После каждого ответа вы сразу увидите, верный ли он, и почему правильный ответ — правильный.",
+f1:"вопросов",f2:"уровней, A1–C2",f3:"минут, примерно",start:"Начать тест",q:"Вопрос {n} из 20",ok:"Верно!",no:"Неверно",ans:"Правильный ответ:",yours:"Ваш ответ:",next:"Следующий вопрос",fin:"Узнать результат",
+res:"Ваш примерный уровень",score:"{c} из 20 правильно",by:"Результаты по уровням",rev:"Темы для повторения",none:"Слабых тем нет. Отлично!",all:"Посмотреть все ответы",again:"Новый тест с новыми вопросами",lang:"Язык",quit:"Выйти",
+fresh:"Каждый раз выбираются вопросы, которых вы ещё не видели, из банка в {n} вопросов.",keys:"Подсказка: нажимайте 1–4 для ответа и Enter для следующего вопроса.",topic:"Тема",
+lv:{pre:["Ниже A1","Вы только начинаете. Выучите базовые слова, глагол to be и простые предложения, затем попробуйте снова."],
+A1:["Начальный","Вы понимаете и используете простые бытовые выражения и предложения о себе."],
+A2:["Элементарный","Вы можете говорить на знакомые темы — семья, покупки, работа — простыми предложениями."],
+B1:["Средний","Вы понимаете основное в ясной речи и справляетесь с большинством бытовых ситуаций и поездок."],
+B2:["Выше среднего","Вы свободно общаетесь с носителями и понимаете сложные тексты на многие темы."],
+C1:["Продвинутый","Вы гибко и эффективно используете английский в общении, учёбе и работе."],
+C2:["Владение в совершенстве","Вы понимаете практически всё и точно выражаете мысли даже в сложных ситуациях."]},
+disc:"Это краткая оценка уровня, а не официальный сертификат."},
+uz:{brand:"Ingliz tili darajasi testi",title:"Ingliz tili darajangizni aniqlang",intro:"A1 dan C2 gacha yigirmata savol. Har bir javobdan so‘ng uning to‘g‘ri yoki noto‘g‘riligini va to‘g‘ri javob nima uchun to‘g‘ri ekanini darhol ko‘rasiz.",
+f1:"ta savol",f2:"ta daraja, A1–C2",f3:"daqiqa atrofida",start:"Testni boshlash",q:"{n}-savol, jami 20 ta",ok:"To‘g‘ri!",no:"Noto‘g‘ri",ans:"To‘g‘ri javob:",yours:"Sizning javobingiz:",next:"Keyingi savol",fin:"Natijani ko‘rish",
+res:"Taxminiy darajangiz",score:"20 tadan {c} tasi to‘g‘ri",by:"Darajalar bo‘yicha natija",rev:"Takrorlash kerak bo‘lgan mavzular",none:"Bu safar zaif mavzular yo‘q. Barakalla!",all:"Barcha javoblarni ko‘rish",again:"Yangi savollar bilan qayta topshirish",lang:"Til",quit:"Chiqish",
+fresh:"Har safar {n} ta savoldan iborat bazadan siz hali ko‘rmagan savollar tanlanadi.",keys:"Maslahat: javob uchun 1–4, keyingi savol uchun Enter tugmasini bosing.",topic:"Mavzu",
+lv:{pre:["A1 dan past","Siz endi boshlayapsiz. Oddiy so‘zlar, «to be» fe’li va sodda gaplarni o‘rganib, qayta urinib ko‘ring."],
+A1:["Boshlang‘ich","Kundalik oddiy iboralarni va o‘zingiz haqingizdagi sodda gaplarni tushunasiz va ishlata olasiz."],
+A2:["Elementar","Tanish mavzularda — oila, xarid, ish — sodda gaplar bilan gaplasha olasiz."],
+B1:["O‘rta","Aniq nutqning asosiy mazmunini tushunasiz, sayohat va kundalik vaziyatlarning ko‘pida muloqot qila olasiz."],
+B2:["O‘rtadan yuqori","Ona tili ingliz bo‘lganlar bilan erkin muloqot qilasiz va ko‘p mavzudagi murakkab matnlarni tushunasiz."],
+C1:["Yuqori","Ingliz tilidan ijtimoiy, o‘quv va kasbiy maqsadlarda erkin va samarali foydalanasiz."],
+C2:["Mukammal","Deyarli hamma narsani tushunasiz va murakkab vaziyatlarda ham fikringizni aniq ifoda etasiz."]},
+disc:"Bu qisqa taxminiy baholash, rasmiy sertifikat emas."}};
+const IDX={en:0,ru:1,uz:2};
+const LV=["A1","A2","B1","B2","C1","C2"];
+const PLAN={A1:3,A2:3,B1:4,B2:4,C1:3,C2:3};
+const app=document.getElementById("app"),hdr=document.getElementById("hdr");
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* flatten bank */
+const ITEMS=[];
+for(const r of window.BANK||[])r.q.forEach((raw,i)=>{const [s,...g]=raw.split("@@");const p=s.split("|");ITEMS.push({id:r.id+"-"+i,lv:r.lv,topic:r,stem:p[0],ok:p[1],opts:p.slice(1),gloss:g.length===3?g:null})});
+
+let lang=store.get("elt-lang",null),quiz=null;
+const L=()=>T[lang];
+
+function stairs(active){
+  const w=600,h=220,sw=w/6;let s="";
+  LV.forEach((l,i)=>{const top=h-(i+1)*(h-40)/6-20,x=i*sw,on=active!=null&&i<=active,cur=i===active;
+    s+=`<rect x="${x+2}" y="${top}" width="${sw-4}" height="${h-top}" rx="6" style="fill:${on?"var(--blue)":"var(--pale)"};stroke:var(--line)"/>`;
+    s+=`<rect x="${x+2}" y="${top}" width="${sw-4}" height="7" rx="3" style="fill:${cur?"var(--hi)":on?"color-mix(in srgb,var(--acc-ink) 35%,transparent)":"var(--line)"}"/>`;
+    s+=`<text x="${x+sw/2}" y="${h-14}" text-anchor="middle" font-family="Merriweather,Georgia,serif" font-weight="700" font-size="26" style="fill:${on?"var(--acc-ink)":"var(--mute)"}">${l}</text>`});
+  if(active!=null&&active>=0){const i=active,top=h-(i+1)*(h-40)/6-20,cx=i*sw+sw/2;
+    s+=`<g transform="translate(${cx},${top-6})"><circle r="13" cy="-14" style="fill:var(--hi);stroke:var(--acc);stroke-width:2"/><path d="M-6 -14l4 4 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+  return `<svg class="stairs" viewBox="0 -30 ${w} ${h+30}" role="img" aria-label="CEFR levels A1 to C2">${s}</svg>`;
+}
+
+function header(){
+  document.documentElement.lang=lang||"en";
+  hdr.innerHTML=lang?`<button class="hbtn" id="hl">${esc(L().lang)}: ${lang.toUpperCase()}</button>`:"";
+  const b=document.getElementById("hl");if(b)b.onclick=()=>{quiz=null;lang=null;home()};
+}
+
+function home(){
+  header();
+  app.innerHTML=`<div class="view"><h1>Choose your language<br><span style="color:var(--mute)">Tilni tanlang · Выберите язык</span></h1>
+  ${stairs(null)}
+  <div class="langs">
+   <button class="lang" data-l="uz"><b>O‘zbekcha</b><span>Izohlar o‘zbek tilida</span></button>
+   <button class="lang" data-l="ru"><b>Русский</b><span>Объяснения на русском</span></button>
+   <button class="lang" data-l="en"><b>English</b><span>Explanations in English</span></button>
+  </div></div>`;
+  app.querySelectorAll(".lang").forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set("elt-lang",lang);intro()});
+}
+
+function intro(){
+  header();const t=L();
+  app.innerHTML=`<div class="view"><h1>${esc(t.title)}</h1><p class="lead">${esc(t.intro)}</p>
+  ${stairs(null)}
+  <ul class="facts"><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></i><div><b>20</b>${esc(t.f1)}</div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></i><div><b>6</b>${esc(t.f2)}</div></li><li><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></i><div><b>10–15</b>${esc(t.f3)}</div></li></ul>
+  <button class="go" id="st">${esc(t.start)}</button>
+  <p class="note">${esc(fill(t.fresh,{n:ITEMS.length}))} ${esc(t.keys)}</p></div>`;
+  document.getElementById("st").onclick=start;
+}
+
+function pick(){
+  let seen=new Set(store.get("elt-seen",[]));const out=[];
+  for(const lv of LV){
+    const need=PLAN[lv],pool=ITEMS.filter(x=>x.lv===lv);
+    let fresh=pool.filter(x=>!seen.has(x.id));
+    if(fresh.length<need*2){pool.forEach(x=>seen.delete(x.id));fresh=pool}
+    const used=new Set(),got=[];
+    for(const x of shuf(fresh)){if(got.length>=need)break;if(used.has(x.topic.id))continue;used.add(x.topic.id);got.push(x)}
+    for(const x of shuf(pool)){if(got.length>=need)break;if(!got.includes(x))got.push(x)}
+    out.push(...got);
+  }
+  out.forEach(x=>seen.add(x.id));store.set("elt-seen",[...seen]);
+  return out.map(x=>({...x,opts:shuf(x.opts),pick:null}));
+}
+
+function start(){quiz={qs:pick(),i:0,done:false};ask()}
+
+function ask(){
+  header();const t=L(),q=quiz.qs[quiz.i];
+  const strip=quiz.qs.map((x,j)=>`<i class="${x.pick!=null?(x.pick===x.ok?"ok":"no"):j===quiz.i?"now":""}"></i>`).join("");
+  const stem=esc(q.stem).replace("___",'<u>&nbsp;?&nbsp;</u>');
+  app.innerHTML=`<div class="view"><div class="strip" aria-hidden="true">${strip}</div>
+  <div class="meta"><span>${esc(fill(t.q,{n:quiz.i+1}))}</span><span class="chip">${q.lv}</span></div>
+  <p class="stem" id="stem">${stem}</p>
+  <div class="opts" role="group">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
+  <div id="fb" aria-live="polite"></div></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  window.scrollTo({top:0});
+}
+
+function answer(k){
+  const q=quiz.qs[quiz.i];if(q.pick!=null)return;
+  q.pick=q.opts[k];const t=L(),li=IDX[lang],right=q.pick===q.ok;
+  app.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;const o=q.opts[j];
+    if(o===q.ok)b.classList.add("ok");else if(j===k)b.classList.add("no");else b.classList.add("dim")});
+  document.getElementById("stem").innerHTML=esc(q.stem).replace("___",`<u>${esc(q.ok)}</u>`);
+  const cells=app.querySelectorAll(".strip i");cells[quiz.i].className=right?"ok":"no";
+  const last=quiz.i===quiz.qs.length-1;
+  document.getElementById("fb").innerHTML=`<div class="fb ${right?"ok":"no"}">
+   <h3>${right?"✓ ":"✗ "}${esc(right?t.ok:t.no)}</h3>
+   ${right?"":`<p>${esc(t.yours)} <s>${esc(q.pick)}</s> · ${esc(t.ans)} <span class="ans">${esc(q.ok)}</span></p>`}
+   ${q.gloss?`<p><b>${esc(q.gloss[li])}</b></p>`:""}
+   <p>${esc(q.topic.x[li])}</p>
+   <p class="topic">${esc(t.topic)}: ${esc(q.topic.t[li])}</p></div>
+   <div class="row"><button class="go" id="nx">${esc(last?t.fin:t.next)} →</button></div>`;
+  const nx=document.getElementById("nx");nx.focus({preventScroll:true});
+  nx.onclick=()=>{if(last){quiz.done=true;result()}else{quiz.i++;ask()}};
+  document.getElementById("fb").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+
+function estimate(per){
+  /* a level counts as passed at 60% or more (2 of 3, 3 of 4); one failed level below is forgiven, two failed levels in a row stop the climb */
+  let est=-1,fails=0,run=0;
+  LV.forEach((l,i)=>{if(run>=2)return;const p=per[l],pass=p.n&&p.c/p.n>=0.6;
+    if(pass){run=0;if(fails<=1)est=i}else{fails++;run++}});
+  return est;
+}
+
+function result(){
+  header();const t=L(),li=IDX[lang],per={};
+  LV.forEach(l=>per[l]={c:0,n:0});
+  quiz.qs.forEach(q=>{per[q.lv].n++;if(q.pick===q.ok)per[q.lv].c++});
+  const c=quiz.qs.filter(q=>q.pick===q.ok).length,est=estimate(per),code=est<0?"pre":LV[est],info=t.lv[code];
+  const hist=store.get("elt-hist",[]);hist.push({d:Date.now(),lv:code,c});store.set("elt-hist",hist.slice(-20));
+  const weak=[...new Map(quiz.qs.filter(q=>q.pick!==q.ok).map(q=>[q.topic.id,q.topic])).values()];
+  app.innerHTML=`<div class="view"><p class="lead" style="margin:0">${esc(t.res)}</p>
+  <div class="big"><span class="lvl">${est<0?"&lt;A1":code}</span><div><h1>${esc(info[0])}</h1><p>${esc(fill(t.score,{c}))}</p></div></div>
+  <p>${esc(info[1])}</p>
+  ${stairs(est<0?null:est)}
+  <h2>${esc(t.by)}</h2>
+  <div class="bars">${LV.map(l=>`<div class="bar"><b>${l}</b><div><i style="width:${per[l].n?per[l].c/per[l].n*100:0}%"></i></div><span>${per[l].c} / ${per[l].n}</span></div>`).join("")}</div>
+  <h2>${esc(t.rev)}</h2>
+  ${weak.length?`<ul class="tags">${weak.map(w=>`<li><b>${w.lv}</b>${esc(w.t[li])}</li>`).join("")}</ul>`:`<p>${esc(t.none)}</p>`}
+  <div class="row" style="margin-top:28px"><button class="go" id="ag">${esc(t.again)}</button><button class="go alt" id="lg">${esc(t.lang)}</button></div>
+  <details style="margin-top:28px"><summary>${esc(t.all)}</summary>
+  ${quiz.qs.map((q,j)=>{const r=q.pick===q.ok;return `<div class="rv"><div class="s">${j+1}. ${esc(q.stem).replace("___",`<u style="text-decoration:none;font-weight:700">${esc(q.ok)}</u>`)}</div>
+   <div><span class="${r?"g":"r"}">${r?"✓":"✗"} ${esc(q.pick)}</span> <span class="k">· ${q.lv} · ${esc(q.topic.t[li])}</span></div>
+   ${r?"":`<div class="k">${esc(q.gloss?q.gloss[li]+" — ":"")}${esc(q.topic.x[li])}</div>`}</div>`}).join("")}
+  </details>
+  <p class="note">${esc(t.disc)}</p></div>`;
+  document.getElementById("ag").onclick=start;
+  document.getElementById("lg").onclick=()=>{quiz=null;lang=null;home()};
+  window.scrollTo({top:0});
+}
+
+document.addEventListener("keydown",e=>{
+  if(!quiz||quiz.done||e.target.tagName==="INPUT")return;
+  const q=quiz.qs[quiz.i];
+  if(q.pick==null&&/^[1-4]$/.test(e.key)&&+e.key<=q.opts.length){answer(+e.key-1);e.preventDefault()}
+});
+
+if(!ITEMS.length)app.innerHTML="<p>Question bank failed to load. Please reload the page.</p>";
+else if(lang&&T[lang])intro();else{lang=null;home()}
+}
+</script>
+<script>
+/* Tungi rejim + telefon menyusi (bosh sahifadagi bilan bir xil, "djami-theme" kaliti umumiy) */
+(function(){
+  var b=document.getElementById('themeToggle');
+  function cur(){return document.documentElement.getAttribute('data-theme')==='dark';}
+  function sync(){if(!b)return;b.setAttribute('aria-pressed',cur()?'true':'false');b.setAttribute('aria-label',cur()?'Kunduzgi rejim':'Tungi rejim');}
+  if(b)b.addEventListener('click',function(){
+    var next=cur()?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    try{localStorage.setItem('djami-theme',next);}catch(e){}
+    sync();
+  });
+  sync();
+  var t=document.getElementById('navToggle'),n=document.getElementById('navLinks');
+  if(t&&n){
+    t.addEventListener('click',function(){var o=n.classList.toggle('is-open');t.classList.toggle('is-open',o);t.setAttribute('aria-expanded',o?'true':'false');});
+    n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){n.classList.remove('is-open');t.classList.remove('is-open');t.setAttribute('aria-expanded','false');});});
+  }
+})();
+</script>
+<script>
+/* CursorGrid (React Bits, oddiy JS varianti) */
+(function (global) {
+  'use strict';
+
+  var INTRO_SECONDS = 1.4;
+  var STYLES = { lines: 0, dashed: 1, dots: 2, crosses: 3 };
+  var FALLOFF = {
+    linear: function (t) { return t; },
+    smooth: function (t) { return t * t * (3 - 2 * t); },
+    sharp: function (t) { return t * t * t; }
+  };
+
+  var VERTEX = '#version 300 es\n' +
+    'void main() {\n' +
+    '  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n' +
+    '  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n' +
+    '}';
+
+  var FRAGMENT = `#version 300 es
+precision highp float;
+precision highp int;
+
+uniform vec2 uResolution;
+uniform vec2 uOffset;
+uniform float uCellSize;
+uniform sampler2D uState;
+uniform ivec2 uCells;
+uniform vec3 uColor;
+uniform vec3 uGridColor;
+uniform float uLineWidth;
+uniform float uMaxOpacity;
+uniform float uFillOpacity;
+uniform float uGridOpacity;
+uniform float uCellRadius;
+uniform float uCellGap;
+uniform int uGridStyle;
+uniform vec2 uMouse;
+uniform float uRadius;
+uniform float uSpotlight;
+uniform float uPresence;
+uniform float uEdgeFade;
+uniform float uReveal;
+
+out vec4 outColor;
+
+float level(vec2 cell) {
+  if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= float(uCells.x) || cell.y >= float(uCells.y)) return 0.0;
+  float v = texelFetch(uState, ivec2(cell), 0).r;
+  return v * v * (3.0 - 2.0 * v);
+}
+
+float line(float d, float width) {
+  float w = max(width, 1.0);
+  return clamp(w * 0.5 + 0.5 - d, 0.0, 1.0) * (width / w);
+}
+
+float roundBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+void main() {
+  vec2 pos = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y);
+  vec2 g = (pos - uOffset) / uCellSize;
+  vec2 cell = floor(g);
+  vec2 f = g - cell;
+  vec2 edge = min(f, 1.0 - f) * uCellSize;
+
+  float vx = line(edge.x, uLineWidth);
+  float vy = line(edge.y, uLineWidth);
+  if (uGridStyle == 1) {
+    float dash = uCellSize / 6.0;
+    vx *= step(0.5, fract((pos.y - uOffset.y) / dash + 0.25));
+    vy *= step(0.5, fract((pos.x - uOffset.x) / dash + 0.25));
+  } else if (uGridStyle == 2) {
+    float r = max(uLineWidth * 1.25, 1.2);
+    float d = length(edge);
+    vx = clamp(r + 0.5 - d, 0.0, 1.0);
+    vy = 0.0;
+  } else if (uGridStyle == 3) {
+    float arm = uCellSize * 0.1 + uLineWidth;
+    vx *= step(edge.y, arm);
+    vy *= step(edge.x, arm);
+  }
+  float mark = max(vx, vy);
+
+  vec2 toMouse = pos - uMouse;
+  float spot = exp(-dot(toMouse, toMouse) / max(uRadius * uRadius, 1.0) * 1.6) * uSpotlight * uPresence;
+
+  vec2 center = uResolution * 0.5;
+  float reach = length(center);
+  float shown = smoothstep(uReveal * (reach + uCellSize * 2.0), uReveal * (reach + uCellSize * 2.0) - uCellSize * 2.0, length(pos - center));
+  shown = uReveal >= 1.0 ? 1.0 : shown;
+
+  float fade = 1.0;
+  if (uEdgeFade > 0.0) {
+    vec2 norm = pos / uResolution;
+    vec2 a = clamp(norm / uEdgeFade, 0.0, 1.0);
+    vec2 b = clamp((1.0 - norm) / uEdgeFade, 0.0, 1.0);
+    vec2 sa = a * a * a * (a * (a * 6.0 - 15.0) + 10.0);
+    vec2 sb = b * b * b * (b * (b * 6.0 - 15.0) + 10.0);
+    fade = sa.x * sa.y * sb.x * sb.y;
+  }
+
+  float own = level(cell);
+  float gridAlpha = mark * min(uGridOpacity + spot * 0.45, 1.0) * fade * shown;
+  float litAlpha = 0.0;
+  float fillAlpha = 0.0;
+
+  if (uCellGap <= 0.0 && uCellRadius <= 0.0) {
+    vec2 side = step(0.5, f) * 2.0 - 1.0;
+    float nx = level(cell + vec2(side.x, 0.0));
+    float ny = level(cell + vec2(0.0, side.y));
+    float nc = level(cell + side);
+    float ex = max(own, nx);
+    float ey = max(own, ny);
+    float joint = max(max(ex, ey), nc);
+    float lit;
+    if (uGridStyle == 2) lit = vx * joint;
+    else if (uGridStyle == 3) lit = max(vx * (edge.y < uLineWidth ? joint : ex), vy * (edge.x < uLineWidth ? joint : ey));
+    else lit = max(vx * (edge.y < uLineWidth ? joint : ex), vy * (edge.x < uLineWidth ? joint : ey));
+    litAlpha = lit * uMaxOpacity;
+    fillAlpha = own * uFillOpacity;
+  } else if (own > 0.0) {
+    vec2 local = (f - 0.5) * uCellSize;
+    float halfSize = uCellSize * 0.5 - max(uCellGap, 0.0);
+    float radius = min(uCellRadius, halfSize);
+    float sd = roundBox(local, vec2(halfSize), radius);
+    float inside = clamp(0.5 - sd, 0.0, 1.0);
+    float border = line(abs(sd + uLineWidth * 0.5), uLineWidth) * inside;
+    litAlpha = border * own * uMaxOpacity;
+    fillAlpha = inside * own * uFillOpacity;
+  }
+  litAlpha *= fade;
+  fillAlpha *= fade;
+
+  float cellAlpha = clamp(max(litAlpha, fillAlpha), 0.0, 1.0);
+  float alpha = cellAlpha + gridAlpha * (1.0 - cellAlpha);
+  vec3 premul = uColor * cellAlpha + uGridColor * gridAlpha * (1.0 - cellAlpha);
+  outColor = vec4(premul, alpha);
+}`;
+
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+  function compile(gl, type, src) {
+    var sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return sh;
+    if (global.console) console.warn('CursorGrid shader:', gl.getShaderInfoLog(sh));
+    gl.deleteShader(sh);
+    return null;
+  }
+
+  function link(gl) {
+    var vs = compile(gl, gl.VERTEX_SHADER, VERTEX);
+    var fs = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+    var prog = gl.createProgram();
+    if (!vs || !fs || !prog) return null;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); return null; }
+    var uniforms = {};
+    var n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+    for (var i = 0; i < n; i++) {
+      var info = gl.getActiveUniform(prog, i);
+      if (info) uniforms[info.name] = gl.getUniformLocation(prog, info.name);
+    }
+    return { program: prog, uniforms: uniforms };
+  }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '#ffffff').replace('#', '').trim();
+    if (h.length === 3 || h.length === 4) h = h.slice(0, 3).split('').map(function (c) { return c + c; }).join('');
+    var num = parseInt(h.slice(0, 6), 16);
+    if (isNaN(num)) return [1, 1, 1];
+    return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
+  }
+
+  function normalize(o) {
+    var ink = o.lightMode ? '#18181b' : '#ffffff';
+    return {
+      cellSize: Math.max(8, num(o.cellSize, 60)),
+      color: o.color || ink,
+      gridColor: o.gridColor || ink,
+      radius: Math.max(1, num(o.radius, 140)),
+      falloff: o.falloff || 'smooth',
+      highlight: o.highlight || 'area',
+      holdTime: Math.max(0, num(o.holdTime, 400)),
+      fadeDuration: Math.max(16, num(o.fadeDuration, 800)),
+      lineWidth: Math.max(0.25, num(o.lineWidth, 1)),
+      maxOpacity: clamp(num(o.maxOpacity, 1), 0, 1),
+      fillOpacity: clamp(num(o.fillOpacity, 0.06), 0, 1),
+      gridOpacity: clamp(num(o.gridOpacity, 0.08), 0, 1),
+      gridStyle: STYLES[o.gridStyle] !== undefined ? STYLES[o.gridStyle] : 0,
+      cellRadius: Math.max(0, num(o.cellRadius, 0)),
+      cellGap: Math.max(0, num(o.cellGap, 0)),
+      spotlight: clamp(num(o.spotlight, 0.6), 0, 1),
+      clickPulse: o.clickPulse !== false,
+      pulseSpeed: Math.max(1, num(o.pulseSpeed, 600)),
+      ambient: clamp(num(o.ambient, 0), 0, 1),
+      edgeFade: clamp(num(o.edgeFade, 0.2), 0, 0.5),
+      intro: o.intro !== false,
+      dpr: o.dpr
+    };
+  }
+  function num(v, d) { return typeof v === 'number' && !isNaN(v) ? v : d; }
+
+  function CursorGrid(container, options) {
+    var userOpts = Object.assign({}, options || {});
+    var S = normalize(userOpts);
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'cursor-grid__canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;';
+    container.appendChild(canvas);
+
+    var gl = canvas.getContext('webgl2', {
+      alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false
+    });
+    var shader = gl ? link(gl) : null;
+    if (!gl || !shader) {
+      canvas.remove();
+      return { update: function () {}, destroy: function () {} };   // WebGL2 yo'q: jimgina o'tkazib yuboradi
+    }
+    var u = shader.uniforms;
+    var vao = gl.createVertexArray();
+    var stateTexture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, stateTexture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+
+    var reduce = !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var view = { width: 1, height: 1, ratio: 1, cellSize: 0 };
+    var grid = { cols: 0, rows: 0, offX: 0, offY: 0 };
+    var pointer = { x: 0, y: 0, inside: false };
+    var mouse = { x: 0, y: 0 };
+    var pulses = [];
+    var levels = new Float32Array(0), waves = new Float32Array(0), targets = new Float32Array(0);
+    var touched = new Float32Array(0), pixels = new Uint8Array(0);
+    var presence = 0, clock = 0;
+    var introClock = S.intro && !reduce ? 0 : 1;
+    var raf = 0, last = 0, visible = true, dirty = true, dead = false;
+
+    function rebuild() {
+      view.width = Math.max(1, container.clientWidth);
+      view.height = Math.max(1, container.clientHeight);
+      view.ratio = Math.min(S.dpr || global.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(view.width * view.ratio));
+      canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+      var size = S.cellSize;
+      var cols = Math.ceil(view.width / size) + 1;
+      var rows = Math.ceil(view.height / size) + 1;
+      var resized = cols !== grid.cols || rows !== grid.rows || size !== view.cellSize;
+      grid.cols = cols; grid.rows = rows;
+      grid.offX = (view.width - cols * size) / 2;
+      grid.offY = (view.height - rows * size) / 2;
+      view.cellSize = size;
+      if (resized) {
+        levels = new Float32Array(cols * rows);
+        waves = new Float32Array(cols * rows);
+        targets = new Float32Array(cols * rows);
+        touched = new Float32Array(cols * rows).fill(-1e9);
+        pixels = new Uint8Array(cols * rows);
+        gl.bindTexture(gl.TEXTURE_2D, stateTexture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, cols, rows, 0, gl.RED, gl.UNSIGNED_BYTE, pixels);
+      }
+      dirty = true;
+    }
+
+    function lightCell(index, value) {
+      if (value > targets[index]) targets[index] = value;
+      touched[index] = clock;
+    }
+
+    function energize(x, y) {
+      var size = S.cellSize, col, row;
+      if (S.highlight === 'cell') {
+        col = Math.floor((x - grid.offX) / size);
+        row = Math.floor((y - grid.offY) / size);
+        if (col >= 0 && row >= 0 && col < grid.cols && row < grid.rows) lightCell(row * grid.cols + col, 1);
+        return;
+      }
+      var r = S.radius;
+      var ease = FALLOFF[S.falloff] || FALLOFF.linear;
+      var minCol = Math.max(0, Math.floor((x - r - grid.offX) / size));
+      var maxCol = Math.min(grid.cols - 1, Math.floor((x + r - grid.offX) / size));
+      var minRow = Math.max(0, Math.floor((y - r - grid.offY) / size));
+      var maxRow = Math.min(grid.rows - 1, Math.floor((y + r - grid.offY) / size));
+      for (row = minRow; row <= maxRow; row++) {
+        for (col = minCol; col <= maxCol; col++) {
+          var cx = grid.offX + col * size + size / 2;
+          var cy = grid.offY + row * size + size / 2;
+          var dist = Math.hypot(cx - x, cy - y);
+          if (dist > r) continue;
+          var value = ease(1 - dist / r);
+          if (value > 0) lightCell(row * grid.cols + col, value);
+        }
+      }
+    }
+
+    function sweepPulses() {
+      var size = S.cellSize;
+      var ahead = size * 0.6, behind = size * 1.4;
+      var far = Math.hypot(view.width, view.height);
+      waves.fill(0);
+      for (var k = pulses.length - 1; k >= 0; k--) {
+        var pulse = pulses[k];
+        var ringR = (clock - pulse.t0) * S.pulseSpeed;
+        if (ringR - behind * 2 > far) { pulses.splice(k, 1); continue; }
+        if (ringR < 0) continue;
+        var envelope = pulse.strength * Math.pow(Math.max(0, 1 - ringR / (far + behind)), 0.6);
+        var outer = ringR + ahead * 2;
+        var minCol = Math.max(0, Math.floor((pulse.x - outer - grid.offX) / size));
+        var maxCol = Math.min(grid.cols - 1, Math.floor((pulse.x + outer - grid.offX) / size));
+        var minRow = Math.max(0, Math.floor((pulse.y - outer - grid.offY) / size));
+        var maxRow = Math.min(grid.rows - 1, Math.floor((pulse.y + outer - grid.offY) / size));
+        for (var row = minRow; row <= maxRow; row++) {
+          for (var col = minCol; col <= maxCol; col++) {
+            var cx = grid.offX + col * size + size / 2;
+            var cy = grid.offY + row * size + size / 2;
+            var off = Math.hypot(cx - pulse.x, cy - pulse.y) - ringR;
+            if (off > ahead * 2 || off < -behind * 2) continue;
+            var t = off > 0 ? off / ahead : off / behind;
+            var value = envelope * Math.exp(-t * t);
+            var index = row * grid.cols + col;
+            if (value > waves[index]) waves[index] = value;
+          }
+        }
+      }
+      dirty = true;
+    }
+
+    function draw() {
+      var ratio = view.ratio;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(shader.program);
+      gl.bindVertexArray(vao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, stateTexture);
+      if (dirty) {
+        for (var i = 0; i < levels.length; i++) pixels[i] = Math.round(clamp(Math.max(levels[i], waves[i]), 0, 1) * 255);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, grid.cols, grid.rows, gl.RED, gl.UNSIGNED_BYTE, pixels);
+        dirty = false;
+      }
+      var lineDevice = S.lineWidth * ratio;
+      var snap = Math.round(lineDevice) % 2 === 1 ? 0.5 : 0;
+      gl.uniform1i(u.uState, 0);
+      gl.uniform2f(u.uResolution, canvas.width, canvas.height);
+      gl.uniform2f(u.uOffset, Math.round(grid.offX * ratio) + snap, Math.round(grid.offY * ratio) + snap);
+      gl.uniform1f(u.uCellSize, S.cellSize * ratio);
+      gl.uniform2i(u.uCells, grid.cols, grid.rows);
+      gl.uniform3fv(u.uColor, hexToRgb(S.color));
+      gl.uniform3fv(u.uGridColor, hexToRgb(S.gridColor));
+      gl.uniform1f(u.uLineWidth, lineDevice);
+      gl.uniform1f(u.uMaxOpacity, S.maxOpacity);
+      gl.uniform1f(u.uFillOpacity, S.fillOpacity);
+      gl.uniform1f(u.uGridOpacity, S.gridOpacity);
+      gl.uniform1f(u.uCellRadius, S.cellRadius * ratio);
+      gl.uniform1f(u.uCellGap, S.cellGap * ratio);
+      gl.uniform1i(u.uGridStyle, S.gridStyle);
+      gl.uniform2f(u.uMouse, mouse.x * ratio, mouse.y * ratio);
+      gl.uniform1f(u.uRadius, S.radius * ratio);
+      gl.uniform1f(u.uSpotlight, S.spotlight);
+      gl.uniform1f(u.uPresence, presence);
+      gl.uniform1f(u.uEdgeFade, S.edgeFade);
+      gl.uniform1f(u.uReveal, introClock >= 1 ? 1 : 1 - Math.pow(1 - introClock, 2.2));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindVertexArray(null);
+    }
+
+    function frame(now) {
+      raf = 0;
+      if (dead || !visible || document.hidden) return;
+      var dt = last ? clamp((now - last) / 1000, 0, 1 / 20) : 1 / 60;
+      last = now;
+      clock += dt;
+      if (introClock < 1) introClock = Math.min(1, introClock + dt / INTRO_SECONDS);
+
+      var follow = 1 - Math.exp(-dt / 0.07);
+      mouse.x += (pointer.x - mouse.x) * follow;
+      mouse.y += (pointer.y - mouse.y) * follow;
+      var presenceGoal = pointer.inside ? 1 : 0;
+      presence += (presenceGoal - presence) * (1 - Math.exp(-dt / 0.25));
+
+      if (S.ambient > 0 && !reduce && levels.length) {
+        var chance = S.ambient * dt * levels.length * 0.04;
+        var spawns = Math.floor(chance) + (Math.random() < chance % 1 ? 1 : 0);
+        while (spawns-- > 0) lightCell(Math.floor(Math.random() * levels.length), 0.25 + Math.random() * 0.45);
+      }
+      if (pulses.length) sweepPulses();
+      else if (waves.length && waves.some(function (v) { return v > 0; })) { waves.fill(0); dirty = true; }
+
+      var holdSeconds = S.holdTime / 1000;
+      var fadeStep = dt / (S.fadeDuration / 1000);
+      var attack = 1 - Math.exp(-dt / 0.045);
+      var active = pulses.length > 0 || introClock < 1 || Math.abs(presence - presenceGoal) > 0.002;
+      for (var i = 0; i < levels.length; i++) {
+        var target = targets[i];
+        if (target <= 0 && levels[i] <= 0) continue;
+        if (clock - touched[i] > holdSeconds) target = Math.max(0, target - fadeStep);
+        targets[i] = target;
+        var before = levels[i];
+        var next = target > before ? before + (target - before) * attack : target;
+        levels[i] = next < 0.002 ? 0 : next;
+        if (levels[i] !== before) dirty = true;
+        if (levels[i] > 0 || targets[i] > 0) active = true;
+      }
+      if (Math.abs(mouse.x - pointer.x) + Math.abs(mouse.y - pointer.y) > 0.05 && presence > 0.002) active = true;
+      if (S.ambient > 0 && !reduce) active = true;
+
+      draw();
+      if (active) raf = requestAnimationFrame(frame);
+    }
+
+    function wake() {
+      if (!raf && !dead && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); }
+    }
+
+    function locate(e) {
+      var rect = container.getBoundingClientRect();
+      var x = e.clientX - rect.left, y = e.clientY - rect.top;
+      return { x: x, y: y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
+    }
+
+    function onMove(e) {
+      var p = locate(e), was = pointer.inside;
+      pointer.inside = p.inside;
+      if (!p.inside) { if (was) wake(); return; }
+      pointer.x = p.x; pointer.y = p.y;
+      if (!was) { mouse.x = p.x; mouse.y = p.y; }
+      energize(p.x, p.y);
+      wake();
+    }
+    function onDown(e) {
+      var p = locate(e);
+      if (!p.inside || !S.clickPulse || reduce) return;
+      pulses.push({ x: p.x, y: p.y, t0: clock, strength: 1 });
+      wake();
+    }
+    function onLeave() { pointer.inside = false; wake(); }
+    function onVis() { wake(); }
+
+    var ro = new ResizeObserver(function () { rebuild(); draw(); wake(); });
+    ro.observe(container);
+    var io = new IntersectionObserver(function (entries) {
+      visible = entries.some(function (en) { return en.isIntersecting; });
+      if (visible) wake();
+    });
+    io.observe(container);
+    global.addEventListener('pointermove', onMove, { passive: true });
+    global.addEventListener('pointerdown', onDown, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    document.addEventListener('visibilitychange', onVis);
+
+    rebuild();
+    if (introClock < 1) pulses.push({ x: view.width / 2, y: view.height / 2, t0: 0.15, strength: 0.6 });
+    draw();
+    wake();
+
+    return {
+      update: function (next) {
+        Object.assign(userOpts, next || {});
+        S = normalize(userOpts);
+        if (S.cellSize !== view.cellSize) rebuild();
+        dirty = true;
+        draw();
+        wake();
+      },
+      destroy: function () {
+        dead = true;
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        io.disconnect();
+        global.removeEventListener('pointermove', onMove);
+        global.removeEventListener('pointerdown', onDown);
+        document.documentElement.removeEventListener('pointerleave', onLeave);
+        document.removeEventListener('visibilitychange', onVis);
+        gl.deleteTexture(stateTexture);
+        gl.deleteVertexArray(vao);
+        gl.deleteProgram(shader.program);
+        var ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) ext.loseContext();
+        canvas.remove();
+      }
+    };
+  }
+
+  global.CursorGrid = CursorGrid;
+})(window);
+
+
+(function () {
+  var host = document.getElementById('djamiBgGrid');
+  if (!host || !window.CursorGrid) return;
+  function dark() {
+    return document.body.classList.contains('dark') || document.body.classList.contains('dark-mode') ||
+      document.documentElement.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
+  }
+  function small() { return window.innerWidth < 700; }
+  function look() {
+    // Yumshoq, past kontrastli: matn o'qilishiga xalaqit bermasligi uchun
+    var o = dark()
+      ? { lightMode: false, color: '#9db4ff', gridColor: '#c9d6ff', gridOpacity: 0.05, fillOpacity: 0.05 }
+      : { lightMode: true,  color: '#7f93ee', gridColor: '#8da0e8', gridOpacity: 0.09, fillOpacity: 0.05 };
+    o.cellSize = small() ? 34 : 44;
+    o.radius = small() ? 70 : 100;
+    return o;
+  }
+  var grid = CursorGrid(host, Object.assign({ highlight: 'area', gridStyle: 'lines', lineWidth: 1,
+    maxOpacity: 0.4, spotlight: 0.2, holdTime: 250, fadeDuration: 700, clickPulse: true, edgeFade: 0.15 }, look()));
+  window.addEventListener('resize', function () { grid.update(look()); });
+  // Sayt qorong'u/yorug' rejimga o'tganda ranglarni almashtiradi
+  var mo = new MutationObserver(function () { grid.update(look()); });
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+})();
+</script>
+<!-- ===== /CursorGrid ===== -->
+</body>
+</html>
