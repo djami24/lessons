@@ -512,6 +512,9 @@
         amount: num(src.snowAmount, 50, 5, 100),
         speed: num(src.snowSpeed, 100, 20, 250)
       };
+      // sarlavhadagi qor uyumi (CSS) uchun belgi: qor yoqilgan va admin panel bo'lmasa
+      const adminView = IS_ADMIN_PAGE || !!document.getElementById('snowFxCard');
+      document.documentElement.classList.toggle('snow-on', cfg.enabled && !adminView);
       if(reduce) return;                               // "harakatni kamaytirish" yoqilgan qurilmada qor yo'q
       // admin panelda qor ko'rsatilmaydi (sozlama kartasi bor sahifa ham admin hisoblanadi)
       if(IS_ADMIN_PAGE || document.getElementById('snowFxCard')){
