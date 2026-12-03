@@ -493,6 +493,16 @@ html[data-theme="dark"] body.home-body .hm-stat{border-left-color:var(--st-ink);
   body.home-body .hm-stat span{font-size:.78rem;}
 }
 </style>
+<style id="snowCapCss">
+/* Qor yog'gan sarlavha: "Djami Lessons" ustidagi qor uyumi (admin qor effektini yoqqan bo'lsa ko'rinadi) */
+html.snow-on body.home-body .hm-nav .brand{ position:relative; }
+html.snow-on body.home-body .hm-nav .brand::before{
+  content:""; position:absolute; z-index:3; left:-5px; right:-5px; top:-12px; height:22px;
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 -7 240 38%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23f3f8ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cfe2f8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M3,18 Q0,11 8,10 Q9,2 20,4 Q27,-4 38,1 Q47,-5 60,0 Q72,-6 86,0 Q100,-5 114,0 Q128,-5 142,0 Q156,-5 170,0 Q184,-3 196,2 Q206,-2 214,5 Q224,3 226,10 Q235,10 236,18 Q238,24 230,24 Q225,24 222,21 Q219,29 212,25 Q207,22 202,24 Q196,28 189,24 Q182,21 176,24 Q170,30 162,25 Q155,22 147,24 Q139,28 132,24 Q124,21 116,24 Q108,29 100,25 Q92,21 84,24 Q76,27 69,24 Q61,28 54,24 Q45,21 37,24 Q29,29 23,24 Q15,22 9,24 Q2,24 3,18 Z%22 fill=%22url(%23g)%22 stroke=%22%239db9de%22 stroke-opacity=%22.6%22 stroke-width=%22.9%22 vector-effect=%22non-scaling-stroke%22/%3E%3Ccircle cx=%22239%22 cy=%220%22 r=%222%22 fill=%22%23fff%22/%3E%3Ccircle cx=%224%22 cy=%22-3%22 r=%221.6%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22121%22 cy=%22-6%22 r=%221.4%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2273%22 cy=%22-5%22 r=%221.1%22 fill=%22%23fff%22/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  filter:drop-shadow(0 1px 1.5px rgba(60,100,170,.38));
+  pointer-events:none;
+}
+</style>
 </head>
 <body class="home-body">
 <div class="site-marquee" data-site-marquee style="display:none">
