@@ -958,10 +958,6 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
           </a></li>
         </ul>
       </li>
-<li data-sec="kurslar"><a href="#" id="navPlacementTest">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span class="nav-label">Daraja testi</span>
-      </a></li>
       <li class="nav-section" data-sec-head="talabalar" role="button" tabindex="0" aria-expanded="true"><span>Talabalar</span></li>
 <li data-sec="talabalar"><a href="#" id="navStudents">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -1578,42 +1574,6 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
       <div id="blogsEmpty" class="empty-state" style="margin-top:1.4em; display:none;">
         <h3>Hali blog qo‘shilmagan</h3>
         <p>“Yangi blog qo‘shish” tugmasini bosib birinchi yozuvingizni joylashtiring.</p>
-      </div>
-    </section>
-
-    <!-- ===== PLACEMENT TEST VIEW ===== -->
-    <section id="view-placement-test" hidden>
-      <div class="admin-header">
-        <div>
-          <h1>Darajani bilish testi</h1>
-          <p>Talaba "Darajani bilish testi" bo‘limida shu savollarga javob beradi, so‘ng pastda belgilagan baholash tizimi bo‘yicha o‘z darajasini ko‘radi.</p>
-        </div>
-      </div>
-
-      <div class="admin-header" style="margin-bottom:1em;">
-        <div>
-          <h2 style="margin:0 0 .2em;">Savollar</h2>
-          <p style="margin:0;">Har bir savolga 4 ta variant kiriting va nuqta (radio) bilan to‘g‘ri javobni belgilang.</p>
-        </div>
-      </div>
-      <div id="placementQuizEditor"></div>
-      <button type="button" class="btn btn-ghost btn-sm" id="addPlacementQuestionBtn" style="align-self:flex-start; margin-top:1em;">+ Savol qo‘shish</button>
-
-      <hr style="border:none; border-top:1px solid var(--line); margin:2.4em 0;">
-
-      <div class="admin-header" style="margin-bottom:1em;">
-        <div>
-          <h2 style="margin:0 0 .2em;">Baholash tizimi</h2>
-          <p style="margin:0;">Nechta savolga to‘g‘ri javob berilsa, qaysi daraja beriladi: oralig‘ini shu yerda belgilang. Masalan: 20 dan 25 tagacha to‘g‘ri = B1 Elementary.</p>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="addPlacementLevelBtn">+ Daraja qatori qo‘shish</button>
-      </div>
-      <div id="placementLevelsEditor"></div>
-      <p id="placementLevelsEmpty" class="quiz-empty" hidden>Hali daraja oralig‘i qo‘shilmagan.</p>
-
-      <div class="save-bar">
-        <button type="button" class="btn btn-amber" id="savePlacementTestBtn">Saqlash</button>
-        <span class="save-status" id="placementSaveStatus"></span>
       </div>
     </section>
 
@@ -4431,8 +4391,6 @@ let state = {
   activeSectionId: null,
   activeTopicId: null,
   quizDraft: [],
-  placementQuestions: [],   // [{question, options:[4], correctIndex}]
-  placementLevels: [],      // [{min, max, label}]
   certificateImages: [],    // [urlString, ...]: homepage certificate carousel
   detailStudentId: null,
   lockTarget: null,      // {type:'level', levelId} | {type:'section', courseId, sectionId}
@@ -5663,7 +5621,6 @@ function closeLevel(){
 // yangilanganda (reload) aynan o'sha sahifada qolish uchun.
 const ADMIN_VIEW_NAV_MAP = {
   'home': 'navHome',
-  'placement-test': 'navPlacementTest',
   'students': 'navStudents',
   'student-progress': 'navStudents',
   'blogs': 'navBlogs',
@@ -5737,7 +5694,6 @@ function switchView(view){
   document.getElementById('view-writing-items').hidden = view !== 'writing-items';
   document.getElementById('view-essays').hidden = view !== 'essays';
   document.getElementById('view-blogs').hidden = view !== 'blogs';
-  document.getElementById('view-placement-test').hidden = view !== 'placement-test';
   document.getElementById('view-site-settings').hidden = view !== 'site-settings';
   document.getElementById('view-kundalik').hidden = view !== 'kundalik';
   document.getElementById('view-listening-hw').hidden = view !== 'listening-hw';
@@ -5769,7 +5725,6 @@ function switchView(view){
   }
   document.getElementById('navStudents').classList.toggle('active', view === 'students' || view === 'student-progress');
   document.getElementById('navBlogs').classList.toggle('active', view === 'blogs');
-  document.getElementById('navPlacementTest').classList.toggle('active', view === 'placement-test');
   document.getElementById('navSiteSettings').classList.toggle('active', view === 'site-settings');
   document.getElementById('navKundalik').classList.toggle('active', view === 'kundalik');
   document.getElementById('navOquvJarayoni').classList.toggle('active', view === 'oquv-groups' || view === 'oquv-students' || view === 'oquv-progress');
@@ -5818,11 +5773,6 @@ document.getElementById('navBlogs').addEventListener('click', (e) => {
   e.preventDefault();
   switchView('blogs');
   renderBlogsGrid();
-});
-document.getElementById('navPlacementTest').addEventListener('click', async (e) => {
-  e.preventDefault();
-  switchView('placement-test');
-  await loadPlacementTest();
 });
 document.getElementById('navListeningHw').addEventListener('click', (e) => {
   e.preventDefault();
@@ -7613,169 +7563,6 @@ document.getElementById('editBlogForm').addEventListener('submit', async (e) => 
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Saqlash';
-  }
-});
-
-// ---------- Placement test ("Darajani bilish testi") ----------
-// Stored as a single doc placementTest/main: { questions:[{question,options:[4],correctIndex}], levels:[{min,max,label}] }
-
-async function loadPlacementTest(){
-  try{
-    const doc = await db.collection('placementTest').doc('main').get();
-    const data = doc.exists ? doc.data() : {};
-    state.placementQuestions = Array.isArray(data.questions) ? data.questions : [];
-    state.placementLevels = Array.isArray(data.levels) ? data.levels : [];
-  } catch(err){
-    state.placementQuestions = [];
-    state.placementLevels = [];
-  }
-  renderPlacementQuestionsEditor();
-  renderPlacementLevelsEditor();
-  document.getElementById('placementSaveStatus').textContent = '';
-}
-
-const placementQuizEditor = document.getElementById('placementQuizEditor');
-
-function renderPlacementQuestionsEditor(){
-  if(state.placementQuestions.length === 0){
-    placementQuizEditor.innerHTML = `<p class="quiz-empty">Hali savol qo‘shilmagan.</p>`;
-    return;
-  }
-  placementQuizEditor.innerHTML = state.placementQuestions.map((q, qi) => `
-    <div class="quiz-question-block" data-qindex="${qi}" style="margin-bottom:.9em;">
-      <div class="quiz-question-head">
-        <span class="quiz-question-num">Savol №${qi + 1}</span>
-        <button type="button" class="btn btn-ghost btn-sm" data-remove-placement-question="${qi}">O‘chirish</button>
-      </div>
-      <input type="text" class="quiz-q-text" data-pqfield="question" placeholder="Savol matni" value="${escapeHtml(q.question || '')}">
-      <div class="quiz-options">
-        ${(q.options || ['', '', '', '']).map((opt, oi) => `
-          <div class="quiz-option-row">
-            <input type="radio" name="placement-correct-${qi}" data-pqfield="correct" value="${oi}" ${q.correctIndex === oi ? 'checked' : ''}>
-            <input type="text" data-pqfield="option-${oi}" placeholder="Variant ${String.fromCharCode(65 + oi)}" value="${escapeHtml(opt)}">
-          </div>`).join('')}
-      </div>
-    </div>`).join('');
-}
-
-function syncPlacementQuestionsFromDOM(){
-  document.querySelectorAll('#placementQuizEditor .quiz-question-block').forEach(block => {
-    const qi = Number(block.dataset.qindex);
-    if(!state.placementQuestions[qi]) return;
-    state.placementQuestions[qi].question = block.querySelector('[data-pqfield="question"]').value.trim();
-    state.placementQuestions[qi].options = [0, 1, 2, 3].map(oi => block.querySelector(`[data-pqfield="option-${oi}"]`).value.trim());
-    const checked = block.querySelector('[data-pqfield="correct"]:checked');
-    state.placementQuestions[qi].correctIndex = checked ? Number(checked.value) : 0;
-  });
-}
-
-document.getElementById('addPlacementQuestionBtn').addEventListener('click', () => {
-  syncPlacementQuestionsFromDOM();
-  state.placementQuestions.push({ question: '', options: ['', '', '', ''], correctIndex: 0 });
-  renderPlacementQuestionsEditor();
-  const blocks = placementQuizEditor.querySelectorAll('.quiz-question-block');
-  const lastBlock = blocks[blocks.length - 1];
-  if(lastBlock){
-    lastBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    lastBlock.querySelector('[data-pqfield="question"]')?.focus();
-  }
-});
-
-placementQuizEditor.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-remove-placement-question]');
-  if(!btn) return;
-  syncPlacementQuestionsFromDOM();
-  state.placementQuestions.splice(Number(btn.dataset.removePlacementQuestion), 1);
-  renderPlacementQuestionsEditor();
-});
-
-const placementLevelsEditor = document.getElementById('placementLevelsEditor');
-
-function renderPlacementLevelsEditor(){
-  const emptyEl = document.getElementById('placementLevelsEmpty');
-  if(state.placementLevels.length === 0){
-    placementLevelsEditor.innerHTML = '';
-    emptyEl.hidden = false;
-    return;
-  }
-  emptyEl.hidden = true;
-  placementLevelsEditor.innerHTML = state.placementLevels.map((lvl, li) => `
-    <div class="placement-level-row" data-lindex="${li}" style="flex-wrap:wrap; align-items:flex-start;">
-      <input type="number" min="0" data-lfield="min" placeholder="Min" value="${lvl.min !== undefined ? lvl.min : ''}">
-      <span class="placement-level-sep">dan</span>
-      <input type="number" min="0" data-lfield="max" placeholder="Max" value="${lvl.max !== undefined ? lvl.max : ''}">
-      <span class="placement-level-sep">tagacha to‘g‘ri <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-      <input type="text" data-lfield="label" placeholder="Daraja nomi (masalan: B1 Elementary)" value="${escapeHtml(lvl.label || '')}">
-      <button type="button" class="btn btn-ghost btn-sm" data-remove-placement-level="${li}">O‘chirish</button>
-      <textarea data-lfield="comment" placeholder="Bu darajaga izoh (talaba natija bilan birga shu izohni ko‘radi)…" rows="2" style="width:100%; margin-top:.5em; font-family:inherit; font-size:.9rem; padding:.6em .7em; border-radius:var(--radius-s); border:1.5px solid var(--line);">${escapeHtml(lvl.comment || '')}</textarea>
-    </div>`).join('');
-}
-
-function syncPlacementLevelsFromDOM(){
-  document.querySelectorAll('#placementLevelsEditor .placement-level-row').forEach(row => {
-    const li = Number(row.dataset.lindex);
-    if(!state.placementLevels[li]) return;
-    state.placementLevels[li].min = Number(row.querySelector('[data-lfield="min"]').value) || 0;
-    state.placementLevels[li].max = Number(row.querySelector('[data-lfield="max"]').value) || 0;
-    state.placementLevels[li].label = row.querySelector('[data-lfield="label"]').value.trim();
-    state.placementLevels[li].comment = row.querySelector('[data-lfield="comment"]').value.trim();
-  });
-}
-
-document.getElementById('addPlacementLevelBtn').addEventListener('click', () => {
-  syncPlacementLevelsFromDOM();
-  state.placementLevels.push({ min: 0, max: 0, label: '', comment: '' });
-  renderPlacementLevelsEditor();
-});
-
-placementLevelsEditor.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-remove-placement-level]');
-  if(!btn) return;
-  syncPlacementLevelsFromDOM();
-  state.placementLevels.splice(Number(btn.dataset.removePlacementLevel), 1);
-  renderPlacementLevelsEditor();
-});
-
-document.getElementById('savePlacementTestBtn').addEventListener('click', async () => {
-  syncPlacementQuestionsFromDOM();
-  syncPlacementLevelsFromDOM();
-
-  const statusEl = document.getElementById('placementSaveStatus');
-  const cleanedQuestions = state.placementQuestions
-    .filter(q => q.question.trim() !== '')
-    .map(q => ({ question: q.question.trim(), options: q.options.map(o => o.trim()), correctIndex: q.correctIndex }));
-
-  for(const q of cleanedQuestions){
-    if(q.options.some(o => o === '')){
-      showToast('Har bir savolning barcha 4 ta varianti to‘ldirilishi kerak.', true);
-      return;
-    }
-  }
-
-  const cleanedLevels = state.placementLevels.filter(l => l.label.trim() !== '');
-  for(const l of cleanedLevels){
-    if(l.min > l.max){
-      showToast('Har bir daraja qatorida Min qiymat Max dan katta bo‘lmasligi kerak.', true);
-      return;
-    }
-  }
-
-  const saveBtn = document.getElementById('savePlacementTestBtn');
-  saveBtn.disabled = true;
-  statusEl.textContent = 'Saqlanmoqda…';
-  try{
-    await db.collection('placementTest').doc('main').set({ questions: cleanedQuestions, levels: cleanedLevels }, { merge: true });
-    state.placementQuestions = cleanedQuestions;
-    state.placementLevels = cleanedLevels;
-    renderPlacementQuestionsEditor();
-    renderPlacementLevelsEditor();
-    setIconText(statusEl, 'Saqlandi {{check}}');
-  } catch(err){
-    statusEl.textContent = '';
-    showToast('Saqlashda xatolik yuz berdi. Qayta urinib ko‘ring.', true);
-  } finally {
-    saveBtn.disabled = false;
-    setTimeout(() => { statusEl.textContent = ''; }, 3000);
   }
 });
 
