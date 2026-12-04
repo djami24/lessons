@@ -138,10 +138,9 @@ html body.admin-theme:not(.dark) .admin-sidebar .admin-user{ background:rgba(255
 
   /* --- Tepa o'ngdagi 3 ta tugma --- */
   html body.admin-theme .admin-sidebar .sb-head .brand,
-  html body.admin-theme .admin-sidebar .brand{ padding-right:calc(3 * 46px + 1em); box-sizing:border-box; }
+  html body.admin-theme .admin-sidebar .brand{ padding-right:calc(2 * 46px + 1em); box-sizing:border-box; }
 
   html body.admin-theme .admin-sidebar #themeToggle,
-  html body.admin-theme:not(.teacher-mode) .admin-sidebar #navBroadcast,
   html body.admin-theme:not(.teacher-mode) .admin-sidebar #navChats{
     position:absolute; top:.85em; z-index:3; box-sizing:border-box;
     width:38px; height:38px; min-width:0; padding:0; margin:0;
@@ -150,19 +149,17 @@ html body.admin-theme:not(.dark) .admin-sidebar .admin-user{ background:rgba(255
     background:rgba(255,255,255,.7); color:#4a5568;
   }
   html body.admin-theme.dark .admin-sidebar #themeToggle,
-  html body.admin-theme.dark:not(.teacher-mode) .admin-sidebar #navBroadcast,
   html body.admin-theme.dark:not(.teacher-mode) .admin-sidebar #navChats{
     border-color:rgba(255,255,255,.14); background:rgba(23,29,44,.7); color:#c3cada;
   }
   html body.admin-theme .admin-sidebar #navChats{ right:1.1em; }
-  html body.admin-theme .admin-sidebar #navBroadcast{ right:calc(1.1em + 46px); }
-  html body.admin-theme .admin-sidebar #themeToggle{ right:calc(1.1em + 92px); }
-  html body.admin-theme .admin-sidebar #navBroadcast.active,
+  html body.admin-theme .admin-sidebar #themeToggle{ right:calc(1.1em + 46px); }
   html body.admin-theme .admin-sidebar #navChats.active{
     background:var(--adm-blue,#2F6FED); border-color:transparent; color:#fff;
   }
   /* li o'zi joy egallamasin (tugma absolute), bo'sh katak qolmasin */
-  html body.admin-theme:not(.teacher-mode) .admin-sidebar .admin-nav > li:has(#navBroadcast),
   html body.admin-theme:not(.teacher-mode) .admin-sidebar .admin-nav > li:has(#navChats){ display:contents; }
   html body.admin-theme .admin-sidebar #navChats .notif-badge{ position:absolute; top:-4px; right:-4px; margin:0; }
+  /* "Xabar yuborish" tugmasi telefonda olib tashlandi */
+  html body.admin-theme .admin-sidebar .admin-nav > li:has(#navBroadcast){ display:none; }
 }
