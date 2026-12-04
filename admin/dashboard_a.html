@@ -451,6 +451,9 @@ body.admin-theme .admin-sidebar .sb-head .brand{ flex:1; min-width:0; border-bot
 }
 .today-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
 @media (max-width:900px){ .today-row{grid-template-columns:1fr;} }
+#todayHwRefreshBtn.loading .ic{animation:aSpin .8s linear infinite;}
+#todayHwRefreshBtn.loading{pointer-events:none;opacity:.7;}
+.hwb-body{transition:opacity .15s;}
 .hwb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 16px;}
 .hwb-tab{border:1.5px solid var(--adm-line,var(--line));background:var(--paper);color:var(--adm-gray,var(--gray));border-radius:999px;padding:7px 16px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,color .15s;}
 .hwb-tab:hover{border-color:#2F6FED;color:#2F6FED;}
@@ -14279,7 +14282,30 @@ function hwPickGroupByTime(todayGroups){
   return pick;
 }
 
-async function loadTodayHomeworkCards(keepManual){
+// Sahifa skroll holatini (window + skroll bo'ladigan ota konteynerlar) eslab qoladi
+// va qaytarib tiklaydigan funksiya qaytaradi: yangilashda sahifa tepaga sakramasligi uchun.
+function hwCaptureScroll(el){
+  const saved = [{ node: window, x: window.scrollX, y: window.scrollY }];
+  for(let p = el; p && p !== document.body && p !== document.documentElement; p = p.parentElement){
+    if(p.scrollTop > 0 || p.scrollLeft > 0) saved.push({ node: p, x: p.scrollLeft, y: p.scrollTop });
+  }
+  const apply = () => saved.forEach(s => {
+    if(s.node === window) window.scrollTo(s.x, s.y);
+    else { s.node.scrollLeft = s.x; s.node.scrollTop = s.y; }
+  });
+  return () => { apply(); requestAnimationFrame(apply); };
+}
+
+let _todayHwBusy = false;
+async function loadTodayHomeworkCards(keepManual, silent){
+  if(_todayHwBusy) return;           // oldingi yangilash tugamaguncha yangisini boshlamaymiz
+  _todayHwBusy = true;
+  try { await _loadTodayHomeworkCardsInner(keepManual, silent); }
+  catch(err){ console.error('loadTodayHomeworkCards', err); document.getElementById('todayHwLoading').style.display = 'none'; }
+  finally { _todayHwBusy = false; }
+}
+
+async function _loadTodayHomeworkCardsInner(keepManual, silent){
   if(!keepManual) window._hwManualGid = null;
   const grid = document.getElementById('todayHwGrid');
   const tabs = document.getElementById('todayHwTabs');
@@ -14287,95 +14313,125 @@ async function loadTodayHomeworkCards(keepManual){
   const empty = document.getElementById('todayHwEmpty');
   const subline = document.getElementById('todayHwSubline');
   const refreshedAt = document.getElementById('todayHwRefreshedAt');
+  const section = grid.closest('.today-hw-section');
 
-  grid.innerHTML = '';
-  tabs.innerHTML = '';
-  loading.style.display = 'block';
-  empty.style.display = 'none';
-
-  const todayKey = OJ_JSDAY_TO_KEY[new Date().getDay()];
-  const todayDateStr = localDateStr();
-  const groups = await homeFetchGroupsWithStudents();
-  loading.style.display = 'none';
-
-  const todayGroups = groups.filter(g => (g.days || []).includes(todayKey))
-    .sort((a, b) => {
-      const sa = hwStartMinutes(a.time), sb = hwStartMinutes(b.time);
-      if(sa === null && sb === null) return 0;
-      if(sa === null) return 1;
-      if(sb === null) return -1;
-      return sa - sb;
-    });
-  const otherGroups = groups.filter(g => !(g.days || []).includes(todayKey));
-  const ordered = [...todayGroups, ...otherGroups];
-
-  if(!ordered.length){
-    empty.style.display = 'block';
-    subline.textContent = '';
-    refreshedAt.textContent = '';
-    ballLoad();
-    return;
-  }
-
-  const todayFmt = new Date(todayDateStr + 'T00:00:00').toLocaleDateString('uz-UZ', { day:'numeric', month:'long', weekday:'long' });
-  subline.textContent = todayGroups.length
-    ? `${todayFmt}: ${todayGroups.length} ta guruh bugun dars o'tadi`
-    : `${todayFmt}: bugun dars o'tadigan guruh yo'q`;
-
-  window._todayHwCardData = {};
-  window._todayHwGroupsById = {};
-  const cache = {};
-  const tabEls = {};
-  tabs.innerHTML = ordered.map(g => {
-    const isT = todayGroups.includes(g);
-    return `<button type="button" class="hwb-tab" data-gid="${escHtml(g.id)}">${escHtml(g.name)}${isT ? '<small>· bugun</small>' : ''}</button>`;
-  }).join('');
-  tabs.querySelectorAll('.hwb-tab').forEach(b => { tabEls[b.dataset.gid] = b; });
-
-  async function selectGroup(gid){
-    Object.values(tabEls).forEach(b => b.classList.toggle('active', b.dataset.gid === gid));
-    const g = ordered.find(x => x.id === gid);
-    if(!g) return;
-    if(!cache[gid]){
-      grid.innerHTML = '<div class="today-hw-loading">Yuklanmoqda…</div>';
-      cache[gid] = await todayHwFetchGroup(g, todayDateStr);
-    }
-    if(tabEls[gid] && !tabEls[gid].classList.contains('active')) return; // boshqa tab tanlangan
-    todayHwRenderGroup(cache[gid], todayGroups.includes(g));
-  }
-  if(!tabs.dataset.bound){
-    tabs.dataset.bound = '1';
-    tabs.addEventListener('click', (e) => {
-      const b = e.target.closest('.hwb-tab');
-      if(b && typeof tabs._select === 'function'){ window._hwManualGid = b.dataset.gid; tabs._select(b.dataset.gid); }
-    });
-  }
-  tabs._select = selectGroup;
-
-  if(!grid.dataset.viewBtnBound){
-    grid.dataset.viewBtnBound = '1';
-    grid.addEventListener('click', (e) => {
-      const btn = e.target.closest('.today-hw-view-btn');
-      if(!btn) return;
-      const info = (window._todayHwGroupsById || {})[btn.getAttribute('data-group-id')];
-      if(info) loadOjStudents(btn.getAttribute('data-group-id'), info.name, info.days);
-    });
-  }
-
-  let startGid = ordered[0].id;
-  if(window._hwManualGid && ordered.some(x => x.id === window._hwManualGid)){
-    startGid = window._hwManualGid;              // foydalanuvchi o'zi tanlagan (yangilash paytida saqlanadi)
+  // Ekranda allaqachon kontent bo'lsa, uni O'CHIRMAYMIZ: yangi ma'lumot to'liq tayyor bo'lgach
+  // bir zumda almashtiramiz. Skeleton faqat birinchi yuklanishda ko'rinadi.
+  const hasContent = grid.children.length > 0 && tabs.children.length > 0;
+  if(!hasContent){
+    loading.style.display = 'block';
+    empty.style.display = 'none';
   } else {
-    const byTime = hwPickGroupByTime(todayGroups);
-    if(byTime) startGid = byTime.id;
+    const btn = document.getElementById('todayHwRefreshBtn');
+    if(btn && !silent) btn.classList.add('loading');
   }
-  await selectGroup(startGid);
-  const activeTab = tabs.querySelector('.hwb-tab.active');
-  if(activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block:'nearest', inline:'center' });
-  ballLoad();
 
-  const now = new Date();
-  refreshedAt.textContent = `Yangilandi: ${now.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}`;
+  try {
+    const todayKey = OJ_JSDAY_TO_KEY[new Date().getDay()];
+    const todayDateStr = localDateStr();
+    const groups = await homeFetchGroupsWithStudents();
+
+    const todayGroups = groups.filter(g => (g.days || []).includes(todayKey))
+      .sort((a, b) => {
+        const sa = hwStartMinutes(a.time), sb = hwStartMinutes(b.time);
+        if(sa === null && sb === null) return 0;
+        if(sa === null) return 1;
+        if(sb === null) return -1;
+        return sa - sb;
+      });
+    const otherGroups = groups.filter(g => !(g.days || []).includes(todayKey));
+    const ordered = [...todayGroups, ...otherGroups];
+
+    if(!ordered.length){
+      loading.style.display = 'none';
+      grid.innerHTML = '';
+      tabs.innerHTML = '';
+      empty.style.display = 'block';
+      subline.textContent = '';
+      refreshedAt.textContent = '';
+      ballLoad();
+      return;
+    }
+
+    // Qaysi guruh ochiq bo'lishini DOM'ga tegmasdan oldin aniqlaymiz
+    let startGid = ordered[0].id;
+    if(window._hwManualGid && ordered.some(x => x.id === window._hwManualGid)){
+      startGid = window._hwManualGid;              // foydalanuvchi o'zi tanlagan (yangilash paytida saqlanadi)
+    } else {
+      const byTime = hwPickGroupByTime(todayGroups);
+      if(byTime) startGid = byTime.id;
+    }
+
+    // Ochiq guruh ma'lumotini oldindan yuklab olamiz (tarmoq kutishi paytida ekran o'zgarmaydi)
+    const cache = {};
+    const startGroup = ordered.find(x => x.id === startGid);
+    cache[startGid] = await todayHwFetchGroup(startGroup, todayDateStr);
+
+    // ---- Shu yerdan boshlab hammasi sinxron: bir zumda almashtirish ----
+    const restoreScroll = hwCaptureScroll(grid);
+    if(section) section.style.minHeight = section.offsetHeight + 'px';   // balandlik kamayib sakramasin
+
+    loading.style.display = 'none';
+    empty.style.display = 'none';
+
+    const todayFmt = new Date(todayDateStr + 'T00:00:00').toLocaleDateString('uz-UZ', { day:'numeric', month:'long', weekday:'long' });
+    subline.textContent = todayGroups.length
+      ? `${todayFmt}: ${todayGroups.length} ta guruh bugun dars o'tadi`
+      : `${todayFmt}: bugun dars o'tadigan guruh yo'q`;
+
+    window._todayHwCardData = {};
+    window._todayHwGroupsById = {};
+    const tabEls = {};
+    tabs.innerHTML = ordered.map(g => {
+      const isT = todayGroups.includes(g);
+      return `<button type="button" class="hwb-tab" data-gid="${escHtml(g.id)}">${escHtml(g.name)}${isT ? '<small>· bugun</small>' : ''}</button>`;
+    }).join('');
+    tabs.querySelectorAll('.hwb-tab').forEach(b => { tabEls[b.dataset.gid] = b; });
+
+    async function selectGroup(gid){
+      Object.values(tabEls).forEach(b => b.classList.toggle('active', b.dataset.gid === gid));
+      const g = ordered.find(x => x.id === gid);
+      if(!g) return;
+      if(!cache[gid]){
+        grid.style.opacity = '.55';                 // kontent o'rnida "Yuklanmoqda" yozmaymiz, faqat xiralashtiramiz
+        try { cache[gid] = await todayHwFetchGroup(g, todayDateStr); }
+        finally { grid.style.opacity = ''; }
+      }
+      if(tabEls[gid] && !tabEls[gid].classList.contains('active')) return; // boshqa tab tanlangan
+      todayHwRenderGroup(cache[gid], todayGroups.includes(g));
+    }
+    if(!tabs.dataset.bound){
+      tabs.dataset.bound = '1';
+      tabs.addEventListener('click', (e) => {
+        const b = e.target.closest('.hwb-tab');
+        if(b && typeof tabs._select === 'function'){ window._hwManualGid = b.dataset.gid; tabs._select(b.dataset.gid); }
+      });
+    }
+    tabs._select = selectGroup;
+
+    if(!grid.dataset.viewBtnBound){
+      grid.dataset.viewBtnBound = '1';
+      grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.today-hw-view-btn');
+        if(!btn) return;
+        const info = (window._todayHwGroupsById || {})[btn.getAttribute('data-group-id')];
+        if(info) loadOjStudents(btn.getAttribute('data-group-id'), info.name, info.days);
+      });
+    }
+
+    selectGroup(startGid);   // cache'da tayyor, shuning uchun bu yerda sinxron chiziladi
+
+    const now = new Date();
+    refreshedAt.textContent = `Yangilandi: ${now.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}`;
+
+    restoreScroll();
+    if(section) requestAnimationFrame(() => { section.style.minHeight = ''; restoreScroll(); });
+    ballLoad();
+  } finally {
+    const btn = document.getElementById('todayHwRefreshBtn');
+    if(btn) btn.classList.remove('loading');
+    loading.style.display = 'none';
+  }
 }
 
 // Bugungi guruh kartochkasidagi Keldi/Kelmadi/Uy vazifa raqamiga bosilganda,
@@ -14428,7 +14484,7 @@ function showTodayAttendanceList(groupId, kind){
 function startTodayHwAutoRefresh(){
   if(_todayHwAutoRefreshInterval) clearInterval(_todayHwAutoRefreshInterval);
   _todayHwAutoRefreshInterval = setInterval(() => {
-    if(!document.getElementById('view-home').hidden) loadTodayHomeworkCards(true);
+    if(!document.hidden && !document.getElementById('view-home').hidden) loadTodayHomeworkCards(true, true);
   }, 60000);
 }
 
@@ -14484,7 +14540,7 @@ async function ballLoad(force){
   const sel = document.getElementById('ballMonthSelect');
   const ym = sel.value;
   if (!force && _ballCache.key === ym && Date.now() - _ballCache.ts < 300000) return;
-  host.innerHTML = '<div class="sk-rows" role="status" aria-label="Yuklanmoqda"><i></i><i></i><i></i><i></i></div>';
+  if (!host.children.length) host.innerHTML = '<div class="sk-rows" role="status" aria-label="Yuklanmoqda"><i></i><i></i><i></i><i></i></div>';
   try {
     const today = new Date();
     const groups = await homeFetchGroupsWithStudents();
