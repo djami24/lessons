@@ -239,6 +239,7 @@ body.teacher-mode .admin-nav li:has(#navHome),body.teacher-mode .admin-nav li:ha
 .st-wd-day{color:var(--adm-gray,var(--gray));font-weight:600;}
 .sal-link{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-transform:inherit;letter-spacing:inherit;}
 .sal-link:hover{color:#2F6FED;}
+.sal-out{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(229,72,77,.12);color:#E5484D;font-size:.68rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;vertical-align:middle;}
 #modalSalAtt tfoot td{border-top:2px solid rgba(128,128,128,.35);}
 .st-note{font-size:.78rem;color:var(--adm-gray,var(--gray));margin-top:10px;}
 .st-comp-big{font-size:2.2rem;font-weight:800;}
@@ -8973,7 +8974,7 @@ async function homeRenderStatsOverview(force){
   document.getElementById('homeStDonuts').innerHTML =
     stDonut('Davomat', [{ l:'Keldi', v:A.yes, c:ST_C.green }, { l:'Kech qoldi', v:A.late, c:ST_C.orange }, { l:'Kelmadi', v:A.no, c:ST_C.red }, { l:'Belgilanmagan', v:A.unm, c:ST_C.gray }]) +
     stDonut('Uy vazifa', [{ l:'To\'liq', v:A.hwFull, c:ST_C.green }, { l:'Qisman', v:A.hwPart, c:ST_C.orange }, { l:'Qilmagan', v:A.hwNo, c:ST_C.red }, { l:'Belgilanmagan', v:A.hwUnm, c:ST_C.gray }]);
-  _salCtx = { groups: groups, rows: data.rows, today: today };
+  _salCtx = { groups: groups, rows: data.rows, leftRows: data.leftRows || [], today: today };
   renderSalaryEstimate();
 }
 
@@ -9030,9 +9031,11 @@ function renderSalaryEstimate(){
   });
   let students = 0, full = 0, reduced = 0, partial = 0, feeSum = 0, attSum = 0;
   const seen = new Set(), detail = [], gsum = [];
+  let outN = 0;
+  const activeIds = new Set(); groups.forEach(g => (g.students || []).forEach(s => activeIds.add(s.id)));
   groups.forEach(g => {
     const per = salGroupPeriod(g, ym), L = rpSched(g.days, per);
-    const gs = { id: g.id, name: g.name || '', n: 0, fee: 0, att: 0 };
+    const gs = { id: g.id, name: g.name || '', n: 0, fee: 0, att: 0, out: 0 };
     (g.students || []).forEach(st => {
       if(seen.has(st.id)) return;
       seen.add(st.id);
@@ -9049,16 +9052,37 @@ function renderSalaryEstimate(){
       feeSum += fee; attSum += amt; gs.fee += fee; gs.att += amt;
       detail.push({ name: st.name || st.email || 'Noma\'lum', group: g.name || '', gid: g.id, att: v.att, miss: v.miss, amt: amt, fee: Math.max(0, pay.n - v.miss) * price, reduced: v.miss > 0, lessons: pay.n, part: pay.part, joined: st.joined || '' });
     });
+    // Out qilingan talabalar: shu oyda darsga kelgan bo'lsa — oxirgi kelgan kuniga qadar hisoblanadi (qolgani hisoblanmaydi).
+    // Oyda umuman kelmagan bo'lsa (yoki keyingi oylarda) ro'yxatga kirmaydi.
+    (g.left || []).forEach(st => {
+      const w = wins[g.id];
+      if(!w || activeIds.has(st.id) || seen.has(st.id)) return;
+      const mine = (ctx.leftRows || []).filter(r => r.sid === st.id && r.gid === g.id && r.date >= w.from && r.date <= w.to);
+      let lastAtt = '';
+      mine.forEach(r => { if((r.a === 'yes' || r.a === 'late') && r.date > lastAtt) lastAtt = r.date; });
+      if(!lastAtt) return;
+      seen.add(st.id);
+      let att = 0, miss = 0;
+      mine.forEach(r => { if(r.date > lastAtt) return; if(r.a === 'yes' || r.a === 'late') att++; else if(r.a === 'no') miss++; });
+      const start = (st.joined && st.joined > per.from) ? st.joined : per.from;
+      const n = L.length ? Math.min(SAL.LESSONS, L.filter(d => d >= start && d <= lastAtt).length) : Math.min(SAL.LESSONS, att + miss);
+      const fee = miss > SAL.FREE_MISSES ? Math.max(0, n - miss) * price : n * price;
+      if(miss > SAL.FREE_MISSES) reduced++;
+      const amt = Math.min(att, SAL.LESSONS) * price;
+      students++; outN++; gs.n++; gs.out++;
+      feeSum += fee; attSum += amt; gs.fee += fee; gs.att += amt;
+      detail.push({ name: st.name || 'Noma\'lum', group: g.name || '', gid: g.id, att: att, miss: miss, amt: amt, fee: Math.max(0, n - miss) * price, reduced: miss > 0, lessons: n, part: false, joined: st.joined || '', out: true, lastAtt: lastAtt });
+    });
     gsum.push(gs);
   });
   _salDetail = { ym: ym, price: price, rows: detail, groups: gsum, total: attSum, feeTotal: feeSum };
   if(!students){ el.innerHTML = '<p class="st-note">Tanlangan guruhlarda talaba yo‘q.</p>'; return; }
   const pct = Math.round(SAL.SHARE * 100);
   const grpTbl = '<div class="table-wrap" style="margin-top:12px;"><table class="data-table"><thead><tr><th>Guruh</th><th>Talaba</th><th>To‘lov asosida</th><th>Kelgan darslar asosida ›</th></tr></thead><tbody>' +
-    gsum.filter(x => x.n).map(x => '<tr><td><b>' + x.name + '</b></td><td>' + x.n + ' ta</td><td>' + salFmt(x.fee) + ' so‘m</td><td><button type="button" class="sal-link" data-sal-att data-sal-g="' + x.id + '" title="Shu guruh talabalarini ko‘rish">' + salFmt(x.att) + ' so‘m</button></td></tr>').join('') +
+    gsum.filter(x => x.n).map(x => '<tr><td><b>' + x.name + '</b></td><td>' + x.n + ' ta' + (x.out ? ' <span class="sal-out">' + x.out + ' out</span>' : '') + '</td><td>' + salFmt(x.fee) + ' so‘m</td><td><button type="button" class="sal-link" data-sal-att data-sal-g="' + x.id + '" title="Shu guruh talabalarini ko‘rish">' + salFmt(x.att) + ' so‘m</button></td></tr>').join('') +
     '</tbody></table></div>';
   el.innerHTML =
-    '<p class="st-note" style="margin:0 0 10px;">' + rpLabel(ym) + ' · ' + students + ' ta talaba · ' + full + ' tasi to‘liq to‘laydi · ' + reduced + ' tasiga chegirma (' + (SAL.FREE_MISSES + 1) + '+ dars qoldirgan)' + (partial ? ' · ' + partial + ' tasi oy o‘rtasida qo‘shilgan (faqat qolgan darslari hisoblanadi)' : '') + '. Bir dars narxi: ' + salFmt(price) + ' so‘m.</p>' +
+    '<p class="st-note" style="margin:0 0 10px;">' + rpLabel(ym) + ' · ' + students + ' ta talaba · ' + full + ' tasi to‘liq to‘laydi · ' + reduced + ' tasiga chegirma (' + (SAL.FREE_MISSES + 1) + '+ dars qoldirgan)' + (partial ? ' · ' + partial + ' tasi oy o‘rtasida qo‘shilgan (faqat qolgan darslari hisoblanadi)' : '') + (outN ? ' · ' + outN + ' tasi OUT (oxirgi kelgan kunigacha hisoblangan)' : '') + '. Bir dars narxi: ' + salFmt(price) + ' so‘m.</p>' +
     '<div class="table-wrap"><table class="data-table"><thead><tr><th></th><th>To‘lov asosida</th><th><button type="button" class="sal-link" data-sal-att title="Talabalar ro‘yxatini ko‘rish">Kelgan darslar asosida ›</button></th></tr></thead><tbody>' +
       '<tr><td>Tushgan summa</td><td>' + salFmt(feeSum) + ' so‘m</td><td><button type="button" class="sal-link" data-sal-att title="Talabalar ro‘yxatini ko‘rish">' + salFmt(attSum) + ' so‘m</button></td></tr>' +
       '<tr><td><b>Oylik (' + pct + '%)</b></td><td><b>' + salFmt(feeSum * SAL.SHARE) + ' so‘m</b></td><td><b>' + salFmt(attSum * SAL.SHARE) + ' so‘m</b></td></tr>' +
@@ -9089,9 +9113,10 @@ function salAttItems(){
   return { items: items, rows: rows };
 }
 function salAttNote(d){
-  return 'Yozilgan summa = kelgan darslar × bir dars narxi (' + salFmt(d.price) + ' so‘m, ko‘pi bilan ' + SAL.LESSONS + ' ta dars). Haqiqiy summa = (hisoblangan darslar − qoldirgan darslar) × bir dars narxi. Oy o‘rtasida qo‘shilgan talabaga faqat qo‘shilgan sanadan keyingi qolgan darslar hisoblanadi (masalan 6 ta dars qolgan bo‘lsa: 6 × ' + salFmt(d.price) + '), oy boshidan o‘qiganlarga to‘liq ' + SAL.LESSONS + ' ta dars.';
+  return 'Yozilgan summa = kelgan darslar × bir dars narxi (' + salFmt(d.price) + ' so‘m, ko‘pi bilan ' + SAL.LESSONS + ' ta dars). Haqiqiy summa = (hisoblangan darslar − qoldirgan darslar) × bir dars narxi. Oy o‘rtasida qo‘shilgan talabaga faqat qo‘shilgan sanadan keyingi qolgan darslar hisoblanadi (masalan 6 ta dars qolgan bo‘lsa: 6 × ' + salFmt(d.price) + '), oy boshidan o‘qiganlarga to‘liq ' + SAL.LESSONS + ' ta dars. OUT qilingan talaba: shu oyda kelgan bo‘lsa oxirgi kelgan kunigacha hisoblanadi (OUT belgisi bilan), qolgan darslari hisoblanmaydi; keyingi oylarda ro‘yxatda ko‘rinmaydi.';
 }
 function salAttLessonsCell(r){
+  if(r.out) return '<b style="color:#E5484D;" title="Out: oxirgi kelgan kun ' + fmtDmy(r.lastAtt) + ' gacha hisoblangan">' + r.lessons + ' ta</b>';
   return r.part
     ? '<b style="color:#2F6FED;" title="Qo‘shilgan: ' + fmtDmy(r.joined) + ' · faqat qolgan darslar hisoblangan">' + r.lessons + ' ta</b>'
     : r.lessons + ' ta';
@@ -9110,7 +9135,7 @@ function renderSalAtt(){
     '<div class="table-wrap"><table class="data-table"><thead><tr><th>№</th><th>Talaba</th><th>Guruh</th><th>Kelgan</th><th>Qoldirgan</th><th>Dars</th><th>Yozilgan summa</th><th>Haqiqiy summa</th></tr></thead><tbody>' +
     R.items.map(it => it.type === 'sub'
       ? '<tr style="background:rgba(47,111,237,.07);"><td colspan="6"><b>' + esc(it.name) + ' · jami (' + it.count + ' ta talaba)</b></td><td><b>' + salFmt(it.amt) + ' so‘m</b></td><td><b>' + salFmt(it.fee) + ' so‘m</b></td></tr>'
-      : '<tr><td>' + it.n + '</td><td>' + esc(it.r.name) + '</td><td>' + esc(it.r.group) + '</td><td>' + it.r.att + ' ta</td><td>' + it.r.miss + ' ta</td><td>' + salAttLessonsCell(it.r) + '</td><td><b>' + salFmt(it.r.amt) + ' so‘m</b></td><td><b' + (it.r.reduced ? ' style="color:#F0923D;" title="Chegirma qo‘llangan"' : '') + '>' + salFmt(it.r.fee) + ' so‘m</b></td></tr>').join('') +
+      : '<tr><td>' + it.n + '</td><td>' + esc(it.r.name) + (it.r.out ? ' <span class="sal-out" title="Out: oxirgi kelgan kun ' + fmtDmy(it.r.lastAtt) + '">OUT · ' + fmtDmy(it.r.lastAtt) + '</span>' : '') + '</td><td>' + esc(it.r.group) + '</td><td>' + it.r.att + ' ta</td><td>' + it.r.miss + ' ta</td><td>' + salAttLessonsCell(it.r) + '</td><td><b>' + salFmt(it.r.amt) + ' so‘m</b></td><td><b' + (it.r.reduced ? ' style="color:#F0923D;" title="Chegirma qo‘llangan"' : '') + '>' + salFmt(it.r.fee) + ' so‘m</b></td></tr>').join('') +
     '</tbody><tfoot><tr><td colspan="6"><b>Jami</b></td><td><b>' + salFmt(attTotal) + ' so‘m</b></td><td><b>' + salFmt(realTotal) + ' so‘m</b></td></tr></tfoot></table></div>';
   const sel = document.getElementById('salAttGroupSel');
   if(sel) sel.addEventListener('change', () => { _salAttGroup = sel.value; renderSalAtt(); });
@@ -9145,7 +9170,7 @@ async function salAttExportPdf(){
     wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:720px;padding:24px;background:#ffffff;color:#1c1c22;font-family:Arial,sans-serif;box-sizing:border-box;';
     const body = chunk.map(it => it.type === 'sub'
       ? '<tr style="background:#eef3ff;"><td colspan="6" style="' + td + 'font-weight:bold;">' + esc(it.name) + ' · jami (' + it.count + ' ta talaba)</td><td style="' + td + 'font-weight:bold;">' + salFmt(it.amt) + ' so‘m</td><td style="' + td + 'font-weight:bold;">' + salFmt(it.fee) + ' so‘m</td></tr>'
-      : '<tr><td style="' + td + '">' + it.n + '</td><td style="' + td + '">' + esc(it.r.name) + '</td><td style="' + td + '">' + esc(it.r.group) + '</td><td style="' + td + '">' + it.r.att + ' ta</td><td style="' + td + '">' + it.r.miss + ' ta</td><td style="' + td + (it.r.part ? 'color:#2F6FED;font-weight:bold;' : '') + '">' + it.r.lessons + ' ta</td><td style="' + td + 'font-weight:bold;">' + salFmt(it.r.amt) + ' so‘m</td><td style="' + td + 'font-weight:bold;' + (it.r.reduced ? 'color:#d97706;' : '') + '">' + salFmt(it.r.fee) + ' so‘m</td></tr>').join('');
+      : '<tr><td style="' + td + '">' + it.n + '</td><td style="' + td + '">' + esc(it.r.name) + (it.r.out ? ' (OUT ' + fmtDmy(it.r.lastAtt) + ')' : '') + '</td><td style="' + td + '">' + esc(it.r.group) + '</td><td style="' + td + '">' + it.r.att + ' ta</td><td style="' + td + '">' + it.r.miss + ' ta</td><td style="' + td + (it.r.part ? 'color:#2F6FED;font-weight:bold;' : '') + '">' + it.r.lessons + ' ta</td><td style="' + td + 'font-weight:bold;">' + salFmt(it.r.amt) + ' so‘m</td><td style="' + td + 'font-weight:bold;' + (it.r.reduced ? 'color:#d97706;' : '') + '">' + salFmt(it.r.fee) + ' so‘m</td></tr>').join('');
     wrap.innerHTML =
       '<h2 style="margin:0 0 4px;font-size:20px;">Kelgan darslar asosida · ' + esc(rpLabel(d.ym)) + (gName ? ' · ' + esc(gName) : '') + '</h2>' +
       '<div style="font-size:11px;color:#666;margin-bottom:12px;line-height:1.5;">' + rows.length + ' ta talaba · Sana: ' + today + ' · Sahifa ' + (pi + 1) + '/' + pages.length + '<br>' + esc(salAttNote(d)) + '</div>' +
@@ -9360,7 +9385,14 @@ async function stFetch(force, back){
       .then(snap => snap.docs.forEach(d => { const x = stNorm(d.data(), g, s); if (x) { rows.push(x); if (!_stFirst[s.id] || x.date < _stFirst[s.id]) _stFirst[s.id] = x.date; } }))
       .catch(() => {})
   )));
-  _statsData = { ts: Date.now(), back, groups, rows };
+  // Out qilingan talabalarning davomati: FAQAT «Tahminiy oylik» uchun (umumiy statistika/reytingga qo'shilmaydi)
+  const leftRows = [];
+  await Promise.all(groups.flatMap(g => (g.left || []).filter(l => l.leftDate && l.leftDate >= since).map(l =>
+    db.collection('oquv_progress').doc(l.id).collection('entries').where('date', '>=', since).get()
+      .then(snap => snap.docs.forEach(d => { const x = stNorm(d.data(), g, l); if (x) leftRows.push(x); }))
+      .catch(() => {})
+  )));
+  _statsData = { ts: Date.now(), back, groups, rows, leftRows };
   return _statsData;
 }
 
@@ -11411,6 +11443,7 @@ async function ojMoveStudentOut(groupId, groupName, sid, s){
       reason: reason.trim(),
       totals
     });
+    _statsData = null;   // oylik/statistika yangidan hisoblansin
     // 2) keyin faol ro'yxatdan olib tashlaymiz
     await db.collection('oquv_groups').doc(groupId).collection('students').doc(sid).delete();
     try{ await db.collection('oquv_progress').doc(sid).set({ status:'left', leftDate: ojLocalDateStr(now) }, { merge:true }); }catch(e){}
@@ -11537,6 +11570,7 @@ async function ojOpenLeftModal(){
             createdAt: d.joinedAt || firebase.firestore.FieldValue.serverTimestamp()
           });
           await db.collection('oquv_groups').doc(gid).collection('leftStudents').doc(doc.id).delete();
+          _statsData = null;
           try{ await db.collection('oquv_progress').doc(doc.id).set({ status: firebase.firestore.FieldValue.delete(), leftDate: firebase.firestore.FieldValue.delete() }, { merge:true }); }catch(e){}
           if(typeof stScheduleLeaderboard === 'function') stScheduleLeaderboard();
           showToast('Talaba guruhga qaytarildi');
