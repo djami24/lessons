@@ -38,6 +38,15 @@ body.teacher-mode .admin-nav li:has(#navHome),body.teacher-mode .admin-nav li:ha
 .oj-gh-bar .btn .ic{width:15px;height:15px;}
 .oj-gh-bar .st-select{padding:6px 10px;font-size:.8rem;border-radius:999px;}
 @media(max-width:700px){.oj-gh-group{width:100%;}.oj-gh-group .btn{flex:1 1 auto;}}
+.btn-chrome{display:inline-flex;align-items:center;justify-content:center;gap:.55em;padding:.45em 1.05em;border-radius:999px;border:2px solid transparent;font:inherit;font-weight:700;font-size:.85rem;color:#fff;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(180deg,#262a31,#14161b) padding-box,linear-gradient(145deg,#f7f9fc 0%,#8d95a3 32%,#eef1f6 55%,#6b7381 100%) border-box;
+  box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s,filter .15s,box-shadow .15s;}
+.btn-chrome:hover{transform:translateY(-1px);filter:brightness(1.12);box-shadow:0 12px 22px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18);}
+.btn-chrome:active{transform:translateY(0);filter:brightness(.95);}
+.btn-chrome .ic{width:15px;height:15px;}
+.btn-chrome b{font-weight:800;font-variant-numeric:tabular-nums;}
+.btn-chrome--static{cursor:default;user-select:none;}
+.btn-chrome--static:hover,.btn-chrome--static:active{transform:none;filter:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);}
 .oj-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1em;flex-wrap:wrap;margin-bottom:28px;}
 .oj-header h1{margin:0 0 4px;font-size:1.5rem;}
 .oj-header p{margin:0;color:var(--gray);font-size:.9rem;}
@@ -1204,6 +1213,7 @@ body.admin-theme.dark #view-home > .oj-header{ background:rgba(15,20,32,.94); bo
           <p id="homeDateLine">-</p>
         </div>
         <div class="qn-wrap">
+          <div class="btn-chrome btn-chrome--static" id="homeStuCount" role="status" title="Barcha guruhlardagi talabalar soni"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg><b id="homeStuCountNum">–</b> talaba</div>
           <button class="btn btn-primary btn-sm" id="qnPlus" type="button" aria-label="Eslatma" aria-expanded="false" aria-controls="qnPanel" title="Eslatma">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="qn-dot" id="qnDot" hidden></span>
           </button>
@@ -8872,6 +8882,8 @@ async function loadHomeStats(){
     new Date().toLocaleDateString('uz-UZ', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
   const groups = await homeFetchGroupsWithStudents();
+  const _stuIds = new Set(); groups.forEach(g => (g.students || []).forEach(st => _stuIds.add(st.id)));
+  const _stuNum = document.getElementById('homeStuCountNum'); if(_stuNum) _stuNum.textContent = _stuIds.size;
   const todayKey = ojDayKeyForOffset(0);
   const tomorrowKey = ojDayKeyForOffset(1);
   const yesterdayKey = ojDayKeyForOffset(-1);
