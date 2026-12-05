@@ -954,11 +954,12 @@ body.admin-theme.dark .qn-clear{color:#ff8a8a;}
 #view-home > .oj-header{
   position:sticky; top:0; z-index:50;
   padding:12px 0; margin-bottom:20px;
-  background:rgba(255,255,255,.94);
-  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  background:transparent;   /* tepada fon yo'q; sahifa pastga surilganda (.hh-scrolled) yarim shaffof fon chiqadi */
   border-bottom:1px solid #e3e7f0;
 }
-body.admin-theme.dark #view-home > .oj-header{ background:rgba(15,20,32,.94); border-bottom-color:#2a3248; }
+#view-home > .oj-header.hh-scrolled{ background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+body.admin-theme.dark #view-home > .oj-header{ border-bottom-color:#2a3248; }
+body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20,32,.94); }
 </style>
 </head>
 
@@ -20291,6 +20292,18 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fix); else fix();
+})();
+/* Bosh sahifa sarlavhasi: tepada fonsiz, surilganda fon chiqadi */
+(function(){
+  var h = null;
+  function upd(e){
+    h = h || document.querySelector('#view-home > .oj-header'); if(!h) return;
+    var t = e.target, root = (t === document || t === document.documentElement || t === document.body);
+    if(!root && !(t.contains && t.contains(h))) return;
+    var y = root ? (window.pageYOffset || document.documentElement.scrollTop || 0) : t.scrollTop;
+    h.classList.toggle('hh-scrolled', y > 4);
+  }
+  document.addEventListener('scroll', upd, true);
 })();
 </script>
 </body>
