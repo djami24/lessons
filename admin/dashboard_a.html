@@ -45,8 +45,18 @@ body.teacher-mode .admin-nav li:has(#navHome),body.teacher-mode .admin-nav li:ha
 .btn-chrome:active{transform:translateY(0);filter:brightness(.95);}
 .btn-chrome .ic{width:15px;height:15px;}
 .btn-chrome b{font-weight:800;font-variant-numeric:tabular-nums;}
-.btn-chrome--static{cursor:default;user-select:none;}
-.btn-chrome--static:hover,.btn-chrome--static:active{transform:none;filter:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14);}
+.hs-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(330px,88vw);z-index:1200;box-sizing:border-box;background:#fff;border:1px solid #d9dfec;border-radius:14px;padding:14px 16px;color:#14213d;box-shadow:0 18px 40px -14px rgba(20,33,61,.35);}
+.hs-panel[hidden]{display:none;}
+.hs-ttl{font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6b7592;margin:0 0 10px;}
+.hs-line{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid #e3e7f0;}
+.hs-line:first-of-type{border-top:0;padding-top:0;}
+.hs-eq{font-size:.82rem;color:#6b7592;font-variant-numeric:tabular-nums;}
+.hs-res{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;}
+.hs-res.pct{color:#1fa971;}
+.hs-note{margin:8px 0 0;font-size:.72rem;color:#8a93ab;}
+body.admin-theme.dark .hs-panel{background:#1b2133;border-color:#2f3a55;color:#e8ecf8;box-shadow:0 18px 40px -14px rgba(0,0,0,.7);}
+body.admin-theme.dark .hs-line{border-color:#2f3a55;}
+body.admin-theme.dark .hs-res.pct{color:#3ddc97;}
 .oj-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1em;flex-wrap:wrap;margin-bottom:28px;}
 .oj-header h1{margin:0 0 4px;font-size:1.5rem;}
 .oj-header p{margin:0;color:var(--gray);font-size:.9rem;}
@@ -1213,7 +1223,8 @@ body.admin-theme.dark #view-home > .oj-header{ background:rgba(15,20,32,.94); bo
           <p id="homeDateLine">-</p>
         </div>
         <div class="qn-wrap">
-          <div class="btn-chrome btn-chrome--static" id="homeStuCount" role="status" title="Barcha guruhlardagi talabalar soni"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg><b id="homeStuCountNum">–</b> talaba</div>
+          <button type="button" class="btn-chrome" id="homeStuCount" aria-expanded="false" aria-controls="homeStuPanel" title="Talabalar soni va tahminiy tushum"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg><b id="homeStuCountNum">–</b> talaba</button>
+          <div class="hs-panel" id="homeStuPanel" role="dialog" aria-label="Tahminiy tushum" hidden></div>
           <button class="btn btn-primary btn-sm" id="qnPlus" type="button" aria-label="Eslatma" aria-expanded="false" aria-controls="qnPanel" title="Eslatma">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="qn-dot" id="qnDot" hidden></span>
           </button>
@@ -9012,6 +9023,25 @@ function salPayable(per, L, joined){
   }
   return { n: Math.min(SAL.LESSONS, rem), part: true };
 }
+// Bosh sahifa: «N talaba» tugmasi bosilsa — N × 400 000 va uning 38% i
+(function(){
+  const btn = document.getElementById('homeStuCount'), panel = document.getElementById('homeStuPanel');
+  if(!btn || !panel) return;
+  function setOpen(on){ panel.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  function render(){
+    const n = Number(document.getElementById('homeStuCountNum').textContent) || 0;
+    const total = n * SAL.FEE, share = Math.round(total * SAL.SHARE), pct = Math.round(SAL.SHARE * 100);
+    panel.innerHTML =
+      '<p class="hs-ttl">Tahminiy tushum</p>' +
+      '<div class="hs-line"><span class="hs-eq">' + n + ' × ' + salFmt(SAL.FEE) + ' =</span><span class="hs-res">' + salFmt(total) + ' so‘m</span></div>' +
+      '<div class="hs-line"><span class="hs-eq">' + salFmt(total) + ' × ' + pct + '% =</span><span class="hs-res pct">' + salFmt(share) + ' so‘m</span></div>' +
+      '<p class="hs-note">Hamma talaba to‘liq to‘laydi deb hisoblangan (chegirmasiz).</p>';
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); const open = panel.hidden; if(open) render(); setOpen(open); });
+  panel.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => { if(!panel.hidden) setOpen(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !panel.hidden) setOpen(false); });
+})();
 let _salCtx = null, _salYm = '', _salDetail = null;
 function salInitMonths(sel, today){
   if(sel.dataset.ready) return;
