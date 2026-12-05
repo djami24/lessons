@@ -164,3 +164,17 @@ html body.admin-theme:not(.dark) .admin-sidebar .admin-user{ background:rgba(255
   html body.admin-theme .admin-sidebar .admin-nav > li:has(#navBroadcast){ display:none !important; }
   html body.admin-theme .admin-sidebar #navBroadcast{ display:none !important; }
 }
+
+/* ============================================================
+   Qorong'i rejim: yon panel tugmalari to'q ko'k emas, qoraga yaqin (neytral)
+   ============================================================ */
+html body.admin-theme.dark .admin-sidebar .admin-nav a{
+  background:#15171c; border-color:#262a31; border-left-color:#3a3f49;
+}
+html body.admin-theme.dark .admin-sidebar .admin-nav a:not(.active):hover{
+  background:#1d2026; border-left-color:#7b95ff; color:#9db4ff;
+}
+html body.admin-theme.dark .admin-sidebar .admin-nav a.active{
+  background:#191c24; border-color:#262a31; border-left-color:#7b95ff; color:#9db4ff;
+}
+html body.admin-theme.dark .admin-sidebar .admin-nav .admin-nav-sub a:hover{ background:#1d2026; }
