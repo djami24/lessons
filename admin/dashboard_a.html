@@ -2688,6 +2688,14 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         .ind-hw-task{max-width:360px;white-space:pre-wrap;word-break:break-word;}
         .ind-set{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;margin-bottom:18px;}
         .ind-set-title{font-size:.9rem;font-weight:800;margin-bottom:12px;}
+        .ind-rem.on{border-color:#d97706;}
+        .ind-rem .ind-set-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+        .ind-rem textarea{width:100%;box-sizing:border-box;min-height:76px;resize:vertical;padding:.7em .85em;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.9rem;}
+        .ind-rem-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+        .ind-rem-reply{margin-top:12px;padding:.75em .9em;border-radius:10px;border:1.5px solid rgba(37,99,235,.35);background:rgba(37,99,235,.08);}
+        .ind-rem-reply p{margin:4px 0 0;font-size:.92rem;white-space:pre-wrap;overflow-wrap:anywhere;}
+        .ind-rem-reply small,.ind-rem-hint{color:var(--gray);font-size:.76rem;}
+        .ind-rem-hint{margin:10px 0 0;}
         .ind-set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
         .ind-set-grid label{display:flex;flex-direction:column;gap:5px;font-size:.78rem;font-weight:700;min-width:0;}
         .ind-set-grid input,.ind-set-grid select{padding:.55em .75em;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.9rem;min-width:0;}
@@ -2882,6 +2890,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       <div id="indDetailPane" hidden>
         <button class="btn btn-ghost btn-sm" id="indBackBtn" style="margin-bottom:14px;"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Individuals</button>
         <div id="indHead"></div>
+        <div id="indRemind"></div>
         <div id="indSettings"></div>
         <div id="indStats" class="ind-stats"></div>
         <div class="ind-tabs" id="indTabs" role="tablist">
@@ -6618,7 +6627,7 @@ async function sfPurgeStudent(uid, notifIds){
     byField('market_grants', 'studentId'),
     byField('activity_log', 'uid')
   ]);
-  ['chats', 'presence', 'vocab_learned', 'progress', 'individuals'].forEach(c => refs.push(db.collection(c).doc(uid)));
+  ['chats', 'presence', 'vocab_learned', 'progress', 'individuals', 'indReminders'].forEach(c => refs.push(db.collection(c).doc(uid)));
   notifIds.forEach(n => refs.push(db.collection('notifications').doc(n).collection('ratings').doc(uid)));
   await sfBatchDelete(refs);
   await db.collection('students').doc(uid).delete();
@@ -16741,6 +16750,7 @@ const Individuals = (function(){
     if(document.getElementById('indCwrPane')) document.getElementById('indCwrPane').hidden = true;
     if($('indLhwPane')) $('indLhwPane').hidden = true;
     cur = null;
+    stopRemind();
     await loadList();
   }
 
@@ -16750,6 +16760,9 @@ const Individuals = (function(){
     try{
       const snap = await col().orderBy('createdAt', 'desc').get();
       list = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      remMap = {};
+      try{ (await db.collection('indReminders').get()).forEach(d => { remMap[d.id] = d.data(); }); }
+      catch(e){ console.warn('Eslatmalar yuklanmadi:', e); }
     } catch(err){
       box.innerHTML = '<p class="ind-empty">Yuklashda xatolik: ' + esc(err.message) + '</p>';
       return;
@@ -16790,6 +16803,8 @@ const Individuals = (function(){
           '<div class="ind-mini"><span>To&#39;langan: <b>' + esc(fmtMoney(sm.paid || 0)) + '</b></span>' +
             (it.payStatus === 'unpaid' ? '<span class="ind-badge ind-badge--no">To&#39;lanmagan</span>' : (it.payStatus === 'paid' ? '<span class="ind-badge ind-badge--yes">To&#39;langan</span>' : '')) +
             (it.accessCode ? '' : '<span style="color:#d97706;">ID kiritilmagan</span>') +
+            ((remMap[it.id] || {}).active ? '<span class="ind-badge ind-badge--late">Eslatma yoqilgan</span>' : '') +
+            ((remMap[it.id] || {}).replyNew ? '<span class="ind-badge ind-badge--no">Yangi javob</span>' : '') +
           '</div>' +
         '</div>' +
       '</button>';
@@ -16891,6 +16906,7 @@ const Individuals = (function(){
     window.scrollTo(0, 0);
     renderHead();
     renderSettings();
+    watchRemind(cur.id);
     $('indStats').innerHTML = '';
     $('indTabBody').innerHTML = '<div class="sk-rows" role="status" aria-label="Yuklanmoqda"><i></i><i></i><i></i></div>';
     syncTabs();
@@ -17198,6 +17214,7 @@ const Individuals = (function(){
           await batch.commit();
         }
       }
+      await db.collection('indReminders').doc(cur.id).delete();
       await col().doc(cur.id).delete();
       list = list.filter(x => x.id !== cur.id);
       showToast("Ro'yxatdan chiqarildi");
@@ -17205,9 +17222,98 @@ const Individuals = (function(){
     } catch(e){ showToast('Xatolik: ' + e.message, true); }
   }
 
+  // ---------- Pop-up eslatma ----------
+  // indReminders/{uid} { active, text, createdAt, reply, replyAt, replyNew }
+  const REM_DEFAULT = "To'lov vaqti bo'ldi. Iltimos, o'qish to'lovingizni o'z vaqtida qiling.";
+  const remCol = () => db.collection('indReminders');
+  let remMap = {}, remUnsub = null, remDraft = null;
+
+  function fmtRemTime(ts){
+    if(!ts || !ts.toDate) return '';
+    const d = ts.toDate(), p = n => String(n).padStart(2, '0');
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function stopRemind(){ if(remUnsub){ remUnsub(); remUnsub = null; } }
+
+  function watchRemind(id){
+    stopRemind();
+    remDraft = null;
+    $('indRemind').innerHTML = '';
+    remUnsub = remCol().doc(id).onSnapshot(snap => {
+      if(!cur || cur.id !== id) return;
+      const r = snap.exists ? snap.data() : null;
+      if(r) remMap[id] = r; else delete remMap[id];
+      renderRemind();
+      // Admin shu sahifada javobni ko'rdi: "yangi" belgisi olib tashlanadi
+      if(r && r.replyNew && !$('view-individuals').hidden && !$('indDetailPane').hidden){
+        remCol().doc(id).update({ replyNew: false }).catch(() => {});
+      }
+    }, err => {
+      $('indRemind').innerHTML = '<p class="ind-empty" style="margin-bottom:18px;">Eslatmani yuklab bo&#39;lmadi: ' + esc(err.message) + '. Firestore qoidalari yangilanganini tekshiring.</p>';
+    });
+  }
+
+  function renderRemind(){
+    const r = remMap[cur.id] || {};
+    const on = r.active === true;
+    const old = $('indRemText');
+    const hadFocus = !!old && document.activeElement === old;
+    const text = remDraft !== null ? remDraft : (r.text || REM_DEFAULT);
+    $('indRemind').innerHTML =
+      '<div class="ind-set ind-rem' + (on ? ' on' : '') + '">' +
+        '<div class="ind-set-title">Pop-up eslatma ' +
+          (on ? '<span class="ind-badge ind-badge--late">Yoqilgan</span>' : '<span class="ind-badge" style="color:var(--gray);">O&#39;chiq</span>') +
+        '</div>' +
+        '<textarea id="indRemText" maxlength="500" aria-label="Eslatma matni">' + esc(text) + '</textarea>' +
+        '<div class="ind-rem-btns">' +
+          (on
+            ? '<button type="button" class="btn btn-primary" data-rem="save">Matnni saqlash</button>' +
+              '<button type="button" class="btn btn-ghost" data-rem="off" style="color:#dc2626;">Eslatmani o&#39;chirish</button>'
+            : '<button type="button" class="btn btn-primary" data-rem="on">Eslatmani yoqish</button>') +
+        '</div>' +
+        (r.reply
+          ? '<div class="ind-rem-reply"><small>Talaba javobi' + (r.replyAt ? ' · ' + esc(fmtRemTime(r.replyAt)) : '') + '</small><p>' + esc(r.reply) + '</p></div>'
+          : (on ? '<p class="ind-rem-hint">Talaba hali javob yozmagan.</p>' : '')) +
+        '<p class="ind-rem-hint">' + (on
+          ? 'Talaba har safar sahifaga kirganda shu eslatma chiqadi, siz o&#39;chirguningizcha.'
+          : 'Yoqsangiz, faqat shu talabaga chiqadi.' + (r.reply ? ' Qayta yoqilganda eski javob o&#39;chadi.' : '')) + '</p>' +
+      '</div>';
+    if(hadFocus){ const t = $('indRemText'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  }
+
+  async function remAction(action, btn){
+    const id = cur.id;
+    const text = $('indRemText').value.trim();
+    if(action !== 'off' && !text){ showToast('Eslatma matnini yozing', true); return; }
+    btn.disabled = true;
+    try{
+      remDraft = null;
+      if(action === 'on'){
+        await remCol().doc(id).set({ active: true, text: text, createdAt: firebase.firestore.FieldValue.serverTimestamp(), reply: '', replyAt: null, replyNew: false });
+        showToast('Eslatma yoqildi');
+      } else if(action === 'save'){
+        await remCol().doc(id).update({ text: text });
+        showToast('Matn saqlandi');
+      } else {
+        await remCol().doc(id).update({ active: false });
+        showToast("Eslatma o'chirildi");
+      }
+    } catch(e){
+      remDraft = text;
+      showToast('Xatolik: ' + e.message, true);
+      btn.disabled = false;
+    }
+  }
+
   // ---------- Hodisalar ----------
+  $('indRemind').addEventListener('click', e => {
+    const b = e.target.closest('[data-rem]');
+    if(b && cur) remAction(b.dataset.rem, b);
+  });
+  $('indRemind').addEventListener('input', e => { if(e.target.id === 'indRemText') remDraft = e.target.value; });
   $('indAddBtn').addEventListener('click', openAdd);
-  $('indBackBtn').addEventListener('click', () => { $('indDetailPane').hidden = true; $('indListPane').hidden = false; cur = null; renderList(); });
+  $('indBackBtn').addEventListener('click', () => { $('indDetailPane').hidden = true; $('indListPane').hidden = false; cur = null; stopRemind(); renderList(); });
   $('indSearch').addEventListener('input', renderList);
   $('indDirFilter').addEventListener('change', renderList);
   $('indGrid').addEventListener('click', e => {
@@ -18360,7 +18466,7 @@ const CefrWriting = (function(){
 //  - Listening uy vazifa: individual talabalarning tekshirilmagan dikta (eshitib yozish) javoblari soni
 //  - CEFR RL: oxirgi marta tabni ochganingizdan keyin kelgan yangi natijalar soni
 const TabBadges = (function(){
-  const counts = { cwr: 0, lhw: 0, cefr: 0 };
+  const counts = { cwr: 0, lhw: 0, cefr: 0, rem: 0 };
   const SEL = { cwr: '[data-main-tab="cwr"]', lhw: '[data-main-tab="lhw"]', cefr: '[data-main-tab="cefr"]' };
   const WHAT = { cwr: 'tekshirilmagan Writing', lhw: 'tekshirilmagan Listening dikta', cefr: 'yangi CEFR RL natijasi' };
   const SEEN_KEY = 'adminSeenCefrRL';
@@ -18375,16 +18481,16 @@ const TabBadges = (function(){
   }
   function render(){
     Object.keys(SEL).forEach(k => paint(SEL[k], counts[k], counts[k] + ' ta ' + WHAT[k]));
-    const total = counts.cwr + counts.lhw + counts.cefr;
+    const total = counts.cwr + counts.lhw + counts.cefr + counts.rem;
     paint('#navIndividuals', total, total + ' ta yangi (Individuals)');
   }
   function set(k, n){ counts[k] = n; render(); }
 
-  let uCwr = null, uLhw = null, uRl = null, indIds = null;
+  let uCwr = null, uLhw = null, uRl = null, uRem = null, indIds = null;
   function stopAll(){
-    [uCwr, uLhw, uRl].forEach(u => { if(u) u(); });
-    uCwr = uLhw = uRl = null; indIds = null;
-    set('cwr', 0); set('lhw', 0); set('cefr', 0);
+    [uCwr, uLhw, uRl, uRem].forEach(u => { if(u) u(); });
+    uCwr = uLhw = uRl = uRem = null; indIds = null;
+    set('cwr', 0); set('lhw', 0); set('cefr', 0); set('rem', 0);
   }
   function startRL(){
     if(uRl){ uRl(); uRl = null; }
@@ -18413,6 +18519,10 @@ const TabBadges = (function(){
         uLhw = db.collection('listening_submissions').where('graded', '==', false).where('kind', '==', 'dictation')
           .onSnapshot(s => set('lhw', s.docs.filter(d => indIds.has(d.data().studentId)).length), () => set('lhw', 0));
       }).catch(() => {});
+    } catch(e){}
+    try{
+      uRem = db.collection('indReminders').where('replyNew', '==', true)
+        .onSnapshot(s => set('rem', s.size), () => set('rem', 0));
     } catch(e){}
     startRL();
   }
