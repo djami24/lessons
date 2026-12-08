@@ -10,7 +10,7 @@
    ============================================================ */
 (function(){
   // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
-  const SL_SRC = new URL('string-lights.js?v=1', (document.currentScript && document.currentScript.src) || location.href).href;
+  const SL_SRC = new URL('string-lights.js?v=2', (document.currentScript && document.currentScript.src) || location.href).href;
 
 
 
@@ -1243,9 +1243,13 @@ return function(container, options = {}){
   // settings/site hujjatiga garlandEnabled: false yozing (true — qor o'chiq bo'lsa ham ko'rsatadi).
   // Faqat tepada umumiy navbar ([data-site-nav-home]) bor sahifalarda ishlaydi; admin panelda yo'q.
   const garlandFx = (function(){
-    let loading = false;
+    let loading = false, lastData = null, watching = false;
     function hasTarget(){
       return !!(window.STRING_LIGHTS_TARGET || document.querySelector('[data-string-lights-target], [data-site-nav-home]'));
+    }
+    // Gulchambar faqat tungi rejimda (html[data-theme="dark"]) ko'rinadi
+    function isNight(){
+      return document.documentElement.getAttribute('data-theme') === 'dark';
     }
     function load(cb){
       if(window.SiteStringLights){ cb(); return; }
@@ -1257,12 +1261,21 @@ return function(container, options = {}){
       sc.onerror = function(){ loading = false; };
       document.head.appendChild(sc);
     }
+    // Kunduzgi/tungi rejim almashganda darrov yoqish yoki o'chirish
+    function watchTheme(){
+      if(watching) return;
+      watching = true;
+      new MutationObserver(function(){ if(lastData) apply(lastData); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
     function apply(data){
+      if(data) lastData = data;
+      watchTheme();
       const adminView = IS_ADMIN_PAGE || !!document.getElementById('snowFxCard');
       const src = data || {};
-      const on = !adminView && hasTarget() && (src.garlandEnabled === true || (src.garlandEnabled !== false && src.snowEnabled !== false));
+      const on = !adminView && hasTarget() && isNight() && (src.garlandEnabled === true || (src.garlandEnabled !== false && src.snowEnabled !== false));
       if(on){
-        const go = function(){ load(function(){ window.SiteStringLights.start(); }); };
+        const go = function(){ load(function(){ if(isNight()) window.SiteStringLights.start(); }); };
         if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
       } else if(window.SiteStringLights){
         window.SiteStringLights.stop();
