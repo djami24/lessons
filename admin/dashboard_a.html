@@ -4480,6 +4480,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
 <script src="../firebase-config.js"></script>
 <script src="../chat-shared.js?v=20261119b"></script>
 <script src="../site-settings.js"></script>
+<script src="../message-sound.js"></script>
 <script src="../listening-hw.js?v=20261118a"></script>
 <script src="../gb-utils.js?v=3"></script>
 <script>
@@ -13874,6 +13875,7 @@ document.getElementById('adminChatInput').addEventListener('input', () => {
 
 // --- Xabar ovozi (Web Audio API) ---
 function playMsgSound(){
+  if(window.playMessageSound){ window.playMessageSound(); return; } // yangi "daylight" tovushi (message-sound.js); yuklanmasa eski signal ishlaydi
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const o = ctx.createOscillator();
