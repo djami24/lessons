@@ -863,6 +863,25 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
 @keyframes dashSpin{to{transform:rotate(360deg)}}
 @keyframes dlPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.9);opacity:.75}}
 @keyframes dlDot{0%,80%,100%{opacity:.2}40%{opacity:1}}
+/* ===== Yangiliklar peshtaxtasi (talaba bosh sahifasi) ===== */
+.nb-banner{position:relative;overflow:hidden;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);box-shadow:0 8px 20px rgba(37,99,235,.25);margin:0 0 14px;box-sizing:border-box;}
+.nb-banner::after{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
+.nb-text{position:relative;z-index:1;padding:14px 16px 14px;}
+.nb-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.92;}
+.nb-head svg{width:18px;height:18px;flex:none;}
+.nb-title{margin:8px 0 2px;font-size:17px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;}
+.nb-body{font-size:13.5px;line-height:1.4;opacity:.95;white-space:pre-wrap;overflow-wrap:anywhere;}
+.nb-banner.nb-image{background:#e5e7eb;box-shadow:0 6px 16px rgba(30,40,90,.14);}
+.nb-banner.nb-image::after{display:none;}
+.nb-banner.nb-image img{display:block;width:100%;aspect-ratio:16/5;max-height:200px;object-fit:cover;}
+@media (max-width:520px){.nb-banner.nb-image img{aspect-ratio:16/7;}}
+
+.nw-modes{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;}
+.nw-drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--gray);font-size:.88rem;cursor:pointer;}
+.nw-drop:hover{border-color:var(--adm-blue);color:var(--adm-blue);}
+.nw-status{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;padding:4px 12px;border-radius:999px;background:#eef1f7;color:#6b7280;}
+.nw-status.on{background:#dcf5e6;color:#1d9a5b;}
+.nw-prev{max-width:420px;}
 </style>
 <link rel="stylesheet" href="../listening-hw.css?v=20261118a">
 <link rel="stylesheet" href="../glass-admin.css?v=20261204">
@@ -1117,6 +1136,10 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
 <li data-sec="tizim"><a href="#" id="navBlogs">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2"/><path d="M2 20h.01"/><path d="M7 20h.01"/><path d="M12 20h.01"/><path d="M2 16h.01"/><path d="M7 16h.01"/><path d="M12 16h.01"/></svg>
         <span class="nav-label">Bloglar</span>
+      </a></li>
+<li data-sec="tizim"><a href="#" id="navNews">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        <span class="nav-label">Yangiliklar</span>
       </a></li>
 <li data-sec="tizim"><a href="#" id="navTeachers">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
@@ -2229,6 +2252,41 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
 
 
     <!-- ===== BROADCAST (send notification to all) ===== -->
+    <section id="view-news" hidden>
+      <div class="admin-header">
+        <div>
+          <h1><svg class="ic" aria-hidden="true"><use href="#i-megaphone"></use></svg> Yangiliklar peshtaxtasi</h1>
+          <p>Talabalarning bosh sahifasida (individual va guruh talabalarda) profil kartochkasi tepasida ko‘rinadi.</p>
+        </div>
+        <span class="nw-status" id="nwStatus">Yuklanmoqda…</span>
+      </div>
+      <div class="bc-layout">
+        <div class="table-wrap" style="padding:20px; flex:1 1 520px; max-width:600px; min-width:0;">
+          <div class="nw-modes">
+            <button type="button" class="btn btn-sm btn-primary" id="nwModeText">Yozuv</button>
+            <button type="button" class="btn btn-sm btn-outline" id="nwModeImage">Rasm</button>
+          </div>
+          <div id="nwTextBox">
+            <label class="field"><span>Sarlavha</span>
+              <input type="text" id="nwTitle" maxlength="90" placeholder="Masalan: 31-dekabr dars bo‘lmaydi"></label>
+            <label class="field" style="margin-top:1em;"><span>Matn</span>
+              <textarea id="nwBody" rows="4" maxlength="400" placeholder="Qisqa yangilik matni…"></textarea></label>
+          </div>
+          <div id="nwImageBox" hidden>
+            <div class="nw-drop" id="nwDrop">Rasm tanlash uchun bosing<br><small>Tavsiya: keng rasm, taxminan 1200×450 px. Avtomatik siqiladi.</small></div>
+            <input type="file" id="nwFile" accept="image/*" hidden>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1.2em;">
+            <button type="button" class="btn btn-primary" id="nwSave">Saqlash va e’lon qilish</button>
+            <button type="button" class="btn btn-danger" id="nwDelete">O‘chirish</button>
+          </div>
+        </div>
+        <div style="flex:1 1 320px;min-width:0;">
+          <div style="font-weight:700;font-size:.85rem;margin-bottom:8px;color:var(--gray);">Talabada ko‘rinishi</div>
+          <div class="nw-prev" id="nwPreview"></div>
+        </div>
+      </div>
+    </section>
     <section id="view-broadcast" hidden>
       <div class="admin-header">
         <div>
@@ -5735,6 +5793,7 @@ const ADMIN_VIEW_NAV_MAP = {
   'students': 'navStudents',
   'student-progress': 'navStudents',
   'blogs': 'navBlogs',
+  'news': 'navNews',
   'site-settings': 'navSiteSettings',
   'kundalik': 'navKundalik',
   'listening-hw': 'navListeningHw',
@@ -5805,6 +5864,8 @@ function switchView(view){
   document.getElementById('view-writing-items').hidden = view !== 'writing-items';
   document.getElementById('view-essays').hidden = view !== 'essays';
   document.getElementById('view-blogs').hidden = view !== 'blogs';
+  document.getElementById('view-news').hidden = view !== 'news';
+  document.getElementById('navNews').classList.toggle('active', view === 'news');
   document.getElementById('view-site-settings').hidden = view !== 'site-settings';
   document.getElementById('view-kundalik').hidden = view !== 'kundalik';
   document.getElementById('view-listening-hw').hidden = view !== 'listening-hw';
@@ -20414,6 +20475,123 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
     h.classList.toggle('hh-scrolled', y > 4);
   }
   document.addEventListener('scroll', upd, true);
+})();
+</script>
+<script id="news-banner-admin-js">
+(function(){
+  const ref = () => db.collection('settings').doc('newsBanner');
+  const $ = id => document.getElementById(id);
+  let mode = 'text', image = '', exists = false;
+  const MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+
+  function setMode(m){
+    mode = m;
+    $('nwModeText').className = 'btn btn-sm ' + (m === 'text' ? 'btn-primary' : 'btn-outline');
+    $('nwModeImage').className = 'btn btn-sm ' + (m === 'image' ? 'btn-primary' : 'btn-outline');
+    $('nwTextBox').hidden = m !== 'text';
+    $('nwImageBox').hidden = m !== 'image';
+    preview();
+  }
+  function preview(){
+    const box = $('nwPreview'); box.innerHTML = '';
+    const w = document.createElement('div');
+    if(mode === 'image'){
+      if(!image){ box.innerHTML = '<div style="color:var(--gray);font-size:.85rem;">Rasm tanlanmagan.</div>'; return; }
+      w.className = 'nb-banner nb-image';
+      const im = document.createElement('img'); im.src = image; w.appendChild(im);
+    } else {
+      const t = $('nwTitle').value.trim(), b = $('nwBody').value.trim();
+      if(!t && !b){ box.innerHTML = '<div style="color:var(--gray);font-size:.85rem;">Sarlavha yoki matn yozing.</div>'; return; }
+      w.className = 'nb-banner';
+      const x = document.createElement('div'); x.className = 'nb-text';
+      x.innerHTML = '<div class="nb-head">' + MEGA + '<span>Yangiliklar</span></div>';
+      if(t){ const h = document.createElement('div'); h.className = 'nb-title'; h.textContent = t; x.appendChild(h); }
+      if(b){ const d = document.createElement('div'); d.className = 'nb-body'; d.textContent = b; x.appendChild(d); }
+      w.appendChild(x);
+    }
+    box.appendChild(w);
+  }
+  function status(on){
+    const s = $('nwStatus');
+    s.textContent = on ? 'Talabalarga ko‘rinyapti' : 'Hozir yo‘q';
+    s.classList.toggle('on', !!on);
+  }
+  async function load(){
+    try{
+      const snap = await ref().get();
+      exists = snap.exists;
+      const d = snap.exists ? snap.data() : {};
+      $('nwTitle').value = d.title || '';
+      $('nwBody').value = d.body || '';
+      image = d.image || '';
+      status(exists && d.active === true);
+      setMode(d.mode === 'image' ? 'image' : 'text');
+    }catch(e){ console.warn(e); status(false); preview(); }
+  }
+  // Rasmni siqish: eni 1200 px gacha, JPEG, ~350 KB dan oshmasin (Firestore hujjati 1 MB gacha)
+  function compress(file){
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onerror = reject;
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = reject;
+        im.onload = () => {
+          let w = Math.min(1200, im.width), q = 0.85, out = '';
+          for(let i = 0; i < 6; i++){
+            const h = Math.round(im.height * w / im.width);
+            const c = document.createElement('canvas'); c.width = w; c.height = h;
+            c.getContext('2d').drawImage(im, 0, 0, w, h);
+            out = c.toDataURL('image/jpeg', q);
+            if(out.length < 480000) break;
+            q -= 0.1; w = Math.round(w * 0.85);
+          }
+          out.length < 900000 ? resolve(out) : reject(new Error('big'));
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  $('nwModeText').addEventListener('click', () => setMode('text'));
+  $('nwModeImage').addEventListener('click', () => setMode('image'));
+  $('nwTitle').addEventListener('input', preview);
+  $('nwBody').addEventListener('input', preview);
+  $('nwDrop').addEventListener('click', () => $('nwFile').click());
+  $('nwFile').addEventListener('change', async () => {
+    const f = $('nwFile').files[0]; if(!f) return;
+    try{ image = await compress(f); preview(); }
+    catch(e){ showToast('Rasmni yuklab bo‘lmadi. Boshqa rasm tanlang.', true); }
+    $('nwFile').value = '';
+  });
+  $('nwSave').addEventListener('click', async () => {
+    const title = $('nwTitle').value.trim(), body = $('nwBody').value.trim();
+    if(mode === 'text' && !title && !body){ showToast('Sarlavha yoki matn yozing.', true); return; }
+    if(mode === 'image' && !image){ showToast('Avval rasm tanlang.', true); return; }
+    const btn = $('nwSave'); btn.disabled = true;
+    try{
+      await ref().set({
+        active: true, mode,
+        title: mode === 'text' ? title : '',
+        body: mode === 'text' ? body : '',
+        image: mode === 'image' ? image : '',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      exists = true; status(true);
+      showToast('Yangilik e’lon qilindi.');
+    }catch(e){ console.warn(e); showToast('Saqlanmadi. Qayta urinib ko‘ring.', true); }
+    btn.disabled = false;
+  });
+  $('nwDelete').addEventListener('click', async () => {
+    if(!confirm('Yangilikni o‘chirasizmi? Talabalarda ko‘rinmay qoladi.')) return;
+    try{
+      await ref().delete();
+      exists = false; image = ''; $('nwTitle').value = ''; $('nwBody').value = '';
+      status(false); preview();
+      showToast('Yangilik o‘chirildi.');
+    }catch(e){ console.warn(e); showToast('O‘chirilmadi.', true); }
+  });
+  $('navNews').addEventListener('click', (e) => { e.preventDefault(); switchView('news'); load(); });
 })();
 </script>
 </body>
