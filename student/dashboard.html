@@ -1355,6 +1355,8 @@ body.dark .irm-box textarea{border-color:#2a2a2a;}
     <!-- ===== HOME (default landing page) ===== -->
     <section id="view-home">
       <div class="kb-content">
+      <!-- yangiliklar peshtaxtasi (admin → Yangiliklar) -->
+      <div id="newsBannerBox" hidden></div>
       <!-- profile — dinamik (Firestore'dan to'ldiriladi) -->
       <div class="card profile-card-new">
         <div class="pnew-main">
@@ -9830,6 +9832,56 @@ void main() {
   function apply(d){ if(window.setAdminBgMode) window.setAdminBgMode(d && d.adminBgMode); }
   window.addEventListener('siteSettingsApplied', function(e){ apply(e.detail); });
   if(window.__siteSettings) apply(window.__siteSettings);
+})();
+</script>
+<!-- ===== YANGILIKLAR PESHTAXTASI (settings/newsBanner) ===== -->
+<style>
+#newsBannerBox[hidden]{display:none;}
+.nb-banner{position:relative;overflow:hidden;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);box-shadow:0 8px 20px rgba(37,99,235,.25);margin:0 0 18px;box-sizing:border-box;}
+.nb-banner::after{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
+.nb-text{position:relative;z-index:1;padding:14px 16px;}
+.nb-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.92;}
+.nb-head svg{width:18px;height:18px;flex:none;}
+#newsBannerBox .nb-title{margin:8px 0 2px;font-size:17px;font-weight:800;line-height:1.25;color:#fff;overflow-wrap:anywhere;}
+#newsBannerBox .nb-body{font-size:13.5px;line-height:1.4;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere;}
+.nb-banner.nb-image{background:transparent;box-shadow:0 6px 16px rgba(30,40,90,.14);}
+.nb-banner.nb-image::after{display:none;}
+.nb-banner.nb-image img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;}
+</style>
+<script id="news-banner-js">
+(function(){
+  const box = document.getElementById('newsBannerBox');
+  if(!box || typeof db === 'undefined') return;
+  const MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+  function el(cls, text){
+    const e = document.createElement('div'); e.className = cls;
+    if(text) e.textContent = text;
+    return e;
+  }
+  function render(d){
+    box.innerHTML = ''; box.hidden = true;
+    if(!d || d.active !== true) return;
+    const w = el('nb-banner');
+    if(d.mode === 'image'){
+      if(!d.image) return;
+      w.classList.add('nb-image');
+      const im = document.createElement('img'); im.src = d.image; im.alt = 'Yangilik';
+      w.appendChild(im);
+    } else {
+      if(!d.title && !d.body) return;
+      const x = el('nb-text'), head = el('nb-head');
+      head.innerHTML = MEGA + '<span>Yangiliklar</span>';
+      x.appendChild(head);
+      if(d.title) x.appendChild(el('nb-title', d.title));
+      if(d.body) x.appendChild(el('nb-body', d.body));
+      w.appendChild(x);
+    }
+    box.appendChild(w); box.hidden = false;
+  }
+  // Jonli kuzatuv: admin o‘zgartirsa, sahifani yangilamasdan ko‘rinadi
+  db.collection('settings').doc('newsBanner').onSnapshot(
+    snap => render(snap.exists ? snap.data() : null),
+    err => console.warn('Yangilik yuklanmadi:', err));
 })();
 </script>
 </body>
