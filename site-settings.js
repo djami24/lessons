@@ -10,6 +10,9 @@
    ============================================================ */
 (function(){
 
+  // telegram.svg shu skript bilan bir papkada turadi (ichki papkadagi sahifalarda ham to'g'ri topiladi)
+  const TG_ICON_URL = new URL('telegram.svg', (document.currentScript && document.currentScript.src) || location.href).href;
+
   function shade(hex, percent){
     if(!hex) return hex;
     hex = hex.replace('#', '');
@@ -947,7 +950,10 @@ return function(container, options = {}){
     const el = document.createElement('div');
     el.id = 'maintenanceModeOverlay';
     el.innerHTML = `
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap">
 <style>
+/* sahifaning o'z shriftlari (masalan sarlavhalardagi serif) bu yerga ta'sir qilmasin */
+#maintenanceModeOverlay, #maintenanceModeOverlay * { font-family:'Inter','Segoe UI',Arial,sans-serif !important; }
 #maintenanceModeOverlay {
   position:fixed; inset:0; z-index:99999;
   background: #05060f;
@@ -964,49 +970,32 @@ return function(container, options = {}){
 #mnt-body {
   flex:1; display:flex; flex-direction:column;
   align-items:center; justify-content:flex-end;
-  padding:1.25rem 1rem 2vh;
+  padding:1.25rem 1rem 11vh;
   text-align:center;
 }
 .mnt-panel {
-  width:100%; max-width:440px;
+  width:100%; max-width:640px;
   display:flex; flex-direction:column; align-items:center;
-}
-/* illustration */
-.mnt-illus {
-  position:relative; width:220px; max-width:60vw; margin-bottom:1rem;
-}
-.mnt-laptop {
-  width:100%; filter:drop-shadow(0 20px 40px rgba(100,100,200,.18));
-}
-/* cone left */
-.mnt-cone-l {
-  position:absolute; left:-10px; bottom:28px;
-  width:52px;
-}
-/* barrier right */
-.mnt-barrier {
-  position:absolute; right:-14px; bottom:20px;
-  width:68px;
 }
 /* heading */
 .mnt-h1 {
-  margin:0 0 .2rem; font-size:clamp(1.1rem,3vw,1.6rem);
+  margin:0 0 .3rem; font-size:clamp(1.55rem,6.4vw,2.4rem);
   font-weight:800; color:#ffffff; line-height:1.2;
   text-shadow:0 2px 10px rgba(0,0,0,.85);
 }
 .mnt-h2 {
-  margin:0 0 .4rem; font-size:clamp(1.1rem,3vw,1.55rem);
+  margin:0 0 .8rem; font-size:clamp(1.55rem,6.4vw,2.4rem);
   font-weight:800; color:#8ecbff; line-height:1.2;
   text-shadow:0 2px 10px rgba(0,0,0,.85);
 }
 .mnt-sub {
-  margin:0; color:#cfe0ff; font-size:.88rem;
+  margin:0; color:#cfe0ff; font-size:clamp(1.05rem,4vw,1.25rem);
   text-shadow:0 1px 8px rgba(0,0,0,.9);
 }
 /* social */
 .mnt-bottom { flex-shrink:0; width:100%; }
 .mnt-social {
-  text-align:center; padding:8px 0 18px; font-size:.78rem; color:#cfe0ff;
+  text-align:center; padding:8px 0 24px; font-size:1rem; color:#cfe0ff;
   text-shadow:0 1px 6px rgba(0,0,0,.8);
 }
 .mnt-social-icons { display:flex; gap:12px; justify-content:center; margin-top:8px; }
@@ -1022,59 +1011,6 @@ return function(container, options = {}){
 <div id="mnt-content">
 <div id="mnt-body">
   <div class="mnt-panel">
-  <!-- illustration -->
-  <div class="mnt-illus">
-    <svg class="mnt-laptop" viewBox="0 0 340 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- laptop base -->
-      <rect x="30" y="170" width="280" height="14" rx="7" fill="#c8c8e8"/>
-      <!-- screen body -->
-      <rect x="55" y="18" width="230" height="158" rx="12" fill="#2a2a5e"/>
-      <!-- screen glass -->
-      <rect x="65" y="30" width="210" height="136" rx="6" fill="#e8e8ff"/>
-      <!-- browser bar -->
-      <rect x="65" y="30" width="210" height="26" rx="6" fill="#5555cc"/>
-      <circle cx="82" cy="43" r="5" fill="#fff" opacity=".5"/>
-      <circle cx="97" cy="43" r="5" fill="#fff" opacity=".5"/>
-      <circle cx="112" cy="43" r="5" fill="#fff" opacity=".5"/>
-      <!-- gear icon centered -->
-      <g transform="translate(170,108)">
-        <circle r="22" fill="#6666dd" opacity=".15"/>
-        <path d="M0-24v6M0 18v6M24 0h-6M-18 0h-6M17-17l-4.2 4.2M-12.8 12.8l-4.2 4.2M17 17l-4.2-4.2M-12.8-12.8l-4.2-4.2" stroke="#5555cc" stroke-width="3" stroke-linecap="round"/>
-        <circle r="10" fill="none" stroke="#5555cc" stroke-width="3"/>
-        <circle r="4" fill="#5555cc"/>
-      </g>
-      <!-- small image placeholders -->
-      <rect x="80" y="62" width="44" height="34" rx="5" fill="#c8c8ee" opacity=".6"/>
-      <rect x="216" y="62" width="44" height="34" rx="5" fill="#c8c8ee" opacity=".6"/>
-    </svg>
-    <!-- cone left (SVG inline) -->
-    <svg class="mnt-cone-l" viewBox="0 0 52 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="26" cy="72" rx="22" ry="6" fill="#7070cc" opacity=".3"/>
-      <path d="M26 4 L48 68 H4 Z" fill="#5555cc"/>
-      <path d="M10 52 L42 52" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-      <path d="M16 38 L36 38" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <!-- barrier right -->
-    <svg class="mnt-barrier" viewBox="0 0 68 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- legs -->
-      <rect x="10" y="52" width="6" height="26" rx="3" fill="#aaaacc"/>
-      <rect x="52" y="52" width="6" height="26" rx="3" fill="#aaaacc"/>
-      <!-- board -->
-      <rect x="2" y="30" width="64" height="26" rx="5" fill="#f0f0ff"/>
-      <path d="M2 35 L66 35" stroke="#5555cc" stroke-width="0"/>
-      <!-- stripes -->
-      <clipPath id="bc"><rect x="2" y="30" width="64" height="26" rx="5"/></clipPath>
-      <g clip-path="url(#bc)">
-        <path d="M2 56 L22 30" stroke="#5555cc" stroke-width="9"/>
-        <path d="M20 56 L40 30" stroke="#5555cc" stroke-width="9"/>
-        <path d="M38 56 L58 30" stroke="#5555cc" stroke-width="9"/>
-        <path d="M56 56 L76 30" stroke="#5555cc" stroke-width="9"/>
-      </g>
-      <!-- top bar -->
-      <rect x="2" y="22" width="64" height="10" rx="5" fill="#5555cc"/>
-    </svg>
-  </div>
-
   <!-- text -->
   <h2 class="mnt-h1">Sayt takomillashtirilmoqda.</h2>
   <h2 class="mnt-h2">Tez orada ishga tushadi!</h2>
@@ -1087,10 +1023,7 @@ return function(container, options = {}){
     Bizni Telegramda kuzating:
     <div class="mnt-social-icons">
       <a class="mnt-social-icon mnt-tg-icon" href="https://t.me/djami_teacher" target="_blank" rel="noopener" aria-label="Telegram">
-        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
-          <circle cx="24" cy="24" r="24" fill="#29B6F6"/>
-          <path d="M10.5 23.5l22-9c1-.4 1.9.2 1.6 1.4l-3.7 17.4c-.3 1.2-1 1.5-2 .9l-5.5-4-2.6 2.5c-.3.3-.6.4-.9.3l.4-5.7 10.2-9.2c.4-.4 0-.6-.5-.2L15.5 27.3l-5-1.6c-1-.3-1-.9.5-1.4z" fill="white"/>
-        </svg>
+        <img src="${TG_ICON_URL}" alt="" width="52" height="52">
       </a>
     </div>
   </div>
