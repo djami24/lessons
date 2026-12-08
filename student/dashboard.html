@@ -9837,6 +9837,17 @@ void main() {
 <!-- ===== YANGILIKLAR PESHTAXTASI (settings/newsBanner) ===== -->
 <style>
 #newsBannerBox[hidden]{display:none;}
+#newsBannerBox{margin:0 0 18px;touch-action:pan-y;}
+#newsBannerBox .nb-track{display:grid;grid-template-columns:minmax(0,1fr);}
+#newsBannerBox .nb-banner{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;}
+#newsBannerBox .nb-banner.is-on{opacity:1;visibility:visible;}
+#newsBannerBox .nb-banner.nb-image{display:flex;align-items:center;}
+.nb-dots{display:flex;justify-content:center;gap:2px;margin-top:4px;}
+.nb-dot{border:0;background:none;padding:6px 3px;cursor:pointer;}
+.nb-dot::before{content:"";display:block;width:7px;height:7px;border-radius:9px;background:#c9cfdb;transition:width .3s;}
+.nb-dot.is-on::before{width:22px;background:#2f5fd8;}
+body.dark .nb-dot::before{background:#333;}
+body.dark .nb-dot.is-on::before{background:#7fa6ff;}
 .nb-banner{position:relative;overflow:hidden;border-radius:18px;background:#fff;color:#1c212e;box-shadow:0 6px 18px rgba(30,40,90,.09);margin:0 0 18px;box-sizing:border-box;text-align:left;}
 .nb-text{display:flex;gap:14px;padding:16px;}
 .nb-icon{flex:none;width:44px;height:44px;border-radius:13px;background:#eaf1ff;color:#2f5fd8;display:flex;align-items:center;justify-content:center;}
@@ -9866,17 +9877,16 @@ body.dark #newsBannerBox .nb-new{color:#fff;}
     if(text) e.textContent = text;
     return e;
   }
-  function render(d){
-    box.innerHTML = ''; box.hidden = true;
-    if(!d || d.active !== true) return;
+  function build(d){
+    if(!d || d.active !== true) return null;
     const w = el('nb-banner');
     if(d.mode === 'image'){
-      if(!d.image) return;
+      if(!d.image) return null;
       w.classList.add('nb-image');
       const im = document.createElement('img'); im.src = d.image; im.alt = 'Yangilik';
       w.appendChild(im);
     } else {
-      if(!d.title && !d.body) return;
+      if(!d.title && !d.body) return null;
       const x = el('nb-text'), icon = el('nb-icon'), c = el('nb-main'), head = el('nb-head');
       icon.innerHTML = BELL;
       head.innerHTML = '<span>Yangiliklar</span><span class="nb-new">Yangi</span>';
@@ -9886,12 +9896,60 @@ body.dark #newsBannerBox .nb-new{color:#fff;}
       x.appendChild(icon); x.appendChild(c);
       w.appendChild(x);
     }
-    box.appendChild(w); box.hidden = false;
+    return w;
   }
+  const IDS = ['newsBanner', 'newsBanner2', 'newsBanner3'];
+  const data = [null, null, null];
+  let slides = [], dots = [], current = 0, timer = null;
+  function show(n){
+    if(!slides.length) return;
+    current = (n + slides.length) % slides.length;
+    slides.forEach((e, i) => e.classList.toggle('is-on', i === current));
+    dots.forEach((e, i) => e.classList.toggle('is-on', i === current));
+  }
+  // Har 5 soniyada keyingi kartochka. Qo‘lda o‘tkazilsa, vaqt qaytadan sanaladi
+  function restart(){
+    clearInterval(timer);
+    if(slides.length > 1) timer = setInterval(() => show(current + 1), 5000);
+  }
+  function render(){
+    box.innerHTML = '';
+    slides = data.map(build).filter(Boolean);
+    dots = [];
+    box.hidden = !slides.length;
+    if(slides.length){
+      const track = el('nb-track');
+      slides.forEach(e => track.appendChild(e));
+      box.appendChild(track);
+    }
+    if(slides.length > 1){
+      const bar = el('nb-dots');
+      slides.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'nb-dot'; b.setAttribute('aria-label', (i + 1) + '-yangilik');
+        b.addEventListener('click', () => { show(i); restart(); });
+        bar.appendChild(b); dots.push(b);
+      });
+      box.appendChild(bar);
+    }
+    show(current < slides.length ? current : 0);
+    restart();
+  }
+  // Barmoq bilan surib o‘tkazish
+  let startX = null, startY = 0;
+  box.addEventListener('touchstart', e => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if(startX === null || slides.length < 2) return;
+    const dx = e.changedTouches[0].clientX - startX, dy = e.changedTouches[0].clientY - startY;
+    startX = null;
+    if(Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    e.stopPropagation();
+    show(current + (dx < 0 ? 1 : -1)); restart();
+  });
   // Jonli kuzatuv: admin o‘zgartirsa, sahifani yangilamasdan ko‘rinadi
-  db.collection('settings').doc('newsBanner').onSnapshot(
-    snap => render(snap.exists ? snap.data() : null),
-    err => console.warn('Yangilik yuklanmadi:', err));
+  IDS.forEach((id, i) => db.collection('settings').doc(id).onSnapshot(
+    snap => { data[i] = snap.exists ? snap.data() : null; render(); },
+    err => console.warn('Yangilik yuklanmadi:', err)));
 })();
 </script>
 </body>
