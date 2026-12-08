@@ -2628,6 +2628,7 @@ body.dark .irm-box textarea{border-color:#2a2a2a;}
 <script src="../gb-utils.js?v=5"></script>
 <script src="../chat-shared.js?v=20261119b"></script>
 <script src="../site-settings.js"></script>
+<script src="../message-sound.js"></script>
 <script src="../listening-hw.js?v=20261118b"></script>
 <script>
 /* ============================================================
@@ -6326,6 +6327,7 @@ function startNotifListener(){
 
 // --- Xabar ovozi (Web Audio API) ---
 function playMsgSound(){
+  if(window.playMessageSound){ window.playMessageSound(); return; } // yangi "daylight" tovushi (message-sound.js); yuklanmasa eski signal ishlaydi
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const o = ctx.createOscillator();
