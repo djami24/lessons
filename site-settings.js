@@ -9,6 +9,9 @@
    to admin-configured branding.
    ============================================================ */
 (function(){
+  // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
+  const SL_SRC = new URL('string-lights.js?v=1', (document.currentScript && document.currentScript.src) || location.href).href;
+
 
 
   function shade(hex, percent){
@@ -1235,6 +1238,38 @@ return function(container, options = {}){
     }
     return { apply: applyData };
   })();
+  // ---- Navbar ostidagi gulchambar (String Lights, three.js) ----
+  // Qor effekti yoqilgan bo'lsa ko'rinadi (bayram ko'rinishi). Alohida o'chirish uchun
+  // settings/site hujjatiga garlandEnabled: false yozing (true — qor o'chiq bo'lsa ham ko'rsatadi).
+  // Faqat tepada umumiy navbar ([data-site-nav-home]) bor sahifalarda ishlaydi; admin panelda yo'q.
+  const garlandFx = (function(){
+    let loading = false;
+    function hasTarget(){
+      return !!(window.STRING_LIGHTS_TARGET || document.querySelector('[data-string-lights-target], [data-site-nav-home]'));
+    }
+    function load(cb){
+      if(window.SiteStringLights){ cb(); return; }
+      if(loading) return;
+      loading = true;
+      const sc = document.createElement('script');
+      sc.src = SL_SRC; sc.async = true;
+      sc.onload = function(){ loading = false; cb(); };
+      sc.onerror = function(){ loading = false; };
+      document.head.appendChild(sc);
+    }
+    function apply(data){
+      const adminView = IS_ADMIN_PAGE || !!document.getElementById('snowFxCard');
+      const src = data || {};
+      const on = !adminView && hasTarget() && (src.garlandEnabled === true || (src.garlandEnabled !== false && src.snowEnabled !== false));
+      if(on){
+        const go = function(){ load(function(){ window.SiteStringLights.start(); }); };
+        if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
+      } else if(window.SiteStringLights){
+        window.SiteStringLights.stop();
+      }
+    }
+    return { apply: apply };
+  })();
   // Admin paneldagi karta saqlagandan/surgandan keyin darrov ko'rsatish uchun
   window.applySnowSettings = function(data, opts){ snowFx.apply(data, !!(opts && opts.preview)); };
 
@@ -1245,6 +1280,7 @@ return function(container, options = {}){
     try{ window.dispatchEvent(new CustomEvent('siteSettingsApplied', { detail: data })); }catch(e){}
     applyChatsHidden(data.chatsHidden === true);
     snowFx.apply(data, false);
+    garlandFx.apply(data);
     const root = document.documentElement.style;
 
     // ---- Colors ----
