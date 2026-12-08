@@ -873,8 +873,7 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
 .nb-body{font-size:13.5px;line-height:1.4;opacity:.95;white-space:pre-wrap;overflow-wrap:anywhere;}
 .nb-banner.nb-image{background:#e5e7eb;box-shadow:0 6px 16px rgba(30,40,90,.14);}
 .nb-banner.nb-image::after{display:none;}
-.nb-banner.nb-image img{display:block;width:100%;aspect-ratio:16/5;max-height:200px;object-fit:cover;}
-@media (max-width:520px){.nb-banner.nb-image img{aspect-ratio:16/7;}}
+.nb-banner.nb-image img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;}
 
 .nw-modes{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap;}
 .nw-drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--gray);font-size:.88rem;cursor:pointer;}
@@ -2278,6 +2277,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1.2em;">
             <button type="button" class="btn btn-primary" id="nwSave">Saqlash va e’lon qilish</button>
+            <button type="button" class="btn btn-outline" id="nwHide" disabled>Yashirish</button>
             <button type="button" class="btn btn-danger" id="nwDelete">O‘chirish</button>
           </div>
         </div>
@@ -20481,7 +20481,7 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
 (function(){
   const ref = () => db.collection('settings').doc('newsBanner');
   const $ = id => document.getElementById(id);
-  let mode = 'text', image = '', exists = false;
+  let mode = 'text', image = '', exists = false, shown = false;
   const MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
 
   function setMode(m){
@@ -20515,6 +20515,9 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
     const s = $('nwStatus');
     s.textContent = on ? 'Talabalarga ko‘rinyapti' : 'Hozir yo‘q';
     s.classList.toggle('on', !!on);
+    shown = !!on;
+    $('nwHide').disabled = !exists;
+    $('nwHide').textContent = exists && !on ? 'Ko‘rsatish' : 'Yashirish';
   }
   async function load(){
     try{
@@ -20590,6 +20593,15 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
       status(false); preview();
       showToast('Yangilik o‘chirildi.');
     }catch(e){ console.warn(e); showToast('O‘chirilmadi.', true); }
+  });
+  // Yashirish / ko‘rsatish: yangilik saqlanib qoladi, faqat talabalarga ko‘rinishi o‘zgaradi
+  $('nwHide').addEventListener('click', async () => {
+    const next = !shown, btn = $('nwHide'); btn.disabled = true;
+    try{
+      await ref().update({ active: next });
+      status(next);
+      showToast(next ? 'Yangilik talabalarga ko‘rsatildi.' : 'Yangilik yashirildi.');
+    }catch(e){ console.warn(e); showToast('Bajarilmadi. Qayta urinib ko‘ring.', true); btn.disabled = false; }
   });
   $('navNews').addEventListener('click', (e) => { e.preventDefault(); switchView('news'); load(); });
 })();
