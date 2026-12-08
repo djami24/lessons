@@ -3139,7 +3139,7 @@ function switchView(view){
   window.__curView = view;
   try{ sessionStorage.setItem('studentLastView', view); }catch(err){}
   VIEWS.forEach(v => { document.getElementById('view-' + v).hidden = (v !== view); });
-  indRemShow();
+  if(!indRemSeenThisLogin()) indRemShow();
   if(view === 'market' && typeof mktLoad === 'function') mktLoad();
   if(view === 'definition' && typeof defLoad === 'function') defLoad();
   window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -3229,6 +3229,7 @@ function indRemDismiss(){
 
 function indRemShow(){
   if(!indRem) return;
+  if(!document.getElementById('indRemPop') && indRemSeenThisLogin()) return;
   let ov = document.getElementById('indRemPop');
   if(ov){ ov.querySelector('.irm-text').textContent = indRem.text || ''; return; }
   ov = document.createElement('div');
