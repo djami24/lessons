@@ -9837,13 +9837,21 @@ void main() {
 <!-- ===== YANGILIKLAR PESHTAXTASI (settings/newsBanner) ===== -->
 <style>
 #newsBannerBox[hidden]{display:none;}
-.nb-banner{position:relative;overflow:hidden;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2563eb 0%,#4f46e5 100%);box-shadow:0 8px 20px rgba(37,99,235,.25);margin:0 0 18px;box-sizing:border-box;}
-.nb-banner::after{content:"";position:absolute;right:-30px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none;}
-.nb-text{position:relative;z-index:1;padding:14px 16px;}
-.nb-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.92;}
-.nb-head svg{width:18px;height:18px;flex:none;}
-#newsBannerBox .nb-title{margin:8px 0 2px;font-size:17px;font-weight:800;line-height:1.25;color:#fff;overflow-wrap:anywhere;}
-#newsBannerBox .nb-body{font-size:13.5px;line-height:1.4;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere;}
+.nb-banner{position:relative;overflow:hidden;border-radius:18px;background:#fff;color:#1c212e;box-shadow:0 6px 18px rgba(30,40,90,.09);margin:0 0 18px;box-sizing:border-box;text-align:left;}
+.nb-text{display:flex;gap:14px;padding:16px;}
+.nb-icon{flex:none;width:44px;height:44px;border-radius:13px;background:#eaf1ff;color:#2f5fd8;display:flex;align-items:center;justify-content:center;}
+.nb-icon svg{width:22px;height:22px;}
+.nb-main{flex:1;min-width:0;}
+.nb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#2f5fd8;}
+.nb-new{background:#e0455a;color:#fff;border-radius:99px;padding:2px 8px;font-size:10px;}
+#newsBannerBox .nb-title{margin:0 0 4px;font-size:17px;font-weight:800;line-height:1.3;color:#1c212e;overflow-wrap:anywhere;}
+#newsBannerBox .nb-body{font-size:13.5px;line-height:1.45;color:#6b7484;white-space:pre-wrap;overflow-wrap:anywhere;}
+body.dark #newsBannerBox .nb-banner{background:#121212;box-shadow:none;border:1px solid #1f1f1f;}
+body.dark #newsBannerBox .nb-title{color:#f1f1f1;}
+body.dark #newsBannerBox .nb-body{color:#a0a0a0;}
+body.dark #newsBannerBox .nb-icon{background:#16213a;color:#7fa6ff;}
+body.dark #newsBannerBox .nb-head{color:#7fa6ff;}
+body.dark #newsBannerBox .nb-new{color:#fff;}
 .nb-banner.nb-image{background:transparent;box-shadow:0 6px 16px rgba(30,40,90,.14);}
 .nb-banner.nb-image::after{display:none;}
 .nb-banner.nb-image img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;}
@@ -9852,7 +9860,7 @@ void main() {
 (function(){
   const box = document.getElementById('newsBannerBox');
   if(!box || typeof db === 'undefined') return;
-  const MEGA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+  const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>';
   function el(cls, text){
     const e = document.createElement('div'); e.className = cls;
     if(text) e.textContent = text;
@@ -9869,11 +9877,13 @@ void main() {
       w.appendChild(im);
     } else {
       if(!d.title && !d.body) return;
-      const x = el('nb-text'), head = el('nb-head');
-      head.innerHTML = MEGA + '<span>Yangiliklar</span>';
-      x.appendChild(head);
-      if(d.title) x.appendChild(el('nb-title', d.title));
-      if(d.body) x.appendChild(el('nb-body', d.body));
+      const x = el('nb-text'), icon = el('nb-icon'), c = el('nb-main'), head = el('nb-head');
+      icon.innerHTML = BELL;
+      head.innerHTML = '<span>Yangiliklar</span><span class="nb-new">Yangi</span>';
+      c.appendChild(head);
+      if(d.title) c.appendChild(el('nb-title', d.title));
+      if(d.body) c.appendChild(el('nb-body', d.body));
+      x.appendChild(icon); x.appendChild(c);
       w.appendChild(x);
     }
     box.appendChild(w); box.hidden = false;
