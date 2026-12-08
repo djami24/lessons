@@ -10,7 +10,7 @@
    ============================================================ */
 (function(){
   // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
-  const SL_SRC = new URL('string-lights.js?v=2', (document.currentScript && document.currentScript.src) || location.href).href;
+  const SL_SRC = new URL('string-lights.js?v=3', (document.currentScript && document.currentScript.src) || location.href).href;
 
 
 
