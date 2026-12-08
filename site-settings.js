@@ -948,7 +948,7 @@ return function(container, options = {}){
     const el = document.createElement('div');
     el.id = 'maintenanceModeOverlay';
     el.innerHTML = `
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800&display=swap">
 <style>
 /* sahifaning o'z shriftlari (masalan sarlavhalardagi serif) bu yerga ta'sir qilmasin */
 #maintenanceModeOverlay, #maintenanceModeOverlay * { font-family:'Inter','Segoe UI',Arial,sans-serif !important; }
@@ -1037,7 +1037,8 @@ return function(container, options = {}){
     try{
       maintenanceBgStop = mountGradientASCII(bg, {
         colors: ['#1e3fd8', '#f6f8ff', '#a5d8ff', '#38bdf8'],
-        shape: 'horizon', characters: ' =+xX0S8#@', cellSize: 18, density: 0.8, dpr: 1.5
+        shape: 'horizon', characters: ' =+xX0S8#@', cellSize: 18, density: 0.8, dpr: 1.5,
+        fontFamily: "'Inter', 'Segoe UI', Arial, sans-serif"
       });
     }catch(e){ console.warn('Fon chizilmadi:', e); }
     if(!maintenanceBgStop) bg.classList.add('mnt-bg-static');
