@@ -9863,6 +9863,8 @@ body.dark #newsBannerBox .nb-body{color:#a0a0a0;}
 body.dark #newsBannerBox .nb-icon{background:#16213a;color:#7fa6ff;}
 body.dark #newsBannerBox .nb-head{color:#7fa6ff;}
 body.dark #newsBannerBox .nb-new{color:#fff;}
+#newsBannerBox .nb-text a{color:#2f5fd8;text-decoration:underline;}
+body.dark #newsBannerBox .nb-text a{color:#7fa6ff;}
 .nb-banner.nb-image{background:transparent;box-shadow:0 6px 16px rgba(30,40,90,.14);}
 .nb-banner.nb-image::after{display:none;}
 .nb-banner.nb-image img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;}
@@ -9874,8 +9876,22 @@ body.dark #newsBannerBox .nb-new{color:#fff;}
   const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>';
   function el(cls, text){
     const e = document.createElement('div'); e.className = cls;
-    if(text) e.textContent = text;
+    if(text) nbLinkify(e, text);
     return e;
+  }
+  // http(s):// bilan boshlangan so‘zlarni bosiladigan linkka aylantiradi (matn HTML sifatida o‘qilmaydi)
+  function nbLinkify(node, text){
+    String(text).split(/(https?:\/\/[^\s<>"]+)/i).forEach((part, i) => {
+      if(!part) return;
+      if(i % 2 === 0){ node.appendChild(document.createTextNode(part)); return; }
+      // gap oxiridagi tinish belgisi linkka qo‘shilmasin
+      let url = part.replace(/[.,;:!?'’”»\]]+$/, '');
+      while(url.endsWith(')') && url.split('(').length < url.split(')').length) url = url.slice(0, -1);
+      const a = document.createElement('a');
+      a.href = url; a.textContent = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      node.appendChild(a);
+      node.appendChild(document.createTextNode(part.slice(url.length)));
+    });
   }
   function build(d){
     if(!d || d.active !== true) return null;
