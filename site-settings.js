@@ -10,8 +10,6 @@
    ============================================================ */
 (function(){
 
-  // telegram.svg shu skript bilan bir papkada turadi (ichki papkadagi sahifalarda ham to'g'ri topiladi)
-  const TG_ICON_URL = new URL('telegram.svg', (document.currentScript && document.currentScript.src) || location.href).href;
 
   function shade(hex, percent){
     if(!hex) return hex;
@@ -970,7 +968,7 @@ return function(container, options = {}){
 #mnt-body {
   flex:1; display:flex; flex-direction:column;
   align-items:center; justify-content:flex-end;
-  padding:1.25rem 1rem 11vh;
+  padding:1.25rem 1rem 3vh;
   text-align:center;
 }
 .mnt-panel {
@@ -979,17 +977,17 @@ return function(container, options = {}){
 }
 /* heading */
 .mnt-h1 {
-  margin:0 0 .3rem; font-size:clamp(1.55rem,6.4vw,2.4rem);
+  margin:0 0 .25rem; font-size:clamp(1.3rem,5.3vw,2rem);
   font-weight:800; color:#ffffff; line-height:1.2;
   text-shadow:0 2px 10px rgba(0,0,0,.85);
 }
 .mnt-h2 {
-  margin:0 0 .8rem; font-size:clamp(1.55rem,6.4vw,2.4rem);
+  margin:0 0 .7rem; font-size:clamp(1.3rem,5.3vw,2rem);
   font-weight:800; color:#8ecbff; line-height:1.2;
   text-shadow:0 2px 10px rgba(0,0,0,.85);
 }
 .mnt-sub {
-  margin:0; color:#cfe0ff; font-size:clamp(1.05rem,4vw,1.25rem);
+  margin:0; color:#cfe0ff; font-size:clamp(.92rem,3.4vw,1.05rem);
   text-shadow:0 1px 8px rgba(0,0,0,.9);
 }
 /* social */
@@ -1023,7 +1021,7 @@ return function(container, options = {}){
     Bizni Telegramda kuzating:
     <div class="mnt-social-icons">
       <a class="mnt-social-icon mnt-tg-icon" href="https://t.me/djami_teacher" target="_blank" rel="noopener" aria-label="Telegram">
-        <img src="${TG_ICON_URL}" alt="" width="52" height="52">
+        <svg viewBox="0 0 240 240" width="52" height="52" aria-hidden="true"><defs><linearGradient id="mntTgGrad" x1="0.667" y1="0.167" x2="0.417" y2="0.75"><stop offset="0" stop-color="#37aee2"/><stop offset="1" stop-color="#1e96c8"/></linearGradient></defs><circle cx="120" cy="120" r="120" fill="url(#mntTgGrad)"/><path fill="#ffffff" d="M54.3,118.8c35-15.2,58.3-25.3,70-30.2c33.3-13.9,40.3-16.3,44.8-16.4c1,0,3.2,0.2,4.7,1.4c1.2,1,1.5,2.3,1.7,3.3s0.4,3.1,0.2,4.7c-1.8,19-9.6,65.1-13.6,86.3c-1.7,9-5,12-8.2,12.3c-7,0.6-12.3-4.6-19-9c-10.6-6.9-16.5-11.2-26.8-18c-11.9-7.8-4.2-12.1,2.6-19.1c1.8-1.8,32.5-29.8,33.1-32.3c0.1-0.3,0.1-1.5-0.6-2.1c-0.7-0.6-1.7-0.4-2.5-0.2c-1.1,0.2-17.9,11.4-50.6,33.5c-4.8,3.3-9.1,4.9-13,4.8c-4.3-0.1-12.5-2.4-18.7-4.4c-7.5-2.4-13.5-3.7-13-7.9C45.7,123.3,48.7,121.1,54.3,118.8z"/></svg>
       </a>
     </div>
   </div>
