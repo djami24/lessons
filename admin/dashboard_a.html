@@ -2257,12 +2257,17 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       <div class="admin-header">
         <div>
           <h1><svg class="ic" aria-hidden="true"><use href="#i-megaphone"></use></svg> Yangiliklar peshtaxtasi</h1>
-          <p>Talabalarning bosh sahifasida (individual va guruh talabalarda) profil kartochkasi tepasida ko‘rinadi.</p>
+          <p>Talabalarning bosh sahifasida (individual va guruh talabalarda) profil kartochkasi tepasida ko‘rinadi. 3 tagacha kartochka qo‘yish mumkin, ular har 5 soniyada almashadi.</p>
         </div>
         <span class="nw-status" id="nwStatus">Yuklanmoqda…</span>
       </div>
       <div class="bc-layout">
         <div class="table-wrap" style="padding:20px; flex:1 1 520px; max-width:600px; min-width:0;">
+          <div class="nw-modes" id="nwSlots">
+            <button type="button" class="btn btn-sm btn-primary" data-slot="1">1-kartochka</button>
+            <button type="button" class="btn btn-sm btn-outline" data-slot="2">2-kartochka</button>
+            <button type="button" class="btn btn-sm btn-outline" data-slot="3">3-kartochka</button>
+          </div>
           <div class="nw-modes">
             <button type="button" class="btn btn-sm btn-primary" id="nwModeText">Yozuv</button>
             <button type="button" class="btn btn-sm btn-outline" id="nwModeImage">Rasm</button>
@@ -20481,7 +20486,9 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
 </script>
 <script id="news-banner-admin-js">
 (function(){
-  const ref = () => db.collection('settings').doc('newsBanner');
+  // 1-kartochka: settings/newsBanner, qolganlari newsBanner2 va newsBanner3
+  let slot = 1, dirty = false, loadNo = 0;
+  const ref = (n = slot) => db.collection('settings').doc(n === 1 ? 'newsBanner' : 'newsBanner' + n);
   const $ = id => document.getElementById(id);
   let mode = 'text', image = '', exists = false, shown = false;
 
@@ -20516,24 +20523,46 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
   }
   function status(on){
     const s = $('nwStatus');
-    s.textContent = on ? 'Talabalarga ko‘rinyapti' : 'Hozir yo‘q';
+    s.textContent = slot + '-kartochka: ' + (on ? 'talabalarga ko‘rinyapti' : exists ? 'yashirilgan' : 'bo‘sh');
     s.classList.toggle('on', !!on);
     shown = !!on;
     $('nwHide').disabled = !exists;
     $('nwHide').textContent = exists && !on ? 'Ko‘rsatish' : 'Yashirish';
   }
+  // Yuklash yoki saqlash paytida tugmalar bosilmaydi (boshqa kartochkaga yozilib ketmasin)
+  function busy(on){
+    document.querySelectorAll('#view-news button').forEach(b => b.disabled = on);
+    if(!on) $('nwHide').disabled = !exists;
+  }
   async function load(){
+    const no = ++loadNo;
+    busy(true);
+    exists = false; image = ''; $('nwTitle').value = ''; $('nwBody').value = '';
+    document.querySelectorAll('#nwSlots button').forEach(b => b.className = 'btn btn-sm ' + (+b.dataset.slot === slot ? 'btn-primary' : 'btn-outline'));
     try{
       const snap = await ref().get();
+      if(no !== loadNo) return;
       exists = snap.exists;
       const d = snap.exists ? snap.data() : {};
       $('nwTitle').value = d.title || '';
       $('nwBody').value = d.body || '';
       image = d.image || '';
+      busy(false);
       status(exists && d.active === true);
       setMode(d.mode === 'image' ? 'image' : 'text');
-    }catch(e){ console.warn(e); status(false); preview(); }
+      dirty = false;
+    }catch(e){
+      console.warn(e);
+      if(no !== loadNo) return;
+      busy(false); status(false); preview();
+      showToast('Yuklanmadi. Qayta urinib ko‘ring.', true);
+    }
   }
+  document.querySelectorAll('#nwSlots button').forEach(b => b.addEventListener('click', () => {
+    if(+b.dataset.slot === slot) return;
+    if(dirty && !confirm('Saqlanmagan o‘zgarishlar bor. Boshqa kartochkaga o‘tasizmi?')) return;
+    slot = +b.dataset.slot; dirty = false; load();
+  }));
   // Rasmni siqish: eni 1200 px gacha, JPEG, ~350 KB dan oshmasin (Firestore hujjati 1 MB gacha)
   function compress(file){
     return new Promise((resolve, reject) => {
@@ -20561,12 +20590,12 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
   }
   $('nwModeText').addEventListener('click', () => setMode('text'));
   $('nwModeImage').addEventListener('click', () => setMode('image'));
-  $('nwTitle').addEventListener('input', preview);
-  $('nwBody').addEventListener('input', preview);
+  $('nwTitle').addEventListener('input', () => { dirty = true; preview(); });
+  $('nwBody').addEventListener('input', () => { dirty = true; preview(); });
   $('nwDrop').addEventListener('click', () => $('nwFile').click());
   $('nwFile').addEventListener('change', async () => {
     const f = $('nwFile').files[0]; if(!f) return;
-    try{ image = await compress(f); preview(); }
+    try{ image = await compress(f); dirty = true; preview(); }
     catch(e){ showToast('Rasmni yuklab bo‘lmadi. Boshqa rasm tanlang.', true); }
     $('nwFile').value = '';
   });
@@ -20574,7 +20603,7 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
     const title = $('nwTitle').value.trim(), body = $('nwBody').value.trim();
     if(mode === 'text' && !title && !body){ showToast('Sarlavha yoki matn yozing.', true); return; }
     if(mode === 'image' && !image){ showToast('Avval rasm tanlang.', true); return; }
-    const btn = $('nwSave'); btn.disabled = true;
+    busy(true);
     try{
       await ref().set({
         active: true, mode,
@@ -20583,28 +20612,29 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
         image: mode === 'image' ? image : '',
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      exists = true; status(true);
-      showToast('Yangilik e’lon qilindi.');
-    }catch(e){ console.warn(e); showToast('Saqlanmadi. Qayta urinib ko‘ring.', true); }
-    btn.disabled = false;
+      exists = true; dirty = false; busy(false); status(true);
+      showToast(slot + '-kartochka e’lon qilindi.');
+    }catch(e){ console.warn(e); showToast('Saqlanmadi. Qayta urinib ko‘ring.', true); busy(false); }
   });
   $('nwDelete').addEventListener('click', async () => {
-    if(!confirm('Yangilikni o‘chirasizmi? Talabalarda ko‘rinmay qoladi.')) return;
+    if(!confirm(slot + '-kartochkani o‘chirasizmi? Talabalarda ko‘rinmay qoladi.')) return;
+    busy(true);
     try{
       await ref().delete();
       exists = false; image = ''; $('nwTitle').value = ''; $('nwBody').value = '';
-      status(false); preview();
-      showToast('Yangilik o‘chirildi.');
-    }catch(e){ console.warn(e); showToast('O‘chirilmadi.', true); }
+      dirty = false; busy(false); status(false); preview();
+      showToast(slot + '-kartochka o‘chirildi.');
+    }catch(e){ console.warn(e); showToast('O‘chirilmadi.', true); busy(false); }
   });
   // Yashirish / ko‘rsatish: yangilik saqlanib qoladi, faqat talabalarga ko‘rinishi o‘zgaradi
   $('nwHide').addEventListener('click', async () => {
-    const next = !shown, btn = $('nwHide'); btn.disabled = true;
+    const next = !shown;
+    busy(true);
     try{
       await ref().update({ active: next });
-      status(next);
+      busy(false); status(next);
       showToast(next ? 'Yangilik talabalarga ko‘rsatildi.' : 'Yangilik yashirildi.');
-    }catch(e){ console.warn(e); showToast('Bajarilmadi. Qayta urinib ko‘ring.', true); btn.disabled = false; }
+    }catch(e){ console.warn(e); showToast('Bajarilmadi. Qayta urinib ko‘ring.', true); busy(false); }
   });
   $('navNews').addEventListener('click', (e) => { e.preventDefault(); switchView('news'); load(); });
 })();
