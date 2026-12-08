@@ -1270,19 +1270,18 @@ html.snow-on .admin-sidebar .brand [data-site-brand-name]::before{
 /* Pop-up eslatma */
 .irm-ov{position:fixed;inset:0;z-index:99990;display:flex;overflow:auto;padding:16px;background:rgba(10,12,20,.72);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
 .irm-box{margin:auto;width:100%;max-width:440px;box-sizing:border-box;padding:22px;border-radius:18px;background:#fff;color:#111827;border-top:5px solid #f59e0b;box-shadow:0 20px 60px rgba(0,0,0,.4);}
-.irm-ic{font-size:30px;line-height:1;}
-.irm-box h2{margin:8px 0 6px;font-size:20px;color:inherit;}
+.irm-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;}
+.irm-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;color:#f59e0b;line-height:0;}
+.irm-ic svg{width:28px;height:28px;display:block;}
+.irm-box h2{margin:0;font-size:20px;line-height:1.2;color:inherit;}
 .irm-text{margin:0 0 16px;font-size:16px;line-height:1.55;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;}
 .irm-box label{display:block;margin-bottom:6px;font-size:13px;opacity:.75;}
 .irm-box textarea{display:block;width:100%;box-sizing:border-box;min-height:86px;resize:vertical;padding:10px 12px;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:16px;}
 .irm-msg{min-height:18px;margin:6px 0;font-size:13px;opacity:.8;}
 .irm-btns{display:flex;gap:10px;flex-wrap:wrap;}
-.irm-btns button{flex:1 1 140px;padding:12px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;}
-.irm-close{border:1.5px solid #d1d5db;background:transparent;color:inherit;}
-.irm-send{border:0;background:#2563eb;color:#fff;}
-.irm-send:disabled{opacity:.6;cursor:default;}
+.irm-btns .btn{flex:1 1 140px;}
 body.dark .irm-box{background:#111;color:#f1f1f1;border:1px solid #262626;border-top:5px solid #f59e0b;}
-body.dark .irm-box textarea,body.dark .irm-close{border-color:#2a2a2a;}
+body.dark .irm-box textarea{border-color:#2a2a2a;}
 </style>
 </head>
 <body class="admin-theme light-mode">
@@ -2844,7 +2843,7 @@ document.getElementById('idGateInput').addEventListener('keydown', (e) => {
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
-  if(confirm('Tizimdan chiqmoqchimisiz?')) auth.signOut().then(() => window.location.href = '../index.html');
+  if(confirm('Tizimdan chiqmoqchimisiz?')){ try{ sessionStorage.removeItem('efIndRemShown_' + currentUid); }catch(e){} auth.signOut().then(() => window.location.href = '../index.html'); }
 });
 
 async function loadLevels(){
@@ -3186,15 +3185,46 @@ function startIndReminder(){
     const prev = indRem;
     const d = snap.exists ? snap.data() : null;
     indRem = (d && d.active === true) ? d : null;
-    if(!indRem){ indRemClose(); return; }
-    // Yangi yoqilgan yoki matni o'zgargan bo'lsa ko'rsatamiz (o'z javobimiz yozilganda emas)
-    if(!prev || prev.text !== indRem.text) indRemShow();
+    if(!indRem){ indRemClose(); indRemRefreshInbox(); return; }
+    // Har safar kirganda faqat 1 marta chiqadi (yopilgandan keyin bildirishnomalarga o'tadi)
+    if((!prev || prev.text !== indRem.text) && !indRemSeenThisLogin()) indRemShow();
+    indRemRefreshInbox();
   }, err => console.warn('Eslatma yuklanmadi:', err));
 }
 
 function indRemClose(){
   const el = document.getElementById('indRemPop');
   if(el) el.remove();
+}
+
+// ---- Har kirishda 1 marta + yopilgach Bildirishnomalarga o'tish ----
+function indRemShownKey(){ return 'efIndRemShown_' + currentUid; }
+function indRemInboxKey(){ return 'efIndRemInbox_' + currentUid; }
+function indRemSeenThisLogin(){
+  try{ return !!indRem && sessionStorage.getItem(indRemShownKey()) === indRem.text; }catch(e){ return false; }
+}
+function indRemHash(t){ let h = 0; t = String(t || ''); for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); }
+// Talaba yopgan eslatma Bildirishnomalar ro'yxatida turadi (admin o'chirmaguncha)
+function indRemInboxItem(){
+  if(!indRem) return null;
+  let t = null;
+  try{ t = localStorage.getItem(indRemInboxKey()); }catch(e){}
+  if(t !== indRem.text) return null;
+  return { id: 'ind_' + indRemHash(indRem.text), data: () => ({ title: 'Eslatma', body: indRem.text || '', createdAt: indRem.createdAt || null }) };
+}
+function indRemRefreshInbox(){
+  if(typeof updateNotifBadge === 'function') updateNotifBadge();
+  const v = document.getElementById('view-notifications');
+  if(v && !v.hidden && typeof loadNotifications === 'function') loadNotifications();
+}
+// Popup yopilganda: shu kirish uchun qayta chiqmaydi va Bildirishnomalarga qo'shiladi
+function indRemDismiss(){
+  if(indRem){
+    try{ sessionStorage.setItem(indRemShownKey(), indRem.text); }catch(e){}
+    try{ localStorage.setItem(indRemInboxKey(), indRem.text); }catch(e){}
+  }
+  indRemClose();
+  indRemRefreshInbox();
 }
 
 function indRemShow(){
@@ -3206,22 +3236,24 @@ function indRemShow(){
   ov.className = 'irm-ov';
   ov.innerHTML =
     '<div class="irm-box" role="dialog" aria-modal="true" aria-labelledby="irmTitle">' +
-      '<div class="irm-ic" aria-hidden="true">&#128276;</div>' +
-      '<h2 id="irmTitle">Eslatma</h2>' +
+      '<div class="irm-head">' +
+        '<span class="irm-ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>' +
+        '<h2 id="irmTitle">Eslatma</h2>' +
+      '</div>' +
       '<p class="irm-text"></p>' +
       '<label for="irmReply">Sabab yoki qachon to&#39;lashingiz (ixtiyoriy)</label>' +
-      '<textarea id="irmReply" maxlength="500" placeholder="Masalan: 15-sanada to&#39;layman"></textarea>' +
+      '<textarea id="irmReply" maxlength="500" placeholder="Masalan: hop, ertaga olib boraman"></textarea>' +
       '<div class="irm-msg" role="status"></div>' +
       '<div class="irm-btns">' +
-        '<button type="button" class="irm-close">Yopish</button>' +
-        '<button type="button" class="irm-send">Javob yuborish</button>' +
+        '<button type="button" class="btn btn-ghost irm-close">Yopish</button>' +
+        '<button type="button" class="btn btn-amber irm-send">Javob yuborish</button>' +
       '</div>' +
     '</div>';
   ov.querySelector('.irm-text').textContent = indRem.text || '';
   const ta = ov.querySelector('#irmReply'), msg = ov.querySelector('.irm-msg'), send = ov.querySelector('.irm-send');
   ta.value = indRem.reply || '';
   if(indRem.reply) msg.textContent = 'Javobingiz yuborilgan. O‘zgartirib qayta yuborishingiz mumkin.';
-  ov.querySelector('.irm-close').addEventListener('click', indRemClose);
+  ov.querySelector('.irm-close').addEventListener('click', indRemDismiss);
   send.addEventListener('click', async () => {
     const reply = ta.value.trim();
     if(!reply){ msg.textContent = 'Avval javobingizni yozing yoki “Yopish” tugmasini bosing.'; ta.focus(); return; }
@@ -3232,7 +3264,7 @@ function indRemShow(){
         reply: reply, replyNew: true, replyAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       msg.textContent = 'Javobingiz yuborildi. Rahmat!';
-      setTimeout(() => ov.remove(), 1200);
+      setTimeout(indRemDismiss, 1200);
     } catch(e){
       console.warn('Eslatma javobi yuborilmadi:', e);
       msg.textContent = 'Yuborilmadi. Internetni tekshirib, qayta urinib ko‘ring.';
@@ -5794,7 +5826,7 @@ let _resNotifs = [];   // [{id:'r_<docId>', data:()=>d}]
 function resUnreadCount(){
   let readSet = [];
   try{ readSet = JSON.parse(localStorage.getItem('efReadNotifs_' + currentUid) || '[]'); }catch(e){}
-  return _resNotifs.filter(x => !readSet.includes(x.id)).length;
+  return _resNotifs.filter(x => !readSet.includes(x.id)).length + ((typeof indRemInboxItem === 'function' && indRemInboxItem() && !readSet.includes(indRemInboxItem().id)) ? 1 : 0);
 }
 function startResultNotifListener(){
   let first = true;
@@ -5825,9 +5857,10 @@ async function loadNotifications(){
     .limit(30)
     .get();
   const _ms = x => { const c = x.data().createdAt; return c && c.toMillis ? c.toMillis() : Date.now(); };
+  const _indItem = indRemInboxItem();
   const snap = {
-    docs: [...snap0.docs, ..._resNotifs].sort((x, y) => _ms(y) - _ms(x)),
-    empty: snap0.empty && _resNotifs.length === 0
+    docs: [...snap0.docs, ..._resNotifs, ...(_indItem ? [_indItem] : [])].sort((x, y) => _ms(y) - _ms(x)),
+    empty: snap0.empty && _resNotifs.length === 0 && !_indItem
   };
 
   const listEl = document.getElementById('notifList');
