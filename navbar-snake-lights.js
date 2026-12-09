@@ -15,7 +15,7 @@
   'use strict';
 
   var DEFAULTS = {
-    colors: ['#ffd43b'],   // lampochka ranglari (ketma-ket aylanadi)
+    colors: ['#ff3b3b', '#2ee06a', '#ffd43b', '#3b9cff'],   // yangi yil: qizil, yashil, sariq, ko'k (ketma-ket aylanadi)
     bulbSize: 4.4,         // lampochka kattaligi (uzunligi ~ bulbSize*3.7 px)
     pitch: 118,            // bitta to'liq o'ram uzunligi (px)
     pitchMobile: 84,
