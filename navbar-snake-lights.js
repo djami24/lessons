@@ -32,7 +32,12 @@
     target: null,          // element | selektor | funksiya (har kadrda qayta chaqiriladi). null = navbar
     radius: null,          // null = target'ning border-radius'i
     clip: null,            // element | funksiya: lampalar shu element ichidan tashqariga chiqmaydi
-    zIndex: 61
+    zIndex: 61,
+    layout: 'spiral',      // 'spiral' = navbarni o'raydi | 'swag' = nishon tepasida osilgan (egilgan) sim
+    swagWidth: 120,        // swag: bitta egilish kengligi (px)
+    swagWidthMobile: 90,
+    swagSag: 10,           // swag: egilish chuqurligi (px)
+    swagGap: 30            // swag: simning nishon tepa chetidan balandligi (px)
   };
 
   var states = {};   // nom -> nusxa: 'nav' (navbar) va 'news' (talaba kabineti yangiliklar kartochkasi)
@@ -167,6 +172,30 @@
           else next = pts[k].a + 1;
         }
       }
+      return { pts: pts, bulbs: bulbs, total: arc };
+    }
+
+    /* ---------- swag: nishon tepasida osilgan sim, lampalar pastga osilib turadi ---------- */
+    function buildSwag(W, H, pad) {
+      var mobile = window.innerWidth < 700;
+      var sw = mobile ? o.swagWidthMobile : o.swagWidth;
+      var x0 = pad, x1 = pad + W, len = x1 - x0;
+      var n = Math.max(2, Math.round(len / sw));
+      var seg = len / n, baseY = pad - o.swagGap;
+      var per = 20, pts = [], arc = 0;
+      for (var k = 0; k < n; k++) {
+        for (var j = (k ? 1 : 0); j <= per; j++) {
+          var u = j / per;
+          var p = { x: x0 + k * seg + u * seg, y: baseY + o.swagSag * Math.sin(Math.PI * u), z: 1, s: 0, phi: 0, k: k, u: u };
+          if (pts.length) arc += Math.hypot(p.x - pts[pts.length - 1].x, p.y - pts[pts.length - 1].y);
+          p.a = arc; pts.push(p);
+        }
+      }
+      for (var i = 0; i < pts.length; i++) pts[i].t = i / (pts.length - 1);
+      var bulbs = [], bi = 0, us = [0.2, 0.5, 0.8];
+      for (var k2 = 0; k2 < n; k2++) us.forEach(function (uu) {
+        bulbs.push({ p: pts[k2 * per + Math.round(uu * per)], i: bi++ });
+      });
       return { pts: pts, bulbs: bulbs, total: arc };
     }
 
@@ -317,7 +346,7 @@
         dpr = Math.min(2, window.devicePixelRatio || 1);
         cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
         cw = w; ch = h;
-        path = buildPath(W, H, pad);
+        path = o.layout === 'swag' ? buildSwag(W, H, pad) : buildPath(W, H, pad);
       }
 
       if (!hidden) {
