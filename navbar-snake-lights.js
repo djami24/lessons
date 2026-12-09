@@ -1,0 +1,340 @@
+/* ============================================================
+   Navbar Snake Lights
+   Gulchambar navbarni ilon o'raganidek spiral bo'lib o'rab chiqadi.
+   Kichik lampochkalar faqat old tomondagi (ko'rinadigan) o'ramlarda turadi;
+   orqa o'ramlar navbar ortida yashirinadi va faqat chetidan "uchib o'tishi" ko'rinadi.
+
+   API (eski string-lights.js bilan bir xil):
+     SiteStringLights.start(opts?)  SiteStringLights.stop()
+     SiteStringLights.update(opts)  SiteStringLights.running
+
+   Sozlash (ixtiyoriy):
+     window.STRING_LIGHTS_OPTIONS = { bulbSize: 4.2, pitch: 118, spacing: 34, colors: ['#ffd43b'] }
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DEFAULTS = {
+    colors: ['#ffd43b'],   // lampochka ranglari (ketma-ket aylanadi)
+    bulbSize: 4.2,         // lampochka radiusi (px) — oldingisidan ancha kichik
+    pitch: 118,            // bitta to'liq o'ram uzunligi (px)
+    pitchMobile: 84,
+    spacing: 34,           // lampochkalar orasidagi masofa (wire bo'ylab, px)
+    wireWidth: 2,
+    wireColor: null,       // null = temaga qarab avtomatik
+    glow: 0.9,
+    brightness: 1,
+    twinkle: true,
+    intro: true,           // ilon "o'rmalab" kirib keladi
+    introSeconds: 2.4,
+    pad: 18                // canvas navbardan necha px kengroq
+  };
+
+  var state = null;
+
+  function findTarget() {
+    var t = window.STRING_LIGHTS_TARGET;
+    if (typeof t === 'string') { var q = document.querySelector(t); if (q) return q; }
+    else if (t && t.nodeType === 1) return t;
+    var el = document.querySelector('[data-string-lights-target]');
+    if (el) return el;
+    var home = document.querySelector('[data-site-nav-home]');
+    var cur = home, fallback = null;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      var r = cur.getBoundingClientRect();
+      if (r.height > 200) break;
+      if (r.width >= Math.min(480, window.innerWidth * 0.7)) {
+        if ((parseFloat(getComputedStyle(cur).borderTopLeftRadius) || 0) >= 14) return cur;
+        if (!fallback) fallback = cur;
+      }
+      cur = cur.parentElement;
+    }
+    return fallback;
+  }
+
+  function isLightTheme() {
+    var th = document.documentElement.getAttribute('data-theme');
+    if (th) return th !== 'dark';
+    var m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g);
+    if (!m) return false;
+    return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 > 0.5;
+  }
+
+  function hexToRgb(h) {
+    h = String(h).replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function mix(c, t, k) { return [c[0] + (t[0] - c[0]) * k, c[1] + (t[1] - c[1]) * k, c[2] + (t[2] - c[2]) * k].map(Math.round); }
+  function rand(i) { var s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+  function smooth(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function create(opts) {
+    var target = findTarget();
+    if (!target) return null;
+
+    var o = Object.assign({}, DEFAULTS, window.STRING_LIGHTS_OPTIONS || {}, opts || {});
+    var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'site-string-lights site-snake-lights';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:61;pointer-events:none;will-change:transform;contain:layout paint style;';
+    var cv = document.createElement('canvas');
+    cv.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none;';
+    wrap.appendChild(cv);
+    document.body.appendChild(wrap);
+    var ctx = cv.getContext('2d');
+
+    var raf = 0, t0 = performance.now(), cw = 0, ch = 0, dpr = 1;
+    var lastKey = '', path = null, light = isLightTheme();
+    var stopped = false;
+
+    /* ---------- geometriya: spiral yo'lni hisoblash ---------- */
+    function buildPath(W, H, pad) {
+      var mobile = window.innerWidth < 700;
+      var pitch = mobile ? o.pitchMobile : o.pitch;
+      var x0 = pad + 8, x1 = pad + W - 8;
+      var len = x1 - x0;
+      var turns = Math.max(1.5, Math.round(len / pitch * 2) / 2);  // yarim o'ramgacha yaxlitlanadi
+      var cy = pad + H / 2;
+      var R = H / 2 + 4.2;           // sim navbar yuzasidan sal tashqarida yuradi
+      var steps = Math.ceil(len / 2.5);
+      var pts = [], arc = 0;
+      for (var i = 0; i <= steps; i++) {
+        var t = i / steps;
+        var phi = -Math.PI / 2 + turns * Math.PI * 2 * t;
+        var x = x0 + len * t;
+        // ilonga o'xshash biroz to'lqinsimon harakat
+        var wob = Math.sin(t * Math.PI * 2 * 2.3) * 1.2;
+        var p = { t: t, phi: phi, x: x, y: cy + R * Math.sin(phi) + wob * 0.4, z: Math.cos(phi), s: Math.sin(phi) };
+        if (i) arc += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+        p.a = arc;
+        pts.push(p);
+      }
+      // lampochkalar: faqat old (z>0.3) o'ramlarda, wire bo'ylab teng masofada
+      var bulbs = [], next = o.spacing * 0.6, bi = 0;
+      for (var k = 1; k < pts.length; k++) {
+        if (pts[k].a >= next) {
+          if (pts[k].z > 0.3) { bulbs.push({ p: pts[k], i: bi++ }); next += o.spacing; }
+          else next = pts[k].a + 1;
+        }
+      }
+      return { pts: pts, bulbs: bulbs, total: arc };
+    }
+
+    /* ---------- chizish ---------- */
+    function strokeRun(run, width, style, blur, shadow) {
+      if (run.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(run[0].x, run[0].y);
+      for (var i = 1; i < run.length; i++) ctx.lineTo(run[i].x, run[i].y);
+      ctx.lineWidth = width;
+      ctx.strokeStyle = style;
+      ctx.shadowBlur = blur || 0;
+      ctx.shadowColor = shadow || 'transparent';
+      ctx.shadowOffsetY = blur ? 1.5 : 0;
+      ctx.stroke();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    }
+
+    function runs(limitT, front) {
+      var res = [], cur = [], pts = path.pts;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        if (p.t > limitT) break;
+        var isFront = p.z >= 0;
+        if (isFront === front) cur.push(p);
+        else { if (cur.length) { res.push(cur); cur = []; } }
+      }
+      if (cur.length) res.push(cur);
+      return res;
+    }
+
+    function drawBulb(b, time, revealT) {
+      var p = b.p;
+      var appear = 1;
+      if (revealT < 1) {
+        var d = revealT - p.t;
+        appear = d < 0 ? 0 : smooth(0, 0.07, d);
+        if (d >= 0 && d < 0.04) appear *= 0.7 + 0.3 * Math.sin(d * 900 + b.i);
+      }
+      if (appear <= 0.01) return;
+
+      var col = hexToRgb(o.colors[b.i % o.colors.length]);
+      var level = appear;
+      if (o.twinkle && !reduced) {
+        var ph = rand(b.i + 11) * 6.283, sp = 0.6 + rand(b.i + 29) * 0.9;
+        level *= 0.88 + 0.12 * Math.sin(time * sp + ph);
+        level *= 1 - 0.55 * smooth(0.9, 1, Math.sin(time * 0.31 * sp + ph * 2.3) * 0.5 + 0.5);
+      }
+      level *= o.brightness;
+
+      var r = o.bulbSize * (0.85 + 0.15 * p.z);        // uzoqroq/qiyaroq bo'lsa biroz kichik
+      var nx = 0, ny = p.s;                             // ekrandagi tashqi yo'nalish
+      var len = Math.hypot(nx, ny);
+      var off = r * 1.15;
+      var bx = p.x + nx * off, by = p.y + ny * off * 1.0;
+      if (len < 0.25) { bx = p.x; by = p.y - 0.6; }
+
+      // rozetka (kichik qora qalpoqcha)
+      var sockX = p.x + nx * r * 0.35, sockY = p.y + ny * r * 0.35;
+      ctx.save();
+      ctx.translate(sockX, sockY);
+      ctx.rotate(Math.atan2(ny, 0.0001) - Math.PI / 2);
+      ctx.fillStyle = light ? '#2a2f2c' : '#101412';
+      var sw = r * 0.95, sh = r * 0.8;
+      ctx.beginPath(); ctx.rect(-sw / 2, -sh / 2, sw, sh); ctx.fill();
+      ctx.restore();
+
+      // yorug'lik (glow)
+      var gl = o.glow * (light ? 0.5 : 1);
+      var gr = r * 5.2;
+      var g = ctx.createRadialGradient(bx, by, 0, bx, by, gr);
+      g.addColorStop(0, rgba(col, 0.55 * level * gl));
+      g.addColorStop(0.35, rgba(col, 0.18 * level * gl));
+      g.addColorStop(1, rgba(col, 0));
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = g;
+      ctx.fillRect(bx - gr, by - gr, gr * 2, gr * 2);
+      ctx.globalCompositeOperation = 'source-over';
+
+      // shisha lampochka
+      var hot = mix(col, [255, 255, 255], 0.75);
+      var gb = ctx.createRadialGradient(bx - r * 0.25, by - r * 0.3, 0, bx, by, r);
+      gb.addColorStop(0, rgba(hot, Math.min(1, 0.35 + level)));
+      gb.addColorStop(0.55, rgba(col, Math.min(1, 0.25 + level * 0.85)));
+      gb.addColorStop(1, rgba(mix(col, [0, 0, 0], 0.35), Math.min(1, 0.3 + level * 0.7)));
+      ctx.fillStyle = gb;
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+      // kichik yaltiroq nuqta
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.35 * Math.min(1, level)) + ')';
+      ctx.beginPath(); ctx.arc(bx - r * 0.3, by - r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function frame(now) {
+      raf = 0;
+      if (stopped) return;
+      var time = (now - t0) / 1000;
+      var rect = target.getBoundingClientRect();
+      var pad = o.pad;
+
+      var hidden = rect.width < 100 || rect.bottom < -pad || rect.top > window.innerHeight + pad;
+      wrap.style.visibility = hidden ? 'hidden' : 'visible';
+
+      var W = Math.round(rect.width), H = Math.round(rect.height);
+      var w = W + pad * 2, h = H + pad * 2;
+      wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
+      wrap.style.transform = 'translate(' + Math.round(rect.left - pad) + 'px,' + Math.round(rect.top - pad) + 'px)';
+
+      var key = w + 'x' + h + '@' + (window.innerWidth < 700 ? 'm' : 'd') + '|' + (window.devicePixelRatio || 1);
+      if (key !== lastKey) {
+        lastKey = key;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        cw = w; ch = h;
+        path = buildPath(W, H, pad);
+      }
+
+      if (!hidden) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+
+        var revealT = 1;
+        if (o.intro && !reduced) revealT = Math.min(1, time / o.introSeconds);
+        if (revealT < 1) revealT = 1 - Math.pow(1 - revealT, 2.2);  // yumshoq tormozlanish
+
+        var wc = o.wireColor || (light ? '#1d2a20' : '#3c5846');
+        var wcRgb = hexToRgb(wc);
+        var hi = rgba(mix(wcRgb, [255, 255, 255], light ? 0.25 : 0.35), 0.55);
+        var radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 20;
+
+        // 1) orqa o'ramlar — faqat navbar tashqarisida ko'rinadi
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, cw, ch);
+        roundRectPath(ctx, pad, pad, W, H, radius);
+        ctx.clip('evenodd');
+        runs(revealT, false).forEach(function (r) { strokeRun(r, o.wireWidth, rgba(mix(wcRgb, [0, 0, 0], 0.35), 0.9)); });
+        ctx.restore();
+
+        // 2) old o'ramlar — to'liq
+        runs(revealT, true).forEach(function (r) {
+          strokeRun(r, o.wireWidth + 0.4, wc, 3, 'rgba(0,0,0,0.45)');
+          strokeRun(r, Math.max(0.5, o.wireWidth * 0.35), hi);
+        });
+
+        // 3) lampochkalar
+        path.bulbs.forEach(function (b) { drawBulb(b, time, revealT); });
+
+        // 4) ilon "boshi" — o'rmalab kirib kelayotganda uchida yonib turadi
+        if (revealT < 1) {
+          var hp = path.pts[Math.min(path.pts.length - 1, Math.round(revealT * (path.pts.length - 1)))];
+          var hc = hexToRgb(o.colors[0]);
+          var hg = ctx.createRadialGradient(hp.x, hp.y, 0, hp.x, hp.y, 14);
+          hg.addColorStop(0, rgba(hc, 0.85)); hg.addColorStop(1, rgba(hc, 0));
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = hg; ctx.fillRect(hp.x - 14, hp.y - 14, 28, 28);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }
+
+      // twinkle / intro bo'lmasa ham, navbar sticky bo'lgani uchun doim rAF — arzon (2D canvas)
+      if (!document.hidden && !(reduced && lastDrawnStatic(rect))) raf = requestAnimationFrame(frame);
+    }
+
+    // reduced-motion: faqat joylashuv o'zgarganda qayta chizamiz
+    var lastRectKey = '';
+    function lastDrawnStatic(rect) {
+      var k = [rect.left, rect.top, rect.width, rect.height, light].join(',');
+      var same = k === lastRectKey;
+      lastRectKey = k;
+      return same;
+    }
+
+    function kick() { if (!raf && !stopped) raf = requestAnimationFrame(frame); }
+
+    var onVis = function () { if (!document.hidden) kick(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick, { passive: true });
+    var ro = new ResizeObserver(kick); ro.observe(target);
+    var mo = new MutationObserver(function () {
+      setTimeout(function () { var l = isLightTheme(); if (l !== light) { light = l; kick(); } }, 60);
+    });
+    var mopts = { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] };
+    mo.observe(document.documentElement, mopts); mo.observe(document.body, mopts);
+
+    kick();
+
+    return {
+      update: function (n) { Object.assign(o, n || {}); lastKey = ''; kick(); },
+      destroy: function () {
+        stopped = true; cancelAnimationFrame(raf);
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('scroll', kick);
+        window.removeEventListener('resize', kick);
+        ro.disconnect(); mo.disconnect(); wrap.remove();
+      }
+    };
+  }
+
+  window.SiteStringLights = {
+    start: function (opts) { if (!state) state = create(opts); },
+    stop: function () { if (state) { state.destroy(); state = null; } },
+    update: function (o) { if (state) state.update(o); },
+    get running() { return !!state; }
+  };
+})();
