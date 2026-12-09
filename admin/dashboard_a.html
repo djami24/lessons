@@ -890,7 +890,7 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
 <link rel="stylesheet" href="../skeleton.css">
 <style>html.av-restoring #view-home{display:none !important}html.av-restoring .admin-main::before{content:"";display:block;height:240px;margin:8px 0;border-radius:16px;background-color:var(--sk-base,#e6e9f0);background-image:linear-gradient(90deg,transparent,var(--sk-shine,#f5f6fa),transparent);background-size:300px 100%;background-repeat:no-repeat;animation:skShimmer 1.3s ease-in-out infinite}</style>
 <script>try{var __v=sessionStorage.getItem('adminLastView');if(__v&&__v!=='home'){document.documentElement.classList.add('av-restoring');setTimeout(function(){document.documentElement.classList.remove('av-restoring')},10000);}}catch(e){}</script>
-<script>try{var __bm=localStorage.getItem("efAdminBgMode");if(__bm==="plain")document.documentElement.classList.add("admin-bg-plain");else if(__bm==="knit")document.documentElement.classList.add("admin-bg-knit");}catch(e){}</script>
+<script>try{var __bm=localStorage.getItem("efAdminBgMode");if(__bm==="plain")document.documentElement.classList.add("admin-bg-plain");else if(__bm==="knit"&&document.createElement("canvas").getContext("webgl2"))document.documentElement.classList.add("admin-bg-knit");}catch(e){}</script>
 <style>
 </style>
 <style>
@@ -20577,9 +20577,10 @@ void main() {
     kCtl = window.KnitBg.mount(kHost, Object.assign(kOpts(), {
       intro: true,
       onReady: function () { requestAnimationFrame(function () { if (kCtl || kHost) kHost.classList.add('is-on'); }); },
-      onFail: kstop
+      onFail: kFallback
     }));
-    // WebGL2 yo'q bo'lsa: oddiy tusli fon qoladi
+    // WebGL2 yo'q bo'lsa: shisha (glass) fonga qaytamiz
+    if (!kCtl) kFallback();
   }
   function kstart() {
     kWant = true;
@@ -20590,8 +20591,13 @@ void main() {
     var sc = document.createElement('script');
     sc.src = '../knit-bg.js?v=1'; sc.async = true;
     sc.onload = function () { kLoading = false; kMount(); };
-    sc.onerror = function () { kLoading = false; };
+    sc.onerror = function () { kLoading = false; kFallback(); };
     document.head.appendChild(sc);
+  }
+  function kFallback() {
+    kstop();
+    document.documentElement.classList.remove('admin-bg-knit');
+    try { console.warn('Knit fon ishlamadi (WebGL2 yo\'q yoki knit-bg.js yuklanmadi): shisha fon ko\'rsatiladi.'); } catch (e) {}
   }
   function kstop() {
     kWant = false;
