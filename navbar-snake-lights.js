@@ -28,10 +28,14 @@
     mode: 'twinkle',       // yonish usuli: twinkle | chase | blink | alternate | wave (admin paneldan keladi)
     intro: true,           // ilon "o'rmalab" kirib keladi
     introSeconds: 2.4,
-    pad: 30                // canvas navbardan necha px kengroq
+    pad: 30,               // canvas navbardan necha px kengroq
+    target: null,          // element | selektor | funksiya (har kadrda qayta chaqiriladi). null = navbar
+    radius: null,          // null = target'ning border-radius'i
+    clip: null,            // element | funksiya: lampalar shu element ichidan tashqariga chiqmaydi
+    zIndex: 61
   };
 
-  var state = null;
+  var states = {};   // nom -> nusxa: 'nav' (navbar) va 'news' (talaba kabineti yangiliklar kartochkasi)
 
   function findTarget() {
     var t = window.STRING_LIGHTS_TARGET;
@@ -106,17 +110,23 @@
     }
   }
 
-  function create(opts) {
-    var target = findTarget();
-    if (!target) return null;
+  function resolveEl(t) {
+    if (typeof t === 'function') t = t();
+    if (typeof t === 'string') return document.querySelector(t);
+    return t && t.nodeType === 1 ? t : null;
+  }
 
+  function create(opts) {
     var o = Object.assign({}, DEFAULTS, window.STRING_LIGHTS_OPTIONS || {}, opts || {});
+    var custom = !!o.target;
+    var target = custom ? resolveEl(o.target) : findTarget();
+    if (!target && !custom) return null;
     var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     var wrap = document.createElement('div');
     wrap.className = 'site-string-lights site-snake-lights';
     wrap.setAttribute('aria-hidden', 'true');
-    wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:61;pointer-events:none;will-change:transform;contain:layout paint style;';
+    wrap.style.cssText = 'position:fixed;left:0;top:0;z-index:' + o.zIndex + ';pointer-events:none;will-change:transform;contain:layout paint style;';
     var cv = document.createElement('canvas');
     cv.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none;';
     wrap.appendChild(cv);
@@ -271,6 +281,16 @@
       raf = 0;
       if (stopped) return;
       var time = (now - t0) / 1000;
+      if (custom) {
+        // nishon qayta chizilishi mumkin (masalan yangilik kartochkalari qayta quriladi) — har kadrda qayta topamiz
+        var nt = resolveEl(o.target);
+        if (nt !== target) { target = nt; if (ro) { ro.disconnect(); if (target) ro.observe(target); } lastKey = ''; }
+      }
+      if (!target || !target.isConnected) {
+        wrap.style.visibility = 'hidden';
+        if (!document.hidden) raf = requestAnimationFrame(frame);
+        return;
+      }
       var rect = target.getBoundingClientRect();
       var pad = o.pad;
 
@@ -280,7 +300,16 @@
       var W = Math.round(rect.width), H = Math.round(rect.height);
       var w = W + pad * 2, h = H + pad * 2;
       wrap.style.width = w + 'px'; wrap.style.height = h + 'px';
-      wrap.style.transform = 'translate(' + Math.round(rect.left - pad) + 'px,' + Math.round(rect.top - pad) + 'px)';
+      var wl = Math.round(rect.left - pad), wt = Math.round(rect.top - pad);
+      wrap.style.transform = 'translate(' + wl + 'px,' + wt + 'px)';
+      if (o.clip) {
+        var ce = resolveEl(o.clip);
+        if (ce) {
+          var cr = ce.getBoundingClientRect();
+          wrap.style.clipPath = 'inset(' + Math.max(0, cr.top - wt) + 'px ' + Math.max(0, wl + w - cr.right) + 'px ' +
+            Math.max(0, wt + h - cr.bottom) + 'px ' + Math.max(0, cr.left - wl) + 'px)';
+        }
+      }
 
       var key = w + 'x' + h + '@' + (window.innerWidth < 700 ? 'm' : 'd') + '|' + (window.devicePixelRatio || 1);
       if (key !== lastKey) {
@@ -302,7 +331,7 @@
         var wc = o.wireColor || (light ? '#1d2a20' : '#3c5846');
         var wcRgb = hexToRgb(wc);
         var hi = rgba(mix(wcRgb, [255, 255, 255], light ? 0.25 : 0.35), 0.55);
-        var radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 20;
+        var radius = o.radius != null ? o.radius : (parseFloat(getComputedStyle(target).borderTopLeftRadius) || 20);
 
         // 1) orqa o'ramlar — faqat navbar tashqarisida ko'rinadi
         ctx.save();
@@ -353,7 +382,7 @@
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', kick, { passive: true });
-    var ro = new ResizeObserver(kick); ro.observe(target);
+    var ro = new ResizeObserver(kick); if (target) ro.observe(target);
     var mo = new MutationObserver(function () {
       setTimeout(function () { var l = isLightTheme(); if (l !== light) { light = l; kick(); } }, 60);
     });
@@ -379,10 +408,18 @@
     };
   }
 
+  // start(opts)            — navbar ('nav')
+  // start(opts, 'news')     — boshqa nishon (opts.target bilan), mustaqil nusxa
+  // stop() hammasini, stop('news') faqat shuni o'chiradi
   window.SiteStringLights = {
-    start: function (opts) { if (!state) state = create(opts); },
-    stop: function () { if (state) { state.destroy(); state = null; } },
-    update: function (o) { if (state) state.update(o); },
-    get running() { return !!state; }
+    start: function (opts, name) { name = name || 'nav'; if (!states[name]) { var s = create(opts); if (s) states[name] = s; } },
+    stop: function (name) {
+      Object.keys(states).forEach(function (k) {
+        if (!name || name === k) { states[k].destroy(); delete states[k]; }
+      });
+    },
+    update: function (o, name) { Object.keys(states).forEach(function (k) { if (!name || name === k) states[k].update(o); }); },
+    isRunning: function (name) { return !!states[name || 'nav']; },
+    get running() { return Object.keys(states).length > 0; }
   };
 })();
