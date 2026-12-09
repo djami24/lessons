@@ -10,7 +10,7 @@
    ============================================================ */
 (function(){
   // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
-  const SL_SRC = new URL('navbar-snake-lights.js?v=6', (document.currentScript && document.currentScript.src) || location.href).href;
+  const SL_SRC = new URL('navbar-snake-lights.js?v=7', (document.currentScript && document.currentScript.src) || location.href).href;
 
 
 
@@ -1254,6 +1254,18 @@ return function(container, options = {}){
       return document.documentElement.getAttribute('data-theme') === 'dark' ||
              !!(document.body && document.body.classList.contains('dark'));
     }
+    // Gulchambar kartochka tepasida osilib turadi — unga joy ochamiz
+    function newsSpace(on){
+      const box = document.getElementById('newsBannerBox');
+      if(!box) return;
+      if(on && !document.getElementById('newsLightsSpace')){
+        const st = document.createElement('style');
+        st.id = 'newsLightsSpace';
+        st.textContent = '#newsBannerBox.nb-lights{margin-top:32px !important;}';
+        document.head.appendChild(st);
+      }
+      box.classList.toggle('nb-lights', !!on);
+    }
     function load(cb){
       if(window.SiteStringLights){ cb(); return; }
       if(loading) return;
@@ -1287,19 +1299,22 @@ return function(container, options = {}){
         const go = function(){ load(function(){
           if(!isNight()) return;
           if(on) window.SiteStringLights.start();
-          if(onNews) window.SiteStringLights.start({
-            target: '#newsBannerBox .nb-track',   // kartochka qayta qurilsa ham avtomatik topiladi
-            radius: 18,                           // .nb-banner border-radius
-            clip: '.admin-main',                  // sidebar / tepa panel ustiga chiqmasin
-            zIndex: 5,
-            intro: false
-          }, 'news');
+          if(onNews){
+            window.SiteStringLights.start({
+              target: '#newsBannerBox .nb-track',   // kartochka qayta qurilsa ham avtomatik topiladi
+              layout: 'swag',                       // kartochka tepasida osilgan gulchambar
+              pad: 44,
+              zIndex: 5,
+              intro: false
+            }, 'news');
+            newsSpace(true);
+          }
         }); };
         if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
       }
       if(window.SiteStringLights){
         if(!on) window.SiteStringLights.stop('nav');
-        if(!onNews) window.SiteStringLights.stop('news');
+        if(!onNews){ window.SiteStringLights.stop('news'); newsSpace(false); }
       }
     }
     return { apply: apply };
