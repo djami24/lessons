@@ -9,17 +9,17 @@
      SiteStringLights.update(opts)  SiteStringLights.running
 
    Sozlash (ixtiyoriy):
-     window.STRING_LIGHTS_OPTIONS = { bulbSize: 4.2, pitch: 118, spacing: 34, colors: ['#ffd43b'] }
+     window.STRING_LIGHTS_OPTIONS = { bulbSize: 4.4, pitch: 118, spacing: 46, colors: ['#ffd43b'] }
    ============================================================ */
 (function () {
   'use strict';
 
   var DEFAULTS = {
     colors: ['#ffd43b'],   // lampochka ranglari (ketma-ket aylanadi)
-    bulbSize: 4.2,         // lampochka radiusi (px) — oldingisidan ancha kichik
+    bulbSize: 4.4,         // lampochka kattaligi (uzunligi ~ bulbSize*3.7 px)
     pitch: 118,            // bitta to'liq o'ram uzunligi (px)
     pitchMobile: 84,
-    spacing: 34,           // lampochkalar orasidagi masofa (wire bo'ylab, px)
+    spacing: 46,           // lampochkalar orasidagi masofa (wire bo'ylab, px)
     wireWidth: 2,
     wireColor: null,       // null = temaga qarab avtomatik
     glow: 0.9,
@@ -27,7 +27,7 @@
     twinkle: true,
     intro: true,           // ilon "o'rmalab" kirib keladi
     introSeconds: 2.4,
-    pad: 18                // canvas navbardan necha px kengroq
+    pad: 30                // canvas navbardan necha px kengroq
   };
 
   var state = null;
@@ -182,46 +182,68 @@
       }
       level *= o.brightness;
 
-      var r = o.bulbSize * (0.85 + 0.15 * p.z);        // uzoqroq/qiyaroq bo'lsa biroz kichik
-      var nx = 0, ny = p.s;                             // ekrandagi tashqi yo'nalish
-      var len = Math.hypot(nx, ny);
-      var off = r * 1.15;
-      var bx = p.x + nx * off, by = p.y + ny * off * 1.0;
-      if (len < 0.25) { bx = p.x; by = p.y - 0.6; }
+      // klassik C9 "tomchi" lampochka: sim ostida pastga osilib turadi
+      var L = o.bulbSize * 3.7, bw = o.bulbSize * 2.1, sw = bw * 0.27, sh = L * 0.22;
+      var sway = (o.twinkle && !reduced) ? Math.sin(time * 0.9 + b.i * 1.7) * 0.05 : 0;
+      var ox = p.x, oy = p.y + 0.5;
+      var gl = o.glow * (light ? 0.5 : 1);
 
-      // rozetka (kichik qora qalpoqcha)
-      var sockX = p.x + nx * r * 0.35, sockY = p.y + ny * r * 0.35;
       ctx.save();
-      ctx.translate(sockX, sockY);
-      ctx.rotate(Math.atan2(ny, 0.0001) - Math.PI / 2);
-      ctx.fillStyle = light ? '#2a2f2c' : '#101412';
-      var sw = r * 0.95, sh = r * 0.8;
-      ctx.beginPath(); ctx.rect(-sw / 2, -sh / 2, sw, sh); ctx.fill();
-      ctx.restore();
+      ctx.translate(ox, oy);
+      ctx.rotate(sway);
 
       // yorug'lik (glow)
-      var gl = o.glow * (light ? 0.5 : 1);
-      var gr = r * 5.2;
-      var g = ctx.createRadialGradient(bx, by, 0, bx, by, gr);
-      g.addColorStop(0, rgba(col, 0.55 * level * gl));
-      g.addColorStop(0.35, rgba(col, 0.18 * level * gl));
+      var cx = 0, cyb = sh + L * 0.55, gr = L * 2.1;
+      var g = ctx.createRadialGradient(cx, cyb, 0, cx, cyb, gr);
+      g.addColorStop(0, rgba(col, 0.6 * level * gl));
+      g.addColorStop(0.4, rgba(col, 0.2 * level * gl));
       g.addColorStop(1, rgba(col, 0));
       ctx.globalCompositeOperation = 'lighter';
-      ctx.fillStyle = g;
-      ctx.fillRect(bx - gr, by - gr, gr * 2, gr * 2);
+      ctx.fillStyle = g; ctx.fillRect(cx - gr, cyb - gr, gr * 2, gr * 2);
       ctx.globalCompositeOperation = 'source-over';
 
-      // shisha lampochka
-      var hot = mix(col, [255, 255, 255], 0.75);
-      var gb = ctx.createRadialGradient(bx - r * 0.25, by - r * 0.3, 0, bx, by, r);
-      gb.addColorStop(0, rgba(hot, Math.min(1, 0.35 + level)));
-      gb.addColorStop(0.55, rgba(col, Math.min(1, 0.25 + level * 0.85)));
-      gb.addColorStop(1, rgba(mix(col, [0, 0, 0], 0.35), Math.min(1, 0.3 + level * 0.7)));
-      ctx.fillStyle = gb;
-      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
-      // kichik yaltiroq nuqta
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.35 * Math.min(1, level)) + ')';
-      ctx.beginPath(); ctx.arc(bx - r * 0.3, by - r * 0.35, r * 0.22, 0, Math.PI * 2); ctx.fill();
+      // rozetka (jez/qora qalpoqcha, ikkita chiziqli)
+      var sg = ctx.createLinearGradient(-sw, 0, sw, 0);
+      sg.addColorStop(0, light ? '#4a463a' : '#2b2a24');
+      sg.addColorStop(0.5, light ? '#8d826a' : '#6f6650');
+      sg.addColorStop(1, light ? '#3a372e' : '#1e1d19');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.rect(-sw, 0, sw * 2, sh); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-sw, sh * 0.36); ctx.lineTo(sw, sh * 0.36);
+      ctx.moveTo(-sw, sh * 0.7); ctx.lineTo(sw, sh * 0.7);
+      ctx.stroke();
+
+      // shisha (tomchi shakli)
+      ctx.translate(0, sh);
+      var gp = new Path2D();
+      gp.moveTo(-sw, 0);
+      gp.bezierCurveTo(-sw * 1.1, L * 0.25, -bw / 2, L * 0.38, -bw / 2, L * 0.64);
+      gp.bezierCurveTo(-bw / 2, L * 0.9, -bw * 0.2, L, 0, L);
+      gp.bezierCurveTo(bw * 0.2, L, bw / 2, L * 0.9, bw / 2, L * 0.64);
+      gp.bezierCurveTo(bw / 2, L * 0.38, sw * 1.1, L * 0.25, sw, 0);
+      gp.closePath();
+
+      var hot = mix(col, [255, 255, 255], 0.8);
+      var gb = ctx.createRadialGradient(0, L * 0.55, 0, 0, L * 0.55, L * 0.62);
+      gb.addColorStop(0, rgba(hot, Math.min(1, 0.3 + level)));
+      gb.addColorStop(0.5, rgba(col, Math.min(1, 0.22 + level * 0.8)));
+      gb.addColorStop(1, rgba(mix(col, [0, 0, 0], 0.45), Math.min(1, 0.28 + level * 0.6)));
+      ctx.fillStyle = gb; ctx.fill(gp);
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 * Math.min(1, level)) + ')';
+      ctx.stroke(gp);
+
+      // ichidagi cho'g' (filament)
+      ctx.save(); ctx.clip(gp);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.85 * Math.min(1, level)) + ')';
+      ctx.lineWidth = Math.max(0.8, bw * 0.1); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, L * 0.12); ctx.lineTo(0, L * 0.58); ctx.stroke();
+      ctx.restore();
+      // yaltiroq (blik)
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.3 * Math.min(1, level)) + ')';
+      ctx.beginPath(); ctx.ellipse(-bw * 0.22, L * 0.55, bw * 0.07, L * 0.15, 0.05, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
     function frame(now) {
