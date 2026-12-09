@@ -1895,6 +1895,55 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         </div>
 
         <div class="field">
+          <span>Bosh sahifa orqa foni <span style="font-weight:400; color:var(--gray);">(faqat bosh sahifaga ta’sir qiladi; bittasi tanlanadi)</span></span>
+          <select id="settingHomeBg" class="st-select">
+            <option value="glass">Shisha (glass) uslubi: rangli gradient fon va suzuvchi sharchalar (standart)</option>
+            <option value="knit">Knit: to‘qilgan mato, 3D va harakatlanuvchi</option>
+          </select>
+        </div>
+
+        <div id="homeKnitOptions" style="display:none; margin:-.2em 0 1.2em; padding:1em 1.1em; border:1.5px dashed var(--line); border-radius:var(--radius-s);">
+          <div class="field">
+            <span>Naqsh</span>
+            <select id="settingHomeKnitPattern" class="st-select">
+              <option value="snow">Snow: qor parchalari</option>
+              <option value="stripes">Stripes: chiziqlar</option>
+              <option value="diamonds">Diamonds: romblar</option>
+              <option value="plain">Plain: naqshsiz oddiy mato</option>
+            </select>
+          </div>
+          <div class="field">
+            <span>Kunduzgi rejim: mato rangi</span>
+            <div style="display:flex; align-items:center; gap:1em;">
+              <input type="color" id="settingHomeKnitColor" value="#b4c7f8" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
+              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitColorLabel">#B4C7F8</span>
+            </div>
+          </div>
+          <div class="field">
+            <span>Kunduzgi rejim: naqsh rangi</span>
+            <div style="display:flex; align-items:center; gap:1em;">
+              <input type="color" id="settingHomeKnitAccent" value="#ffffff" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
+              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitAccentLabel">#FFFFFF</span>
+            </div>
+          </div>
+          <div class="field">
+            <span>Tungi rejim: mato rangi</span>
+            <div style="display:flex; align-items:center; gap:1em;">
+              <input type="color" id="settingHomeKnitColorDark" value="#2a2733" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
+              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitColorDarkLabel">#2A2733</span>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <span>Tungi rejim: naqsh rangi</span>
+            <div style="display:flex; align-items:center; gap:1em;">
+              <input type="color" id="settingHomeKnitAccentDark" value="#6f6a80" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
+              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitAccentDarkLabel">#6F6A80</span>
+            </div>
+          </div>
+          <p style="margin:.9em 0 0; font-size:.8rem; color:var(--gray);">Saqlagandan keyin bosh sahifani yangilab ko‘ring. Qurilma WebGL2’ni qo‘llamasa, avtomatik eski fon ko‘rinadi.</p>
+        </div>
+
+        <div class="field">
           <span>Chatlar <span style="font-weight:400; color:var(--gray);">(admin panel, talaba va ota-ona kabinetlariga ta’sir qiladi; yozishmalar o‘chib ketmaydi)</span></span>
           <select id="settingChatsHidden" class="st-select">
             <option value="shown">Ko‘rsatish: chatlar hamma joyda ko‘rinadi</option>
@@ -7814,6 +7863,12 @@ const DEFAULT_SITE_SETTINGS = {
   marqueeText: '',
   marqueeEnabled: true,
   adminBgMode: 'glass',
+  homeBgMode: 'glass',
+  homeKnitPattern: 'snow',
+  homeKnitColor: '#b4c7f8',
+  homeKnitAccent: '#ffffff',
+  homeKnitColorDark: '#2a2733',
+  homeKnitAccentDark: '#6f6a80',
   chatsHidden: false,
 
   heroTitle: 'Ingliz tilini o‘rganishning zamonaviy platformasi',
@@ -7945,6 +8000,7 @@ function fillSiteSettingsForm(data){
 
   document.getElementById('settingMarqueeEnabled').checked = data.marqueeEnabled !== false;
   document.getElementById('settingAdminBg').value = data.adminBgMode === 'plain' ? 'plain' : 'glass';
+  hkFill(data);
   document.getElementById('settingChatsHidden').value = data.chatsHidden === true ? 'hidden' : 'shown';
   document.getElementById('settingMarqueeText').value = data.marqueeText || '';
 
@@ -8050,6 +8106,43 @@ async function loadSiteSettingsForm(){
 ['settingColorPrimary', 'settingColorAccent', 'settingColorBackground', 'settingColorDark', 'settingButtonColor', 'settingFooterBgColor', 'settingFooterTextColor'].forEach(id => {
   document.getElementById(id).addEventListener('input', (e) => {
     document.getElementById(id + 'Label').textContent = e.target.value.toUpperCase();
+  });
+});
+
+// ----- Bosh sahifa orqa foni (Knit): forma yordamchilari -----
+const HK_FIELDS = [
+  ['settingHomeKnitColor', 'homeKnitColor', '#b4c7f8'],
+  ['settingHomeKnitAccent', 'homeKnitAccent', '#ffffff'],
+  ['settingHomeKnitColorDark', 'homeKnitColorDark', '#2a2733'],
+  ['settingHomeKnitAccentDark', 'homeKnitAccentDark', '#6f6a80']
+];
+function hkValidHex(v){ return /^#[0-9a-f]{6}$/i.test(v || ''); }
+function hkSync(){
+  document.getElementById('homeKnitOptions').style.display = document.getElementById('settingHomeBg').value === 'knit' ? '' : 'none';
+}
+function hkFill(data){
+  document.getElementById('settingHomeBg').value = data.homeBgMode === 'knit' ? 'knit' : 'glass';
+  const pat = ['snow', 'stripes', 'diamonds', 'plain'].indexOf(data.homeKnitPattern) >= 0 ? data.homeKnitPattern : 'snow';
+  document.getElementById('settingHomeKnitPattern').value = pat;
+  HK_FIELDS.forEach(f => {
+    const v = hkValidHex(data[f[1]]) ? data[f[1]] : f[2];
+    document.getElementById(f[0]).value = v;
+    document.getElementById(f[0] + 'Label').textContent = v.toUpperCase();
+  });
+  hkSync();
+}
+function hkGet(){
+  const out = {
+    homeBgMode: document.getElementById('settingHomeBg').value === 'knit' ? 'knit' : 'glass',
+    homeKnitPattern: document.getElementById('settingHomeKnitPattern').value
+  };
+  HK_FIELDS.forEach(f => { out[f[1]] = document.getElementById(f[0]).value; });
+  return out;
+}
+document.getElementById('settingHomeBg').addEventListener('change', hkSync);
+HK_FIELDS.forEach(f => {
+  document.getElementById(f[0]).addEventListener('input', (e) => {
+    document.getElementById(f[0] + 'Label').textContent = e.target.value.toUpperCase();
   });
 });
 
@@ -8651,6 +8744,7 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
     marqueeText: document.getElementById('settingMarqueeText').value.trim(),
     marqueeEnabled: document.getElementById('settingMarqueeEnabled').checked,
     adminBgMode: document.getElementById('settingAdminBg').value === 'plain' ? 'plain' : 'glass',
+    ...hkGet(),
     chatsHidden: document.getElementById('settingChatsHidden').value === 'hidden',
 
     heroTitle: document.getElementById('settingHeroTitle').value.trim(),
