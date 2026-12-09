@@ -339,6 +339,10 @@
     var mopts = { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] };
     mo.observe(document.documentElement, mopts); mo.observe(document.body, mopts);
 
+    // Animatsiya o'chiq (reduced-motion) rejimda sahifa joylashuvi o'zgarishini (yuklanish, banner va h.k.) ushlash uchun
+    var poll = setInterval(kick, 250);
+    window.addEventListener('load', kick);
+
     kick();
 
     return {
@@ -348,6 +352,7 @@
         document.removeEventListener('visibilitychange', onVis);
         window.removeEventListener('scroll', kick);
         window.removeEventListener('resize', kick);
+        clearInterval(poll); window.removeEventListener('load', kick);
         ro.disconnect(); mo.disconnect(); wrap.remove();
       }
     };
