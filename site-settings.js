@@ -11,8 +11,6 @@
 (function(){
   // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
   const SL_SRC = new URL('navbar-snake-lights.js?v=5', (document.currentScript && document.currentScript.src) || location.href).href;
-  // Bosh sahifa orqa foni "Knit" (WebGL2 to'qilgan mato) shu skript bilan bir papkada turadi
-  const KNIT_SRC = new URL('knit-bg.js?v=1', (document.currentScript && document.currentScript.src) || location.href).href;
 
 
 
@@ -1285,131 +1283,6 @@ return function(container, options = {}){
     }
     return { apply: apply };
   })();
-  // ---- Bosh sahifa orqa foni: "Knit" (to'qilgan mato, WebGL2) ----
-  // settings/site: homeBgMode = 'glass' (standart: eski shisha fon, hech narsa o'zgarmaydi) yoki 'knit'.
-  // Faqat bosh sahifada (body.home-body) ishlaydi, admin sahifalarda yo'q. knit-bg.js faqat 'knit' tanlanganda yuklanadi.
-  // Knit tayyor bo'lguncha (yoki WebGL2 bo'lmasa) eski fon ko'rinib turadi; tayyor bo'lgach yumshoq almashadi.
-  const homeBgFx = (function(){
-    let host = null, ctl = null, loading = false, last = null, watching = false, imgMode = false;
-    // WebGL2 bo'lmagan (yoki Knit ishlamagan) qurilmada tayyor rasm ko'rsatiladi (knit-light.jpg / knit-dark.jpg shu skript bilan bir papkada)
-    const IMG_LIGHT = new URL('knit-light.jpg', KNIT_SRC).href;
-    const IMG_DARK = new URL('knit-dark.jpg', KNIT_SRC).href;
-    const PATTERNS = ['snow', 'stripes', 'diamonds', 'plain'];
-    const hex = v => /^#[0-9a-f]{6}$/i.test(v || '');
-    function isHome(){ return !IS_ADMIN_PAGE && !!document.body && document.body.classList.contains('home-body'); }
-    function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
-    function opts(d){
-      const dk = isDark();
-      const c = dk ? d.homeKnitColorDark : d.homeKnitColor;
-      const a = dk ? d.homeKnitAccentDark : d.homeKnitAccent;
-      const small = window.innerWidth < 700;
-      return {
-        color: hex(c) ? c : (dk ? '#2a2733' : '#b4c7f8'),
-        accentColor: hex(a) ? a : (dk ? '#6f6a80' : '#ffffff'),
-        pattern: PATTERNS.indexOf(d.homeKnitPattern) >= 0 ? d.homeKnitPattern : 'snow',
-        fps: small ? 24 : 30,
-        maxPixels: small ? 0.9e6 : 1.4e6
-      };
-    }
-    function style(){
-      if(document.getElementById('homeKnitStyle')) return;
-      const st = document.createElement('style');
-      st.id = 'homeKnitStyle';
-      st.textContent =
-        '#homeKnitBg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease;}' +
-        '#homeKnitBg.is-on{opacity:1;}' +
-        'html.home-bg-knit .home-body::before,html.home-bg-knit .home-body::after{display:none !important;}';
-      document.head.appendChild(st);
-    }
-    function hasWebGL2(){
-      try{ return !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; }
-    }
-    function setImage(){
-      if(host) host.style.backgroundImage = 'url("' + (isDark() ? IMG_DARK : IMG_LIGHT) + '")';
-    }
-    function imageFallback(){
-      if(imgMode || !last || last.homeBgMode !== 'knit' || !isHome()) return;
-      style();
-      if(!host){
-        host = document.createElement('div');
-        host.id = 'homeKnitBg';
-        host.setAttribute('aria-hidden', 'true');
-        document.body.insertBefore(host, document.body.firstChild);
-      }
-      host.style.cssText = 'background-size:cover;background-position:center;background-repeat:no-repeat;';
-      imgMode = true;
-      setImage();
-      const pre = new Image();
-      pre.onload = function(){
-        requestAnimationFrame(function(){
-          if(!host) return;
-          host.classList.add('is-on');
-          setTimeout(function(){ if(host) document.documentElement.classList.add('home-bg-knit'); }, 1000);
-        });
-      };
-      pre.src = isDark() ? IMG_DARK : IMG_LIGHT;   // rasm yuklanmasa eski fon qoladi
-    }
-    function load(cb){
-      if(window.KnitBg){ cb(); return; }
-      const sc = document.createElement('script');
-      sc.src = KNIT_SRC; sc.async = true;
-      sc.onload = cb;
-      sc.onerror = function(){ loading = false; imageFallback(); };
-      document.head.appendChild(sc);
-    }
-    function unmount(){
-      if(ctl){ try{ ctl.destroy(); }catch(e){} ctl = null; }
-      if(host){ host.remove(); host = null; }
-      document.documentElement.classList.remove('home-bg-knit');
-      imgMode = false;
-    }
-    function mount(){
-      if(ctl || loading || imgMode) return;
-      if(!hasWebGL2()){ imageFallback(); return; }
-      loading = true;
-      const go = function(){
-        load(function(){
-          loading = false;
-          if(ctl || !window.KnitBg || !last || last.homeBgMode !== 'knit') return;   // rejim yuklanish paytida o'zgargan bo'lishi mumkin
-          style();
-          host = document.createElement('div');
-          host.id = 'homeKnitBg';
-          host.setAttribute('aria-hidden', 'true');
-          document.body.insertBefore(host, document.body.firstChild);
-          ctl = window.KnitBg.mount(host, Object.assign(opts(last), {
-            intro: true,
-            onReady: function(){
-              requestAnimationFrame(function(){
-                if(!host) return;
-                host.classList.add('is-on');
-                setTimeout(function(){ if(host) document.documentElement.classList.add('home-bg-knit'); }, 1000);   // eski fon sharchalari endi kerak emas
-              });
-            },
-            onFail: function(){ unmount(); imageFallback(); }                                  // WebGL konteksti yo'qolsa eski fonga qaytadi
-          }));
-          if(!ctl){ host.remove(); host = null; imageFallback(); }            // WebGL2 yo'q: eski fon o'z joyida qoladi
-        });
-      };
-      if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
-    }
-    // Kunduzgi/tungi rejim almashganda mos ranglarni darrov qo'llash
-    function watchTheme(){
-      if(watching) return;
-      watching = true;
-      new MutationObserver(function(){ if(last) apply(last); })
-        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    }
-    function apply(data){
-      if(data) last = data;
-      if(!isHome()) return;
-      watchTheme();
-      if(!last || last.homeBgMode !== 'knit'){ unmount(); return; }
-      if(ctl){ ctl.update(opts(last)); return; }
-      if(imgMode){ setImage(); return; }
-      mount();
-    }
-    return { apply: apply };
-  })();
   // Admin paneldagi karta saqlagandan/surgandan keyin darrov ko'rsatish uchun
   window.applySnowSettings = function(data, opts){ snowFx.apply(data, !!(opts && opts.preview)); };
 
@@ -1421,7 +1294,6 @@ return function(container, options = {}){
     applyChatsHidden(data.chatsHidden === true);
     snowFx.apply(data, false);
     garlandFx.apply(data);
-    homeBgFx.apply(data);
     const root = document.documentElement.style;
 
     // ---- Colors ----
