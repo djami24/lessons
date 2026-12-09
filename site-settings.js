@@ -1290,7 +1290,10 @@ return function(container, options = {}){
   // Faqat bosh sahifada (body.home-body) ishlaydi, admin sahifalarda yo'q. knit-bg.js faqat 'knit' tanlanganda yuklanadi.
   // Knit tayyor bo'lguncha (yoki WebGL2 bo'lmasa) eski fon ko'rinib turadi; tayyor bo'lgach yumshoq almashadi.
   const homeBgFx = (function(){
-    let host = null, ctl = null, loading = false, last = null, watching = false;
+    let host = null, ctl = null, loading = false, last = null, watching = false, imgMode = false;
+    // WebGL2 bo'lmagan (yoki Knit ishlamagan) qurilmada tayyor rasm ko'rsatiladi (knit-light.jpg / knit-dark.jpg shu skript bilan bir papkada)
+    const IMG_LIGHT = new URL('knit-light.jpg', KNIT_SRC).href;
+    const IMG_DARK = new URL('knit-dark.jpg', KNIT_SRC).href;
     const PATTERNS = ['snow', 'stripes', 'diamonds', 'plain'];
     const hex = v => /^#[0-9a-f]{6}$/i.test(v || '');
     function isHome(){ return !IS_ADMIN_PAGE && !!document.body && document.body.classList.contains('home-body'); }
@@ -1318,21 +1321,51 @@ return function(container, options = {}){
         'html.home-bg-knit .home-body::before,html.home-bg-knit .home-body::after{display:none !important;}';
       document.head.appendChild(st);
     }
+    function hasWebGL2(){
+      try{ return !!document.createElement('canvas').getContext('webgl2'); }catch(e){ return false; }
+    }
+    function setImage(){
+      if(host) host.style.backgroundImage = 'url("' + (isDark() ? IMG_DARK : IMG_LIGHT) + '")';
+    }
+    function imageFallback(){
+      if(imgMode || !last || last.homeBgMode !== 'knit' || !isHome()) return;
+      style();
+      if(!host){
+        host = document.createElement('div');
+        host.id = 'homeKnitBg';
+        host.setAttribute('aria-hidden', 'true');
+        document.body.insertBefore(host, document.body.firstChild);
+      }
+      host.style.cssText = 'background-size:cover;background-position:center;background-repeat:no-repeat;';
+      imgMode = true;
+      setImage();
+      const pre = new Image();
+      pre.onload = function(){
+        requestAnimationFrame(function(){
+          if(!host) return;
+          host.classList.add('is-on');
+          setTimeout(function(){ if(host) document.documentElement.classList.add('home-bg-knit'); }, 1000);
+        });
+      };
+      pre.src = isDark() ? IMG_DARK : IMG_LIGHT;   // rasm yuklanmasa eski fon qoladi
+    }
     function load(cb){
       if(window.KnitBg){ cb(); return; }
       const sc = document.createElement('script');
       sc.src = KNIT_SRC; sc.async = true;
       sc.onload = cb;
-      sc.onerror = function(){ loading = false; };
+      sc.onerror = function(){ loading = false; imageFallback(); };
       document.head.appendChild(sc);
     }
     function unmount(){
       if(ctl){ try{ ctl.destroy(); }catch(e){} ctl = null; }
       if(host){ host.remove(); host = null; }
       document.documentElement.classList.remove('home-bg-knit');
+      imgMode = false;
     }
     function mount(){
-      if(ctl || loading) return;
+      if(ctl || loading || imgMode) return;
+      if(!hasWebGL2()){ imageFallback(); return; }
       loading = true;
       const go = function(){
         load(function(){
@@ -1352,9 +1385,9 @@ return function(container, options = {}){
                 setTimeout(function(){ if(host) document.documentElement.classList.add('home-bg-knit'); }, 1000);   // eski fon sharchalari endi kerak emas
               });
             },
-            onFail: unmount                                  // WebGL konteksti yo'qolsa eski fonga qaytadi
+            onFail: function(){ unmount(); imageFallback(); }                                  // WebGL konteksti yo'qolsa eski fonga qaytadi
           }));
-          if(!ctl){ host.remove(); host = null; }            // WebGL2 yo'q: eski fon o'z joyida qoladi
+          if(!ctl){ host.remove(); host = null; imageFallback(); }            // WebGL2 yo'q: eski fon o'z joyida qoladi
         });
       };
       if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
@@ -1372,6 +1405,7 @@ return function(container, options = {}){
       watchTheme();
       if(!last || last.homeBgMode !== 'knit'){ unmount(); return; }
       if(ctl){ ctl.update(opts(last)); return; }
+      if(imgMode){ setImage(); return; }
       mount();
     }
     return { apply: apply };
