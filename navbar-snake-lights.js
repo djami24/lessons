@@ -25,6 +25,7 @@
     glow: 0.9,
     brightness: 1,
     twinkle: true,
+    mode: 'twinkle',       // yonish usuli: twinkle | chase | blink | alternate | wave (admin paneldan keladi)
     intro: true,           // ilon "o'rmalab" kirib keladi
     introSeconds: 2.4,
     pad: 30                // canvas navbardan necha px kengroq
@@ -82,6 +83,27 @@
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+  }
+
+  // Yonish usuli: lampochka (b.i - sim bo'ylab tartib raqami) uchun yorug'lik koeffitsiyenti (0.1..1)
+  function modeLevel(mode, i, t) {
+    switch (mode) {
+      case 'chase': {            // yorug'lik ilon bo'ylab yugurib o'tadi (dumi so'nib boradi)
+        var N = 9, pos = (((t * 3 - i) % N) + N) % N;
+        var v = pos < 3 ? 1 - pos / 3 : 0;
+        return 0.14 + 0.86 * v * v;
+      }
+      case 'blink':              // hammasi bir vaqtda yonadi va o'chadi
+        return 0.1 + 0.9 * smooth(-0.15, 0.15, Math.sin(t * 2.6));
+      case 'alternate':          // juft va toq lampalar galma-gal
+        return 0.1 + 0.9 * smooth(-0.15, 0.15, Math.sin(t * 2.6 + (i % 2) * Math.PI));
+      case 'wave':               // yumshoq to'lqin
+        return 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(t * 2.4 - i * 0.75));
+      default: {                 // twinkle: har biri o'z holicha miltillaydi
+        var ph = rand(i + 11) * 6.283, sp = 1.5 + rand(i + 29) * 2;
+        return 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * sp + ph));
+      }
+    }
   }
 
   function create(opts) {
@@ -178,11 +200,7 @@
 
       var col = hexToRgb(o.colors[b.i % o.colors.length]);
       var level = appear;
-      if (o.twinkle && !reduced) {
-        var ph = rand(b.i + 11) * 6.283, sp = 0.6 + rand(b.i + 29) * 0.9;
-        level *= 0.88 + 0.12 * Math.sin(time * sp + ph);
-        level *= 1 - 0.55 * smooth(0.9, 1, Math.sin(time * 0.31 * sp + ph * 2.3) * 0.5 + 0.5);
-      }
+      if (!reduced) level *= modeLevel(o.mode, b.i, time);
       level *= o.brightness;
 
       // klassik C9 "tomchi" lampochka: sim ostida pastga osilib turadi
@@ -278,7 +296,7 @@
         ctx.clearRect(0, 0, cw, ch);
 
         var revealT = 1;
-        if (o.intro && !reduced) revealT = Math.min(1, time / o.introSeconds);
+        if (o.intro && !reduced) revealT = Math.max(0, Math.min(1, time / o.introSeconds));
         if (revealT < 1) revealT = 1 - Math.pow(1 - revealT, 2.2);  // yumshoq tormozlanish
 
         var wc = o.wireColor || (light ? '#1d2a20' : '#3c5846');
@@ -305,7 +323,7 @@
         path.bulbs.forEach(function (b) { drawBulb(b, time, revealT); });
 
         // 4) ilon "boshi" — o'rmalab kirib kelayotganda uchida yonib turadi
-        if (revealT < 1) {
+        if (revealT < 1 && path.pts.length) {
           var hp = path.pts[Math.min(path.pts.length - 1, Math.round(revealT * (path.pts.length - 1)))];
           var hc = hexToRgb(o.colors[0]);
           var hg = ctx.createRadialGradient(hp.x, hp.y, 0, hp.x, hp.y, 14);
