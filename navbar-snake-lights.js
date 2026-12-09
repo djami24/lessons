@@ -39,6 +39,9 @@
     var el = document.querySelector('[data-string-lights-target]');
     if (el) return el;
     var home = document.querySelector('[data-site-nav-home]');
+    // Telefonda havolalar ochiladigan menyu ichida (navbar ostida absolyut joylashgan) — shuning uchun avval aynan navbarning o'zini olamiz
+    var hd = home && home.closest('header, .home-topbar');
+    if (hd) return hd;
     var cur = home, fallback = null;
     while (cur && cur !== document.body && cur !== document.documentElement) {
       var r = cur.getBoundingClientRect();
