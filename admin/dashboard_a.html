@@ -890,7 +890,7 @@ body.admin-theme.dark tr[style*="background:#fff5f5"]{ background:rgba(240,118,9
 <link rel="stylesheet" href="../skeleton.css">
 <style>html.av-restoring #view-home{display:none !important}html.av-restoring .admin-main::before{content:"";display:block;height:240px;margin:8px 0;border-radius:16px;background-color:var(--sk-base,#e6e9f0);background-image:linear-gradient(90deg,transparent,var(--sk-shine,#f5f6fa),transparent);background-size:300px 100%;background-repeat:no-repeat;animation:skShimmer 1.3s ease-in-out infinite}</style>
 <script>try{var __v=sessionStorage.getItem('adminLastView');if(__v&&__v!=='home'){document.documentElement.classList.add('av-restoring');setTimeout(function(){document.documentElement.classList.remove('av-restoring')},10000);}}catch(e){}</script>
-<script>try{var __bm=localStorage.getItem("efAdminBgMode");if(__bm==="plain")document.documentElement.classList.add("admin-bg-plain");else if(__bm==="knit")document.documentElement.classList.add("admin-bg-knit");}catch(e){}</script>
+<script>try{var __bm=localStorage.getItem("efAdminBgMode");if(__bm==="plain")document.documentElement.classList.add("admin-bg-plain");}catch(e){}</script>
 <style>
 </style>
 <style>
@@ -1891,57 +1891,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <select id="settingAdminBg" class="st-select">
             <option value="glass">Shisha (glass) uslubi: rangli gradient fon</option>
             <option value="plain">Oddiy fon: kunduzi oq, tunda qora + katak effekti</option>
-            <option value="knit">Knit: to‘qilgan mato, 3D va harakatlanuvchi</option>
           </select>
-        </div>
-
-        <div class="field">
-          <span>Bosh sahifa orqa foni <span style="font-weight:400; color:var(--gray);">(faqat bosh sahifaga ta’sir qiladi; bittasi tanlanadi)</span></span>
-          <select id="settingHomeBg" class="st-select">
-            <option value="glass">Shisha (glass) uslubi: rangli gradient fon va suzuvchi sharchalar (standart)</option>
-            <option value="knit">Knit: to‘qilgan mato, 3D va harakatlanuvchi</option>
-          </select>
-        </div>
-
-        <div id="homeKnitOptions" style="display:none; margin:-.2em 0 1.2em; padding:1em 1.1em; border:1.5px dashed var(--line); border-radius:var(--radius-s);">
-          <div class="field">
-            <span>Naqsh</span>
-            <select id="settingHomeKnitPattern" class="st-select">
-              <option value="snow">Snow: qor parchalari</option>
-              <option value="stripes">Stripes: chiziqlar</option>
-              <option value="diamonds">Diamonds: romblar</option>
-              <option value="plain">Plain: naqshsiz oddiy mato</option>
-            </select>
-          </div>
-          <div class="field">
-            <span>Kunduzgi rejim: mato rangi</span>
-            <div style="display:flex; align-items:center; gap:1em;">
-              <input type="color" id="settingHomeKnitColor" value="#b4c7f8" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
-              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitColorLabel">#B4C7F8</span>
-            </div>
-          </div>
-          <div class="field">
-            <span>Kunduzgi rejim: naqsh rangi</span>
-            <div style="display:flex; align-items:center; gap:1em;">
-              <input type="color" id="settingHomeKnitAccent" value="#ffffff" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
-              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitAccentLabel">#FFFFFF</span>
-            </div>
-          </div>
-          <div class="field">
-            <span>Tungi rejim: mato rangi</span>
-            <div style="display:flex; align-items:center; gap:1em;">
-              <input type="color" id="settingHomeKnitColorDark" value="#2a2733" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
-              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitColorDarkLabel">#2A2733</span>
-            </div>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <span>Tungi rejim: naqsh rangi</span>
-            <div style="display:flex; align-items:center; gap:1em;">
-              <input type="color" id="settingHomeKnitAccentDark" value="#6f6a80" style="width:56px; height:44px; padding:.2em; border-radius: var(--radius-s); border:1.5px solid var(--line); cursor:pointer;">
-              <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingHomeKnitAccentDarkLabel">#6F6A80</span>
-            </div>
-          </div>
-          <p style="margin:.9em 0 0; font-size:.8rem; color:var(--gray);">Knit naqshi va ranglari bosh sahifa hamda admin panel uchun umumiy. Saqlagandan keyin admin panelda fon darrov almashadi, bosh sahifani yangilab ko‘ring. Qurilma WebGL2’ni qo‘llamasa, oddiy tusli fon ko‘rinadi.</p>
         </div>
 
         <div class="field">
@@ -7864,12 +7814,6 @@ const DEFAULT_SITE_SETTINGS = {
   marqueeText: '',
   marqueeEnabled: true,
   adminBgMode: 'glass',
-  homeBgMode: 'glass',
-  homeKnitPattern: 'snow',
-  homeKnitColor: '#b4c7f8',
-  homeKnitAccent: '#ffffff',
-  homeKnitColorDark: '#2a2733',
-  homeKnitAccentDark: '#6f6a80',
   chatsHidden: false,
 
   heroTitle: 'Ingliz tilini o‘rganishning zamonaviy platformasi',
@@ -8000,8 +7944,7 @@ function fillSiteSettingsForm(data){
   document.getElementById('settingBlogLinkText').value = data.blogLinkText || '';
 
   document.getElementById('settingMarqueeEnabled').checked = data.marqueeEnabled !== false;
-  document.getElementById('settingAdminBg').value = (data.adminBgMode === 'plain' || data.adminBgMode === 'knit') ? data.adminBgMode : 'glass';
-  hkFill(data);
+  document.getElementById('settingAdminBg').value = data.adminBgMode === 'plain' ? 'plain' : 'glass';
   document.getElementById('settingChatsHidden').value = data.chatsHidden === true ? 'hidden' : 'shown';
   document.getElementById('settingMarqueeText').value = data.marqueeText || '';
 
@@ -8110,44 +8053,6 @@ async function loadSiteSettingsForm(){
   });
 });
 
-// ----- Bosh sahifa orqa foni (Knit): forma yordamchilari -----
-const HK_FIELDS = [
-  ['settingHomeKnitColor', 'homeKnitColor', '#b4c7f8'],
-  ['settingHomeKnitAccent', 'homeKnitAccent', '#ffffff'],
-  ['settingHomeKnitColorDark', 'homeKnitColorDark', '#2a2733'],
-  ['settingHomeKnitAccentDark', 'homeKnitAccentDark', '#6f6a80']
-];
-function hkValidHex(v){ return /^#[0-9a-f]{6}$/i.test(v || ''); }
-function hkSync(){
-  const knitOn = document.getElementById('settingHomeBg').value === 'knit' || document.getElementById('settingAdminBg').value === 'knit';
-  document.getElementById('homeKnitOptions').style.display = knitOn ? '' : 'none';
-}
-function hkFill(data){
-  document.getElementById('settingHomeBg').value = data.homeBgMode === 'knit' ? 'knit' : 'glass';
-  const pat = ['snow', 'stripes', 'diamonds', 'plain'].indexOf(data.homeKnitPattern) >= 0 ? data.homeKnitPattern : 'snow';
-  document.getElementById('settingHomeKnitPattern').value = pat;
-  HK_FIELDS.forEach(f => {
-    const v = hkValidHex(data[f[1]]) ? data[f[1]] : f[2];
-    document.getElementById(f[0]).value = v;
-    document.getElementById(f[0] + 'Label').textContent = v.toUpperCase();
-  });
-  hkSync();
-}
-function hkGet(){
-  const out = {
-    homeBgMode: document.getElementById('settingHomeBg').value === 'knit' ? 'knit' : 'glass',
-    homeKnitPattern: document.getElementById('settingHomeKnitPattern').value
-  };
-  HK_FIELDS.forEach(f => { out[f[1]] = document.getElementById(f[0]).value; });
-  return out;
-}
-document.getElementById('settingHomeBg').addEventListener('change', hkSync);
-document.getElementById('settingAdminBg').addEventListener('change', hkSync);
-HK_FIELDS.forEach(f => {
-  document.getElementById(f[0]).addEventListener('input', (e) => {
-    document.getElementById(f[0] + 'Label').textContent = e.target.value.toUpperCase();
-  });
-});
 
 
 
@@ -8746,8 +8651,7 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
 
     marqueeText: document.getElementById('settingMarqueeText').value.trim(),
     marqueeEnabled: document.getElementById('settingMarqueeEnabled').checked,
-    adminBgMode: (function(v){ return (v === 'plain' || v === 'knit') ? v : 'glass'; })(document.getElementById('settingAdminBg').value),
-    ...hkGet(),
+    adminBgMode: document.getElementById('settingAdminBg').value === 'plain' ? 'plain' : 'glass',
     chatsHidden: document.getElementById('settingChatsHidden').value === 'hidden',
 
     heroTitle: document.getElementById('settingHeroTitle').value.trim(),
@@ -20025,17 +19929,8 @@ html.admin-bg-plain body.admin-theme::before{ display:none !important; }
 html.admin-bg-plain body.admin-theme.dark .loading-screen{ background:#000000 !important; }
 #adminCursorGrid{ position:fixed; inset:0; z-index:-1; pointer-events:none; display:none; }
 html.admin-bg-plain #adminCursorGrid{ display:block; }
-/* "Knit" rejimi (to'qilgan mato): tayyor bo'lguncha yumshoq bir tusli fon ko'rinadi */
-html.admin-bg-knit body.admin-theme::before{ display:none !important; }
-html.admin-bg-knit body.admin-theme:not(.dark){ background:#dbe5fb !important; }
-html.admin-bg-knit body.admin-theme.dark{ background:#0d0f12 !important; }
-html.admin-bg-knit:has(body.admin-theme.dark){ background:#0d0f12 !important; }
-html.admin-bg-knit body.admin-theme.dark .loading-screen{ background:#0d0f12 !important; }
-#adminKnitBg{ position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:0; transition:opacity .9s ease; }
-#adminKnitBg.is-on{ opacity:1; }
 </style>
 <div id="adminCursorGrid" aria-hidden="true"></div>
-<div id="adminKnitBg" aria-hidden="true"></div>
 <script>
 /* CursorGrid (React Bits, oddiy JS varianti) */
 (function (global) {
@@ -20559,88 +20454,18 @@ void main() {
   }
   function stop() { if (grid) { grid.destroy(); grid = null; } }
 
-  // ----- Knit (to'qilgan mato, WebGL2): knit-bg.js faqat shu rejim tanlanganda yuklanadi -----
-  var kHost = document.getElementById('adminKnitBg'), kCtl = null, kLoading = false, kWant = false, kCfg = {}, kImg = false;
-  function kHex(v) { return /^#[0-9a-f]{6}$/i.test(v || ''); }
-  function kOpts() {
-    var dk = dark(), sm = small();
-    var c = dk ? kCfg.homeKnitColorDark : kCfg.homeKnitColor, a = dk ? kCfg.homeKnitAccentDark : kCfg.homeKnitAccent;
-    return {
-      color: kHex(c) ? c : (dk ? '#2a2733' : '#b4c7f8'),
-      accentColor: kHex(a) ? a : (dk ? '#6f6a80' : '#ffffff'),
-      pattern: ['snow', 'stripes', 'diamonds', 'plain'].indexOf(kCfg.homeKnitPattern) >= 0 ? kCfg.homeKnitPattern : 'snow',
-      fps: sm ? 24 : 30, maxPixels: sm ? 0.9e6 : 1.4e6
-    };
-  }
-  function kMount() {
-    if (kCtl || !kWant || !kHost || !window.KnitBg) return;
-    kCtl = window.KnitBg.mount(kHost, Object.assign(kOpts(), {
-      intro: true,
-      onReady: function () { requestAnimationFrame(function () { if (kCtl || kHost) kHost.classList.add('is-on'); }); },
-      onFail: kFallback
-    }));
-    // WebGL2 yo'q bo'lsa: shisha (glass) fonga qaytamiz
-    if (!kCtl) kFallback();
-  }
-  function kstart() {
-    kWant = true;
-    if (kCtl) { kCtl.update(kOpts()); return; }
-    if (kLoading) return;
-    if (!kHasGL2()) { kFallback(); return; }
-    if (window.KnitBg) { kMount(); return; }
-    kLoading = true;
-    var sc = document.createElement('script');
-    sc.src = '../knit-bg.js?v=1'; sc.async = true;
-    sc.onload = function () { kLoading = false; kMount(); };
-    sc.onerror = function () { kLoading = false; kFallback(); };
-    document.head.appendChild(sc);
-  }
-  function kHasGL2() {
-    try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
-  }
-  // WebGL2 yo'q bo'lsa: tayyor Knit rasmi (knit-light.jpg / knit-dark.jpg) orqa fon bo'ladi
-  function kImage() {
-    if (!kHost) return;
-    var url = '../' + (dark() ? 'knit-dark.jpg' : 'knit-light.jpg');
-    var im = new Image();
-    im.onload = function () {
-      if (!kImg) return;
-      kHost.style.backgroundImage = 'url("' + url + '")';
-      kHost.style.backgroundSize = 'cover';
-      kHost.style.backgroundPosition = 'center';
-      kHost.classList.add('is-on');
-    };
-    im.onerror = function () { document.documentElement.classList.remove('admin-bg-knit'); };
-    im.src = url;
-  }
-  function kFallback() {
-    kstop();
-    kImg = true;
-    kImage();
-  }
-  function kstop() {
-    kWant = false;
-    if (kCtl) { try { kCtl.destroy(); } catch (e) {} kCtl = null; }
-    kImg = false;
-    if (kHost) { kHost.classList.remove('is-on'); kHost.style.backgroundImage = ''; }
-  }
-
-  // mode: 'plain' (oq/qora + katak), 'knit' (to'qilgan mato) yoki 'glass' (hozirgi shisha uslubi); cfg: settings/site (Knit rangi/naqshi uchun)
-  window.setAdminBgMode = function (mode, cfg) {
-    mode = (mode === 'plain' || mode === 'knit') ? mode : 'glass';
-    if (cfg) kCfg = cfg;
+  // mode: 'plain' (oq/qora + katak) yoki 'glass' (shisha uslubi)
+  window.setAdminBgMode = function (mode) {
+    mode = mode === 'plain' ? 'plain' : 'glass';
     document.documentElement.classList.toggle('admin-bg-plain', mode === 'plain');
-    document.documentElement.classList.toggle('admin-bg-knit', mode === 'knit');
     try { localStorage.setItem('efAdminBgMode', mode); } catch (e) {}
     if (mode === 'plain') start(); else stop();
-    if (mode === 'knit') kstart(); else kstop();
   };
   window.addEventListener('resize', function () { if (grid) grid.update(look()); });
-  new MutationObserver(function () { if (grid) grid.update(look()); if (kCtl) kCtl.update(kOpts()); if (kImg) kImage(); })
+  new MutationObserver(function () { if (grid) grid.update(look()); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // Sahifa ochilganda saqlangan rejimni qo'llaymiz (Firestore javobi kelgach yangilanadi)
   if (document.documentElement.classList.contains('admin-bg-plain')) start();
-  if (document.documentElement.classList.contains('admin-bg-knit')) kstart();
 })();
 </script>
 <!-- ===== /Admin fon rejimi ===== -->
