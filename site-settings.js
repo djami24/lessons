@@ -10,7 +10,7 @@
    ============================================================ */
 (function(){
   // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
-  const SL_SRC = new URL('navbar-snake-lights.js?v=7', (document.currentScript && document.currentScript.src) || location.href).href;
+  const SL_SRC = new URL('navbar-snake-lights.js?v=8', (document.currentScript && document.currentScript.src) || location.href).href;
 
 
 
@@ -1261,7 +1261,7 @@ return function(container, options = {}){
       if(on && !document.getElementById('newsLightsSpace')){
         const st = document.createElement('style');
         st.id = 'newsLightsSpace';
-        st.textContent = '#newsBannerBox.nb-lights{margin-top:32px !important;}';
+        st.textContent = '#newsBannerBox.nb-lights{margin-top:38px !important;}';
         document.head.appendChild(st);
       }
       box.classList.toggle('nb-lights', !!on);
@@ -1303,7 +1303,8 @@ return function(container, options = {}){
             window.SiteStringLights.start({
               target: '#newsBannerBox .nb-track',   // kartochka qayta qurilsa ham avtomatik topiladi
               layout: 'swag',                       // kartochka tepasida osilgan gulchambar
-              pad: 44,
+              pad: 54,
+              swagGap: 38,                          // simning kartochkadan balandligi (px) — kattaroq = yuqoriroq
               zIndex: 5,
               intro: false
             }, 'news');
