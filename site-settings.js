@@ -10,7 +10,7 @@
    ============================================================ */
 (function(){
   // string-lights.js (navbar ostidagi gulchambar) shu skript bilan bir papkada turadi
-  const SL_SRC = new URL('navbar-snake-lights.js?v=5', (document.currentScript && document.currentScript.src) || location.href).href;
+  const SL_SRC = new URL('navbar-snake-lights.js?v=6', (document.currentScript && document.currentScript.src) || location.href).href;
 
 
 
@@ -1247,9 +1247,12 @@ return function(container, options = {}){
     function hasTarget(){
       return !!(window.STRING_LIGHTS_TARGET || document.querySelector('[data-string-lights-target], [data-site-nav-home]'));
     }
-    // Gulchambar faqat tungi rejimda (html[data-theme="dark"]) ko'rinadi
+    // Yangiliklar kartochkasi (talaba kabineti, #newsBannerBox) — gulchambar uni ham o'raydi
+    function hasNews(){ return !!document.getElementById('newsBannerBox'); }
+    // Gulchambar faqat tungi rejimda ko'rinadi: html[data-theme="dark"] yoki talaba kabinetidagi body.dark
     function isNight(){
-      return document.documentElement.getAttribute('data-theme') === 'dark';
+      return document.documentElement.getAttribute('data-theme') === 'dark' ||
+             !!(document.body && document.body.classList.contains('dark'));
     }
     function load(cb){
       if(window.SiteStringLights){ cb(); return; }
@@ -1267,18 +1270,36 @@ return function(container, options = {}){
       watching = true;
       new MutationObserver(function(){ if(lastData) apply(lastData); })
         .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      if(document.body){
+        new MutationObserver(function(){ if(lastData) apply(lastData); })
+          .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
     }
     function apply(data){
       if(data) lastData = data;
       watchTheme();
       const adminView = IS_ADMIN_PAGE || !!document.getElementById('snowFxCard');
       const src = data || {};
-      const on = !adminView && hasTarget() && isNight() && (src.garlandEnabled === true || (src.garlandEnabled !== false && src.snowEnabled !== false));
-      if(on){
-        const go = function(){ load(function(){ if(isNight()) window.SiteStringLights.start(); }); };
+      const enabled = !adminView && isNight() && (src.garlandEnabled === true || (src.garlandEnabled !== false && src.snowEnabled !== false));
+      const on = enabled && hasTarget();
+      const onNews = enabled && hasNews();
+      if(on || onNews){
+        const go = function(){ load(function(){
+          if(!isNight()) return;
+          if(on) window.SiteStringLights.start();
+          if(onNews) window.SiteStringLights.start({
+            target: '#newsBannerBox .nb-track',   // kartochka qayta qurilsa ham avtomatik topiladi
+            radius: 18,                           // .nb-banner border-radius
+            clip: '.admin-main',                  // sidebar / tepa panel ustiga chiqmasin
+            zIndex: 5,
+            intro: false
+          }, 'news');
+        }); };
         if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
-      } else if(window.SiteStringLights){
-        window.SiteStringLights.stop();
+      }
+      if(window.SiteStringLights){
+        if(!on) window.SiteStringLights.stop('nav');
+        if(!onNews) window.SiteStringLights.stop('news');
       }
     }
     return { apply: apply };
