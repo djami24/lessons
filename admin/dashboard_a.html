@@ -1775,6 +1775,51 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       </div>
       <!-- ===== /SNOW FX CARD ===== -->
 
+      <!-- ===== GARLAND MODE CARD ===== -->
+      <style>
+        .gm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+        .gm-opt{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border:2px solid var(--adm-line,var(--line));border-radius:14px;cursor:pointer;background:rgba(127,127,127,.05);transition:border-color .2s,background .2s,transform .15s;}
+        .gm-opt:hover{transform:translateY(-2px);}
+        .gm-opt input{position:absolute;opacity:0;pointer-events:none;}
+        .gm-opt.is-on{border-color:var(--teal,#2e6f6e);background:rgba(46,111,110,.1);}
+        .gm-opt b{font-size:.92rem;} .gm-opt small{color:var(--gray);font-size:.78rem;line-height:1.35;}
+        .gm-dots{display:flex;gap:7px;align-items:center;height:16px;}
+        .gm-dots i{width:9px;height:13px;border-radius:50% 50% 55% 55%/38% 38% 62% 62%;background:var(--c);opacity:.2;box-shadow:0 0 0 rgba(0,0,0,0);}
+        .gm-dots i:nth-child(4n+1){--c:#ff3b3b}.gm-dots i:nth-child(4n+2){--c:#2ee06a}.gm-dots i:nth-child(4n+3){--c:#ffd43b}.gm-dots i:nth-child(4n+4){--c:#3b9cff}
+        @keyframes gmOn{0%,100%{opacity:.2;box-shadow:0 0 0 var(--c)}50%{opacity:1;box-shadow:0 0 9px var(--c)}}
+        @keyframes gmTw{0%,100%{opacity:.95;box-shadow:0 0 8px var(--c)}40%{opacity:.35;box-shadow:0 0 2px var(--c)}70%{opacity:.8;box-shadow:0 0 6px var(--c)}}
+        @keyframes gmCh{0%{opacity:1;box-shadow:0 0 10px var(--c)}35%,100%{opacity:.18;box-shadow:0 0 0 var(--c)}}
+        .gm-twinkle i{animation:gmTw 1.8s infinite}
+        .gm-twinkle i:nth-child(2){animation-delay:-.4s;animation-duration:2.3s}.gm-twinkle i:nth-child(3){animation-delay:-1.1s;animation-duration:1.5s}.gm-twinkle i:nth-child(4){animation-delay:-.8s;animation-duration:2.6s}.gm-twinkle i:nth-child(5){animation-delay:-1.5s}.gm-twinkle i:nth-child(6){animation-delay:-.2s;animation-duration:2s}
+        .gm-chase i{animation:gmCh 1.8s linear infinite}
+        .gm-chase i:nth-child(2){animation-delay:.3s}.gm-chase i:nth-child(3){animation-delay:.6s}.gm-chase i:nth-child(4){animation-delay:.9s}.gm-chase i:nth-child(5){animation-delay:1.2s}.gm-chase i:nth-child(6){animation-delay:1.5s}
+        .gm-blink i{animation:gmOn 1.1s infinite}
+        .gm-alt i{animation:gmOn 1.2s infinite}.gm-alt i:nth-child(even){animation-delay:-.6s}
+        .gm-wave i{animation:gmOn 2s ease-in-out infinite}
+        .gm-wave i:nth-child(2){animation-delay:.25s}.gm-wave i:nth-child(3){animation-delay:.5s}.gm-wave i:nth-child(4){animation-delay:.75s}.gm-wave i:nth-child(5){animation-delay:1s}.gm-wave i:nth-child(6){animation-delay:1.25s}
+        @media (prefers-reduced-motion:reduce){.gm-dots i{animation:none!important;opacity:.8}}
+      </style>
+      <div class="home-section-card" id="garlandModeCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
+        <div class="home-section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">&#127876; Gulchambar (lampalar) yonish usuli</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Bosh sahifadagi navbarni o&lsquo;rab turgan lampalar qanday yonib-o&lsquo;chishini tanlang. Tanlov &laquo;Saqlash&raquo; bosilgach sayt ochiq turgan sahifalarda ham yangilanadi (sahifa qayta yuklanganda). Lampalar faqat tungi rejimda ko&lsquo;rinadi.</p>
+          </div>
+        </div>
+        <div class="gm-grid" id="garlandModeGrid">
+          <label class="gm-opt" data-mode="twinkle"><input type="radio" name="garlandMode" value="twinkle"><span class="gm-dots gm-twinkle"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>1. Miltillash</b><small>Har bir lampa o&lsquo;z holicha, tasodifiy miltillaydi.</small></label>
+          <label class="gm-opt" data-mode="chase"><input type="radio" name="garlandMode" value="chase"><span class="gm-dots gm-chase"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>2. Yugurish</b><small>Yorug&lsquo;lik ilon bo&lsquo;ylab yugurib o&lsquo;tadi.</small></label>
+          <label class="gm-opt" data-mode="blink"><input type="radio" name="garlandMode" value="blink"><span class="gm-dots gm-blink"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>3. Birga yonish</b><small>Hammasi bir vaqtda yonadi va o&lsquo;chadi.</small></label>
+          <label class="gm-opt" data-mode="alternate"><input type="radio" name="garlandMode" value="alternate"><span class="gm-dots gm-alt"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>4. Navbatma-navbat</b><small>Juft va toq lampalar galma-gal yonadi.</small></label>
+          <label class="gm-opt" data-mode="wave"><input type="radio" name="garlandMode" value="wave"><span class="gm-dots gm-wave"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>5. To&lsquo;lqin</b><small>Yorug&lsquo;lik yumshoq to&lsquo;lqin bo&lsquo;lib oqib o&lsquo;tadi.</small></label>
+        </div>
+        <div style="display:flex; gap:.7em; margin-top:14px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-amber btn-sm" id="garlandModeSaveBtn">Saqlash</button>
+          <span id="garlandModeStatus" style="font-size:.82rem; color:var(--gray); min-height:1.2em;"></span>
+        </div>
+      </div>
+      <!-- ===== /GARLAND MODE CARD ===== -->
+
       <!-- ===== TELEGRAM BOT CARD ===== -->
       <div class="home-section-card" id="telegramBotCard" style="margin-bottom:28px;">
         <div class="home-section-head" style="margin-bottom:12px;">
@@ -8304,6 +8349,40 @@ async function notifyAbsentStudent(student, dateStr, note){
   if(nav) nav.addEventListener('click', load);
 })();
 // ===== /SNOW FX SETTINGS =====
+
+// ===== GARLAND MODE SETTINGS =====
+(function(){
+  const grid = document.getElementById('garlandModeGrid');
+  if(!grid) return;
+  const saveBtn = document.getElementById('garlandModeSaveBtn'), status = document.getElementById('garlandModeStatus');
+  const MODES = ['twinkle','chase','blink','alternate','wave'];
+  const NAMES = { twinkle:'Miltillash', chase:'Yugurish', blink:'Birga yonish', alternate:'Navbatma-navbat', wave:"To'lqin" };
+  function current(){ const c = grid.querySelector('input:checked'); return c ? c.value : 'twinkle'; }
+  function paint(){ grid.querySelectorAll('.gm-opt').forEach(l => l.classList.toggle('is-on', l.querySelector('input').checked)); }
+  function pick(m){ const i = grid.querySelector('input[value="' + (MODES.includes(m) ? m : 'twinkle') + '"]'); if(i) i.checked = true; paint(); }
+  grid.addEventListener('change', paint);
+  async function load(){
+    try{
+      const d = await db.collection('settings').doc('site').get();
+      pick(d.exists ? d.data().garlandMode : 'twinkle');
+    }catch(e){ pick('twinkle'); }
+  }
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; status.textContent = 'Saqlanmoqda…'; status.style.color = 'var(--gray)';
+    try{
+      const m = current();
+      await db.collection('settings').doc('site').set({ garlandMode: m }, { merge: true });
+      status.textContent = 'Saqlandi: ' + NAMES[m] + '.'; status.style.color = '#2e6f6e';
+      setTimeout(() => { status.textContent = ''; }, 4000);
+    }catch(err){
+      status.textContent = "Saqlashda xatolik. Qayta urinib ko'ring."; status.style.color = '#c0392b';
+    }finally{ saveBtn.disabled = false; }
+  });
+  load();
+  const nav = document.getElementById('navSiteSettings');
+  if(nav) nav.addEventListener('click', load);
+})();
+// ===== /GARLAND MODE SETTINGS =====
 
 // ===== MAINTENANCE MODE LOGIC =====
 (function(){
