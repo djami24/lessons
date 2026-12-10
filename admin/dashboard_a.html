@@ -1706,6 +1706,141 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
 
     <!-- ===== SITE SETTINGS VIEW ===== -->
     <section id="view-site-settings" hidden>
+      <style id="ssRedesign">
+/* ===== Sayt sozlamalari — yangi UI (faqat #view-site-settings ichida; hech qanday id/name/mantiq o'zgarmagan) ===== */
+#view-site-settings{
+  --ss-line:var(--adm-line,var(--line,#e5e7eb));
+  --ss-ink:var(--adm-ink,var(--ink,#111827));
+  --ss-mut:var(--adm-gray,var(--gray,#6b7280));
+  --ss-surface:var(--paper,#fff);
+  --ss-soft:rgba(127,127,127,.07);
+  --ss-focus:var(--adm-blue,#2F6FED);
+}
+#view-site-settings[hidden]{display:none !important;}
+#view-site-settings:not([hidden]){display:flex;flex-direction:column;gap:20px;max-width:960px;}
+
+/* sarlavha */
+#view-site-settings > .admin-header{margin:0 0 4px;}
+#view-site-settings > .admin-header h1{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;}
+#view-site-settings > .admin-header p{margin:0;max-width:62ch;font-size:.93rem;line-height:1.55;color:var(--ss-mut);}
+
+/* kartochkalar */
+#view-site-settings .home-section-card,
+#view-site-settings .ss-section{
+  margin:0 !important;padding:24px !important;background:var(--ss-surface);
+  border:1px solid var(--ss-line) !important;border-radius:16px !important;
+  box-shadow:0 1px 2px rgba(16,24,40,.04) !important;
+}
+#view-site-settings .home-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin:0 0 20px !important;}
+#view-site-settings .home-section-head h2,
+#view-site-settings .ss-section > h3{
+  display:flex;align-items:center;gap:9px;margin:0 0 6px !important;
+  font-size:1.02rem !important;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--ss-ink);
+}
+#view-site-settings .ss-section > h3{margin-bottom:6px !important;}
+#view-site-settings .home-section-head h2 svg.ic,
+#view-site-settings .ss-section > h3 svg.ic{flex:none;width:18px;height:18px;color:var(--ss-mut);}
+#view-site-settings .home-section-head p,
+#view-site-settings .ss-section > p{
+  margin:0 0 20px !important;max-width:66ch;font-size:.86rem !important;line-height:1.6;color:var(--ss-mut) !important;
+}
+#view-site-settings .home-section-head p{margin:0 !important;}
+#view-site-settings .ss-section > h3 + p{margin-top:0 !important;}
+#view-site-settings .ss-section > h3:not(:has(+ p)){margin-bottom:18px !important;}
+#view-site-settings .home-section-head > div:last-child:not(:first-child){padding-top:2px;}
+
+/* maydonlar */
+#view-site-settings .field{display:flex;flex-direction:column;gap:8px;margin:0 0 18px !important;font-size:.86rem;font-weight:600;color:var(--ss-ink);}
+#view-site-settings .field:last-child{margin-bottom:0 !important;}
+#view-site-settings .field > span{line-height:1.4;}
+#view-site-settings .field > span > span{display:block;margin-top:3px;font-size:.8rem;font-weight:400 !important;line-height:1.5;color:var(--ss-mut) !important;}
+#view-site-settings .field > span > b{font-weight:700;}
+#view-site-settings input:is([type=text],[type=url],[type=email],[type=number],[type=password]),
+#view-site-settings textarea,
+#view-site-settings select{
+  width:100%;max-width:none !important;box-sizing:border-box;height:42px;padding:0 14px;
+  border:1px solid var(--ss-line);border-radius:10px;background:var(--ss-surface);color:var(--ss-ink);
+  font:inherit;font-size:.92rem;font-weight:500;box-shadow:none;transition:border-color .15s,box-shadow .15s;
+}
+#view-site-settings textarea{height:auto;min-height:88px;padding:10px 14px;line-height:1.5;resize:vertical;}
+#view-site-settings select{padding-right:34px;cursor:pointer;}
+#view-site-settings input::placeholder,#view-site-settings textarea::placeholder{color:var(--ss-mut);opacity:.7;font-weight:400;}
+#view-site-settings input:is([type=text],[type=url],[type=email],[type=number],[type=password]):hover,
+#view-site-settings textarea:hover,#view-site-settings select:hover{border-color:color-mix(in srgb,var(--ss-ink) 28%,var(--ss-line));}
+#view-site-settings input:is([type=text],[type=url],[type=email],[type=number],[type=password]):focus,
+#view-site-settings textarea:focus,#view-site-settings select:focus{
+  outline:none;border-color:var(--ss-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--ss-focus) 18%,transparent);
+}
+#view-site-settings code{padding:1px 6px;border-radius:6px;background:var(--ss-soft);font-size:.8em;}
+
+/* ikki ustunli to'rlar */
+#view-site-settings .ss-section div[style*="grid-template-columns"]{gap:0 16px !important;}
+#view-site-settings .ss-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:end;margin-bottom:18px;}
+#view-site-settings .ss-pair > .field{margin:0 !important;}
+
+/* ranglar: kartochka-plitkalar */
+#view-site-settings .ss-colors{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:6px;}
+#view-site-settings .ss-colors > .field{margin:0 !important;padding:14px 16px;border:1px solid var(--ss-line);border-radius:12px;background:var(--ss-soft);gap:12px;justify-content:space-between;}
+#view-site-settings .ss-colors > .field > div{gap:12px !important;}
+#view-site-settings input[type=color]{width:42px !important;height:42px !important;padding:3px !important;border:1px solid var(--ss-line) !important;border-radius:10px !important;background:var(--ss-surface);cursor:pointer;flex:none;}
+#view-site-settings .ss-colors > .field > div > span{font-size:.84rem !important;font-weight:600;letter-spacing:.02em;color:var(--ss-mut) !important;font-family:ui-monospace,SFMono-Regular,Menlo,monospace !important;}
+
+/* belgilash katakchalari (checkbox qatorlari) */
+#view-site-settings .ss-section div:has(> input[type=checkbox]){
+  display:flex;align-items:center;gap:12px !important;margin:0 0 16px !important;padding:12px 14px;
+  border:1px solid var(--ss-line);border-radius:12px;background:var(--ss-soft);font-size:.9rem !important;font-weight:600;
+}
+#view-site-settings input[type=checkbox]{width:18px !important;height:18px !important;accent-color:var(--ss-focus);flex:none;cursor:pointer;}
+
+/* slayderlar */
+#view-site-settings input[type=range]{width:100%;height:22px;margin:4px 0 0 !important;accent-color:var(--ss-focus);cursor:pointer;}
+#view-site-settings #snowControls{gap:24px !important;align-items:start;}
+#view-site-settings #snowControls .field > span > span{display:inline;margin:0 0 0 6px;}
+
+/* gulchambar usullari */
+#view-site-settings .gm-grid{gap:12px;}
+#view-site-settings .gm-opt{padding:14px 16px;border:1px solid var(--ss-line);border-radius:12px;background:var(--ss-surface);gap:4px;transition:border-color .15s,box-shadow .15s,background .15s;}
+#view-site-settings .gm-opt:hover{transform:none;border-color:color-mix(in srgb,var(--ss-ink) 30%,var(--ss-line));}
+#view-site-settings .gm-opt.is-on{border-color:var(--ss-focus);background:color-mix(in srgb,var(--ss-focus) 7%,var(--ss-surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--ss-focus) 16%,transparent);}
+#view-site-settings .gm-opt b{font-size:.9rem;font-weight:700;color:var(--ss-ink);}
+#view-site-settings .gm-opt small{font-size:.78rem;line-height:1.45;color:var(--ss-mut);}
+
+/* holat belgisi */
+#view-site-settings #maintenanceStatusBadge,#view-site-settings #snowStatusBadge{letter-spacing:.05em;font-size:.7rem !important;padding:5px 10px !important;}
+
+/* tugmalar: admin panelning "suyuq metall" uslubi saqlanadi, faqat o'lcham va oraliq tartibga solinadi */
+#view-site-settings .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 22px;font-size:.88rem;line-height:1;white-space:nowrap;}
+#view-site-settings .btn.btn-sm{height:36px;padding:0 18px;font-size:.84rem;}
+#view-site-settings .btn:focus-visible{outline:2px solid var(--ss-focus);outline-offset:3px;}
+/* kartochka ichidagi "Saqlash" qatori */
+#view-site-settings .home-section-card > div[style*="margin-top:14px"]{margin-top:20px !important;padding-top:18px;border-top:1px solid var(--ss-line);gap:14px !important;}
+#view-site-settings .home-section-card > div[style*="margin-top:14px"] span[id$="Status"]{font-size:.84rem !important;}
+
+/* asosiy forma */
+#view-site-settings #siteSettingsForm{display:flex;flex-direction:column;gap:20px;max-width:none !important;padding:0 !important;margin:0;background:none;border:0;box-shadow:none;}
+#view-site-settings #siteSettingsForm hr{display:none;}
+#view-site-settings #siteSettingsForm .form-error{margin:0;}
+#view-site-settings #siteSettingsForm .modal-actions{
+  position:sticky;bottom:16px;z-index:5;display:flex;flex-direction:row-reverse;justify-content:flex-start !important;gap:10px;
+  margin:4px 0 0;padding:12px 14px !important;border:1px solid var(--ss-line);border-radius:14px;
+  background:color-mix(in srgb,var(--ss-surface) 88%,transparent) !important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 12px 32px -14px rgba(16,24,40,.28);
+}
+/* telegram: yuborish joylari */
+#view-site-settings #telegramBotCard div[style*="grid-template-columns:1fr 1fr"]{gap:10px 16px !important;}
+#view-site-settings #telegramBotCard div[style*="border-top:1px dashed"]{margin-top:20px !important;padding-top:20px !important;border-top:1px solid var(--ss-line) !important;}
+
+@media (max-width:720px){
+  #view-site-settings .home-section-card,#view-site-settings .ss-section{padding:18px !important;border-radius:14px !important;}
+  #view-site-settings .home-section-head{flex-direction:column;gap:14px;}
+  #view-site-settings .ss-section div[style*="grid-template-columns:1fr 1fr"],
+  #view-site-settings #telegramBotCard div[style*="grid-template-columns:1fr 1fr"],
+  #view-site-settings .ss-pair{grid-template-columns:1fr !important;}
+  #view-site-settings .ss-colors{grid-template-columns:1fr;}
+  #view-site-settings #siteSettingsForm .modal-actions{flex-direction:column-reverse;}
+  #view-site-settings #siteSettingsForm .modal-actions .btn{width:100%;}
+}
+      </style>
       <div class="admin-header">
         <div>
           <h1>Sayt sozlamalari</h1>
@@ -1868,9 +2003,11 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       <!-- ===== /TELEGRAM BOT CARD ===== -->
 
       <form class="modal-form" id="siteSettingsForm" style="max-width:640px;">
+      <div class="ss-section">
 
         <h3 style="margin-top:0;"><svg class="ic" aria-hidden="true"><use href="#i-palette"></use></svg> Ranglar</h3>
 
+        <div class="ss-pair">
         <div class="field">
           <span>Admin panel orqa foni <span style="font-weight:400; color:var(--gray);">(admin panel va talaba kabinetiga ta’sir qiladi)</span></span>
           <select id="settingAdminBg" class="st-select">
@@ -1887,6 +2024,8 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           </select>
         </div>
 
+        </div>
+        <div class="ss-colors">
         <div class="field">
           <span>Asosiy rang (tugmalar, urg‘u)</span>
           <div style="display:flex; align-items:center; gap:1em;">
@@ -1942,9 +2081,10 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
             <span style="font-family:var(--font-mono); font-size:.85rem; color:var(--gray);" id="settingFooterTextColorLabel">#F7F7F3</span>
           </div>
         </div>
+        </div>
+      </div>
 
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg> Brend</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-tag"></use></svg> Brend</h3>
 
         <label class="field">
           <span>Sayt nomi (brend)</span>
@@ -1960,25 +2100,25 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <span>O‘qituvchi ismi <span style="font-weight:400; color:var(--gray);">(ota-ona panelidagi "O‘qituvchi haqida" bo‘limida ko‘rinadi)</span></span>
           <input type="text" id="settingTeacherName" placeholder="Masalan: Djamshid Aliyev">
         </label>
+      </div>
 
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-gamepad"></use></svg> So‘z o‘yini</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-gamepad"></use></svg> So‘z o‘yini</h3>
         <p style="color:var(--gray); font-size:.85rem; margin:-0.6em 0 1.2em;">Talaba profilining bosh sahifasidagi "So‘z o‘yini" bo‘limini vaqtincha yashirish uchun belgini olib tashlang.</p>
         <div style="display:flex; align-items:center; gap:.7em; font-weight:700; font-size:.85rem;">
           <input type="checkbox" id="settingWordGameEnabled" style="width:19px; height:19px; accent-color: var(--teal); flex:none; cursor:pointer;">
           <label for="settingWordGameEnabled" style="cursor:pointer;">Talabalarga "So‘z o‘yini" bo‘limini ko‘rsatish</label>
         </div>
+      </div>
 
-                <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-compass"></use></svg> Yuqori panel</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-compass"></use></svg> Yuqori panel</h3>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em;">
           <label class="field"><span>"Bosh sahifa" havolasi</span><input type="text" id="settingNavHomeLabel" placeholder="Bosh sahifa"></label>
           <label class="field"><span>Blog havolasi</span><input type="text" id="settingBlogLinkText" placeholder="Djami's Blog"></label>
         </div>
+      </div>
 
-<hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-megaphone"></use></svg> Yugurma yozuv (bosh sahifa, admin, talaba va ota-ona panellarida, eng tepada)</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-megaphone"></use></svg> Yugurma yozuv (bosh sahifa, admin, talaba va ota-ona panellarida, eng tepada)</h3>
         <p style="color:var(--gray); font-size:.85rem; margin:-0.6em 0 1.2em;">Chapdan o‘ngga qarab uzluksiz suzib turadigan yozuv. Matnni o‘chirmasdan ham, pastdagi belgi orqali xohlagan payt yoqib/o‘chirib qo‘yishingiz mumkin.</p>
         <div style="display:flex; align-items:center; gap:.7em; font-weight:700; font-size:.85rem; margin-bottom:1em;">
           <input type="checkbox" id="settingMarqueeEnabled" style="width:19px; height:19px; accent-color: var(--teal); flex:none; cursor:pointer;">
@@ -1988,9 +2128,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <span>Yugurma matni</span>
           <input type="text" id="settingMarqueeText" placeholder="Masalan: Yangi IELTS guruhi 15-avgustdan boshlanadi: joylar cheklangan!">
         </label>
+      </div>
 
-                <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Bosh sahifa: Hero qismi</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Bosh sahifa: Hero qismi</h3>
 
         <label class="field"><span>Sarlavha</span><input type="text" id="settingHeroTitle" placeholder="Ingliz tilini o‘rganishning zamonaviy platformasi"></label>
         <label class="field"><span>Sarlavha ostidagi tavsif</span><textarea id="settingHeroLead" rows="2" placeholder="General English va CEFR kurslari bo‘yicha sifatli darslar, testlar va amaliy mashqlar."></textarea></label>
@@ -2010,8 +2150,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         </label>
         <div id="certificatesEditor"></div>
         <button type="button" class="btn btn-ghost btn-sm" id="addCertificateBtn" style="align-self:flex-start; margin-top:.4em;">+ Sertifikat rasmi qo‘shish</button>
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg> Raqamlar qatori</h3>
+      </div>
+
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-sparkles"></use></svg> Raqamlar qatori</h3>
         <p style="font-size:.85rem; color:var(--gray); margin:0 0 1.2em;">Hero ostidagi 4 ta raqam. Haqiqiy ko‘rsatkichlaringizni yozing.</p>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em;">
@@ -2024,8 +2165,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <label class="field"><span>4-raqam</span><input type="text" id="settingStat4Value" placeholder="B2"></label>
           <label class="field"><span>4-raqam izohi</span><input type="text" id="settingStat4Label" placeholder="CEFR sertifikatini olgan talabalarimiz"></label>
         </div>
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-book-open"></use></svg> Platforma imkoniyatlari</h3>
+      </div>
+
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-book-open"></use></svg> Platforma imkoniyatlari</h3>
         <p style="font-size:.85rem; color:var(--gray); margin:0 0 1.2em;">Bu yerdagi nomlar yuqori panel va footerdagi havolalarda ham o‘zgaradi.</p>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em;">
@@ -2036,8 +2178,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <label class="field"><span>2-kartochka nomi</span><input type="text" id="settingTool2Title" placeholder="Lug'at"></label>
           <label class="field"><span>2-kartochka tavsifi</span><input type="text" id="settingTool2Text" placeholder="Inglizcha-o‘zbekcha so‘zlarni darajalar bo‘yicha o‘rganing va testda sinang."></label>
         </div>
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> Kabinetga kirish kartochkalari</h3>
+      </div>
+
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> Kabinetga kirish kartochkalari</h3>
 
         <label class="field"><span>Bo‘lim sarlavhasi</span><input type="text" id="settingAccessHeading" placeholder="Shaxsiy kabinetingizga kiring"></label>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:1em;">
@@ -2046,8 +2189,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <label class="field"><span>Ota-ona kartochkasi nomi</span><input type="text" id="settingAccessParentTitle" placeholder="Ota-ona"></label>
           <label class="field"><span>Ota-ona kartochkasi tavsifi</span><input type="text" id="settingAccessParentText" placeholder="Farzandingizning davomati va uy vazifalarini kuzating."></label>
         </div>
-<hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-anchor"></use></svg> Footer</h3>
+      </div>
+
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-anchor"></use></svg> Footer</h3>
 
         <label class="field">
           <span>Footer tavsifi <span style="font-weight:400; color:var(--gray);">(logotip ostidagi qisqa matn)</span></span>
@@ -2063,14 +2207,14 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <span>Footer matni</span>
           <input type="text" id="settingFooterCopyright" placeholder="© 2026 Djami Lessons. Barcha huquqlar himoyalangan.">
         </label>
+      </div>
 
-                <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-newspaper"></use></svg> Blog bo‘limi</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-newspaper"></use></svg> Blog bo‘limi</h3>
 
         <label class="field"><span>Blog bo‘limi sarlavhasi</span><input type="text" id="settingBlogHeading" placeholder="Djami's Blog"></label>
+      </div>
 
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-        <h3><svg class="ic" aria-hidden="true"><use href="#i-message"></use></svg> Talabalar fikri</h3>
+      <div class="ss-section">        <h3><svg class="ic" aria-hidden="true"><use href="#i-message"></use></svg> Talabalar fikri</h3>
         <p style="font-size:.85rem; color:var(--gray); margin:0 0 1.2em;">
           Bosh sahifadagi "Talabalar fikri" bo'limini boshqaring. Istalgancha qo'shish va o'chirish mumkin.
         </p>
@@ -2092,9 +2236,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         </div>
 
         <button type="button" class="btn btn-outline btn-sm" id="tslAddBtn" style="margin-top:.4em; align-self:flex-start;">+ Yangi talaba qo'shish</button>
+      </div>
 
-        <hr style="border:none; border-top:1px solid var(--line); margin:2em 0;">
-
+      <div class="ss-section">
         <h3 style="margin-top:0;">O‘qituvchi haqida <span style="font-weight:400; color:var(--gray); font-size:.8rem;">(talaba kabinetida "O‘qituvchi haqida" bo‘limida ko‘rinadi)</span></h3>
 
         <label class="field">
@@ -2122,6 +2266,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           <button type="button" class="btn btn-outline btn-sm" id="tiAddItem" style="margin-top:8px; align-self:flex-start;">+ Ma’lumot qo‘shish</button>
           <p style="margin:6px 0 0; font-size:.78rem; color:var(--gray);">Havola (https://... yoki t.me/...) bosiladigan bo‘ladi, telefon raqam esa qo‘ng‘iroq qilinadigan bo‘ladi. Boshqa yozuvlar oddiy matn bo‘lib chiqadi.</p>
         </div>
+      </div>
 
         <p id="siteSettingsError" class="form-error" role="alert" hidden></p>
 
