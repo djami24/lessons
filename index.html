@@ -1911,5 +1911,50 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   html[data-theme="dark"] body.home-body .hm-stat:nth-child(even){border-left-color:rgba(255,255,255,.12);}
 }
 </style>
+<style id="snowGlobeHero">
+/* Bosh sahifa rasmi o'rnida SnowGlobe (qor shari) */
+.hm-visual.sg-on{background:transparent !important;border-color:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none;}
+.hm-visual.sg-on > img,.hm-visual.sg-on > svg{position:absolute;inset:0;opacity:0;pointer-events:none;}
+.hm-visual .sg-host{position:absolute;inset:0;touch-action:pan-y;}
+.hm-visual .sg-host.is-dragging canvas{cursor:grabbing;}
+.hm-visual .sg-host canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+</style>
+<script>
+(function(){
+  var box=document.querySelector('.hm-visual[data-site-hero-visual]'); if(!box) return;
+  var ctl=null, loading=false, curImg=null, tries=0;
+  function theme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+  function heroSrc(){ var im=box.querySelector('img'); return im&&(im.currentSrc||im.src)||null; }
+  function off(){ if(ctl){ctl.destroy();ctl=null;} var h=box.querySelector('.sg-host'); if(h) h.remove(); box.classList.remove('sg-on'); }
+  function mountNow(){
+    if(!window.SnowGlobe) return;
+    var src=heroSrc();
+    if(ctl && src===curImg) return;
+    if(ctl){ ctl.destroy(); ctl=null; var o=box.querySelector('.sg-host'); if(o) o.remove(); }
+    var host=document.createElement('div'); host.className='sg-host'; box.appendChild(host);
+    curImg=src;
+    ctl=SnowGlobe.mount(host,{ image:src, snowCount:3500, intro:true, theme:theme(), size:0.8 });
+    if(!ctl){ host.remove(); box.classList.remove('sg-on'); return; }   // WebGL2 yo'q — eski rasm qoladi
+    box.classList.add('sg-on');
+  }
+  function load(){
+    if(window.SnowGlobe){ mountNow(); return; }
+    if(loading) return; loading=true;
+    var sc=document.createElement('script'); sc.src='snow-globe.js?v=1'; sc.async=true;
+    sc.onload=function(){ loading=false; mountNow(); }; sc.onerror=function(){ loading=false; };
+    document.head.appendChild(sc);
+  }
+  // Rasm (admin yuklagan) kelishini kutamiz; kelmasa ham shar chiqadi
+  function check(){
+    tries++;
+    if(heroSrc()||tries>12){ (window.requestIdleCallback||function(f){setTimeout(f,50);})(load); if(heroSrc()) return; }
+    if(tries<=12) setTimeout(check,350);
+  }
+  check();
+  // rasm keyinroq almashsa — qayta yig'iladi
+  new MutationObserver(function(){ if(window.SnowGlobe && ctl && heroSrc()!==curImg) mountNow(); }).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  new MutationObserver(function(){ if(ctl) ctl.update({theme:theme()}); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
 </body>
 </html>
