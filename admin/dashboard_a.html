@@ -1910,6 +1910,30 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       </div>
       <!-- ===== /SNOW FX CARD ===== -->
 
+      <!-- ===== SNOW GLOBE CARD ===== -->
+      <div class="home-section-card" id="snowGlobeCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
+        <div class="home-section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">&#128302; Snow globe (qor shari)</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Bosh sahifadagi rasm qor shari (snow globe) ichida ko&lsquo;rinadi. O&lsquo;chirsangiz rasm avvalgi to&lsquo;rtburchak ko&lsquo;rinishiga qaytadi, yoqsangiz yana qor shariga aylanadi. &laquo;Saqlash&raquo; bosilgach darrov amal qiladi.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:.6em; flex-shrink:0;">
+            <span id="snowGlobeBadge" style="font-size:.78rem; font-weight:700; padding:4px 12px; border-radius:20px; background:rgba(46,111,110,.14); color:#2e6f6e;">YOQILGAN</span>
+            <label style="display:inline-flex; align-items:center; cursor:pointer;" title="Snow globe ni yoqish/o&lsquo;chirish">
+              <input type="checkbox" id="snowGlobeToggle" checked style="width:0;height:0;opacity:0;position:absolute;">
+              <span id="snowGlobeTrack" style="display:inline-block; width:48px; height:26px; border-radius:13px; background:var(--teal,#2e6f6e); position:relative; transition:background .25s; flex-shrink:0;">
+                <span id="snowGlobeThumb" style="display:block; width:20px; height:20px; border-radius:50%; background:#fff; position:absolute; top:3px; left:3px; transform:translateX(22px); transition:transform .25s; box-shadow:0 1px 4px rgba(0,0,0,.3);"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; gap:.7em; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-amber btn-sm" id="snowGlobeSaveBtn">Saqlash</button>
+          <span id="snowGlobeStatus" style="font-size:.82rem; color:var(--gray); min-height:1.2em;"></span>
+        </div>
+      </div>
+      <!-- ===== /SNOW GLOBE CARD ===== -->
+
       <!-- ===== GARLAND MODE CARD ===== -->
       <style>
         .gm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
@@ -8481,6 +8505,46 @@ async function notifyAbsentStudent(student, dateStr, note){
   if(nav) nav.addEventListener('click', load);
 })();
 // ===== /SNOW FX SETTINGS =====
+
+// ===== SNOW GLOBE SETTINGS =====
+(function(){
+  const toggle = document.getElementById('snowGlobeToggle');
+  if(!toggle) return;
+  const track = document.getElementById('snowGlobeTrack'), thumb = document.getElementById('snowGlobeThumb');
+  const badge = document.getElementById('snowGlobeBadge'), saveBtn = document.getElementById('snowGlobeSaveBtn');
+  const status = document.getElementById('snowGlobeStatus');
+  function ui(on){
+    track.style.background = on ? 'var(--teal,#2e6f6e)' : '#ccc';
+    thumb.style.transform = on ? 'translateX(22px)' : 'translateX(0)';
+    badge.textContent = on ? 'YOQILGAN' : "O'CHIRILGAN";
+    badge.style.background = on ? 'rgba(46,111,110,.14)' : 'rgba(200,200,200,.2)';
+    badge.style.color = on ? '#2e6f6e' : 'var(--gray)';
+  }
+  toggle.addEventListener('change', () => ui(toggle.checked));
+  async function load(){
+    try{
+      const d = await db.collection('settings').doc('site').get();
+      const x = d.exists ? d.data() : {};
+      toggle.checked = x.snowGlobeEnabled !== false;      // standart: yoqilgan
+    }catch(e){ toggle.checked = true; }
+    ui(toggle.checked);
+  }
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; status.textContent = 'Saqlanmoqda…'; status.style.color = 'var(--gray)';
+    try{
+      await db.collection('settings').doc('site').set({ snowGlobeEnabled: toggle.checked }, { merge: true });
+      status.textContent = toggle.checked ? 'Saqlandi: snow globe yoqilgan.' : "Saqlandi: snow globe o'chirilgan (eski to'rtburchak ko'rinish).";
+      status.style.color = '#2e6f6e';
+      setTimeout(() => { status.textContent = ''; }, 4000);
+    }catch(err){
+      status.textContent = "Saqlashda xatolik. Qayta urinib ko'ring."; status.style.color = '#c0392b';
+    }finally{ saveBtn.disabled = false; }
+  });
+  load();
+  const nav = document.getElementById('navSiteSettings');
+  if(nav) nav.addEventListener('click', load);
+})();
+// ===== /SNOW GLOBE SETTINGS =====
 
 // ===== GARLAND MODE SETTINGS =====
 (function(){
