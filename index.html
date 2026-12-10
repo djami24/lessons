@@ -1879,7 +1879,7 @@ html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:n
       if(typeof db==='undefined'||!db) return;
       db.collection('settings').doc('site').get().then(function(snap){
         var d=snap.exists?snap.data():{};
-        var c={homeBg:d.homeBg||'glass',knitColor:d.knitColor,knitAccent:d.knitAccent,knitColorDark:d.knitColorDark,knitAccentDark:d.knitAccentDark,knitPattern:d.knitPattern};
+        var c={homeBg:(d.homeBg==='knit'||d.adminBgMode==='knit')?'knit':'glass',knitColor:d.knitColor,knitAccent:d.knitAccent,knitColorDark:d.knitColorDark,knitAccentDark:d.knitAccentDark,knitPattern:d.knitPattern};
         try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}
         apply(c);
       }).catch(function(){});
