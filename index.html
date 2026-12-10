@@ -1832,7 +1832,7 @@ html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:n
 </style>
 <script>
 (function(){
-  var KEY='djami-homebg', ctl=null, loading=false, cfg=null;
+  var KEY='djami-homebg', ctl=null, loading=false, cfg=null, failN=0;
   var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function isDark(){return document.documentElement.getAttribute('data-theme')==='dark';}
   function colors(){
@@ -1855,7 +1855,7 @@ html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:n
     ctl=KnitBg.mount(host,{
       color:c.color, accentColor:c.accentColor,
       pattern:cfg.knitPattern||'snow', intro:false, still:true, maxScale:1, maxPixels:7e5,
-      onFail:function(){ off(); }
+      onFail:function(){ if(ctl){ try{ctl.destroy();}catch(e){} ctl=null; } if(++failN<=2) setTimeout(mountNow,700); else off(); }
     });
     if(!ctl){ off(); return; }          // WebGL2 yo'q — eski fonda qoladi
     document.documentElement.classList.add('knit-on');
@@ -1921,38 +1921,43 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
 </style>
 <script>
 (function(){
-  var box=document.querySelector('.hm-visual[data-site-hero-visual]'); if(!box) return;
-  var ctl=null, loading=false, curImg=null, tries=0;
+  var ctl=null, loading=false, curImg=null, tries=0, pend=0;
+  function q(){ return document.querySelector('.hm-visual[data-site-hero-visual]'); }
   function theme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
-  function heroSrc(){ var im=box.querySelector('img'); return im&&(im.currentSrc||im.src)||null; }
-  function off(){ if(ctl){ctl.destroy();ctl=null;} var h=box.querySelector('.sg-host'); if(h) h.remove(); box.classList.remove('sg-on'); }
+  function heroSrc(box){ var im=box&&box.querySelector('img'); return im&&(im.currentSrc||im.src)||null; }
+  function teardown(){ if(ctl){ try{ctl.destroy();}catch(e){} ctl=null; } }
   function mountNow(){
-    if(!window.SnowGlobe) return;
-    var src=heroSrc();
-    if(ctl && src===curImg) return;
-    if(ctl){ ctl.destroy(); ctl=null; var o=box.querySelector('.sg-host'); if(o) o.remove(); }
-    var host=document.createElement('div'); host.className='sg-host'; box.appendChild(host);
+    var box=q(); if(!box||!window.SnowGlobe) return;
+    var src=heroSrc(box), host=box.querySelector('.sg-host');
+    // hammasi joyida bo'lsa — hech narsa qilmaymiz
+    if(ctl && host && box.classList.contains('sg-on') && src===curImg) return;
+    // sayt sozlamalari skripti bloknii qayta chizgan bo'lishi mumkin — qaytadan yig'amiz
+    teardown(); if(host) host.remove();
+    host=document.createElement('div'); host.className='sg-host'; box.appendChild(host);
     curImg=src;
-    ctl=SnowGlobe.mount(host,{ image:src, snowCount:3500, intro:true, theme:theme(), size:0.8 });
+    try{ ctl=SnowGlobe.mount(host,{ image:src, snowCount:3500, intro:true, theme:theme(), size:0.8 }); }
+    catch(e){ ctl=null; try{console.warn('SnowGlobe:',e);}catch(x){} }
     if(!ctl){ host.remove(); box.classList.remove('sg-on'); return; }   // WebGL2 yo'q — eski rasm qoladi
     box.classList.add('sg-on');
   }
   function load(){
     if(window.SnowGlobe){ mountNow(); return; }
     if(loading) return; loading=true;
-    var sc=document.createElement('script'); sc.src='snow-globe.js?v=1'; sc.async=true;
-    sc.onload=function(){ loading=false; mountNow(); }; sc.onerror=function(){ loading=false; };
+    var sc=document.createElement('script'); sc.src='snow-globe.js?v=2'; sc.async=true;
+    sc.onload=function(){ loading=false; mountNow(); };
+    sc.onerror=function(){ loading=false; try{console.warn('snow-globe.js topilmadi (index.html yonida bo\u2018lishi kerak)');}catch(e){} };
     document.head.appendChild(sc);
   }
-  // Rasm (admin yuklagan) kelishini kutamiz; kelmasa ham shar chiqadi
   function check(){
     tries++;
-    if(heroSrc()||tries>12){ (window.requestIdleCallback||function(f){setTimeout(f,50);})(load); if(heroSrc()) return; }
+    var box=q();
+    if(heroSrc(box)||tries>12){ (window.requestIdleCallback||function(f){setTimeout(f,50);})(load); if(heroSrc(box)) return; }
     if(tries<=12) setTimeout(check,350);
   }
   check();
-  // rasm keyinroq almashsa — qayta yig'iladi
-  new MutationObserver(function(){ if(window.SnowGlobe && ctl && heroSrc()!==curImg) mountNow(); }).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  // Rasm keyin kelsa/almashsa yoki blok qayta chizilsa — kuzatamiz (debounce)
+  new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){ if(window.SnowGlobe) mountNow(); },250); })
+    .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
   new MutationObserver(function(){ if(ctl) ctl.update({theme:theme()}); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script>
