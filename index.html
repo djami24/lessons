@@ -1824,5 +1824,71 @@ void main() {
   sync();
 })();
 </script>
+<style id="knitHomeBg">
+/* Knit (to'qilgan mato) orqa foni — admin "Sayt sozlamalari" da tanlansa yoqiladi */
+#knitBgHost{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#b4c7f8;}
+html[data-theme="dark"] #knitBgHost{background:#1b2740;}
+html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:none !important;}
+</style>
+<script>
+(function(){
+  var KEY='djami-homebg', ctl=null, loading=false, cfg=null;
+  var reduce=false; try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  function isDark(){return document.documentElement.getAttribute('data-theme')==='dark';}
+  function colors(){
+    var d=isDark();
+    return {
+      color: d ? (cfg.knitColorDark||'#2a3a63') : (cfg.knitColor||'#b4c7f8'),
+      accentColor: d ? (cfg.knitAccentDark||'#8aa4e8') : (cfg.knitAccent||'#ffffff')
+    };
+  }
+  function off(){
+    document.documentElement.classList.remove('knit-on');
+    if(ctl){ try{ctl.destroy();}catch(e){} ctl=null; }
+    var h=document.getElementById('knitBgHost'); if(h) h.remove();
+  }
+  function mountNow(){
+    if(ctl||!window.KnitBg||!cfg||cfg.homeBg!=='knit') return;
+    var host=document.getElementById('knitBgHost');
+    if(!host){ host=document.createElement('div'); host.id='knitBgHost'; document.body.insertBefore(host,document.body.firstChild); }
+    var c=colors();
+    ctl=KnitBg.mount(host,{
+      color:c.color, accentColor:c.accentColor,
+      pattern:cfg.knitPattern||'snow', intro:!reduce,
+      onFail:function(){ off(); }
+    });
+    if(!ctl){ off(); return; }          // WebGL2 yo'q — eski fonda qoladi
+    document.documentElement.classList.add('knit-on');
+  }
+  function apply(c){
+    cfg=c||{};
+    if(cfg.homeBg!=='knit'){ off(); return; }
+    if(ctl){ ctl.update(Object.assign({pattern:cfg.knitPattern||'snow'},colors())); return; }
+    if(window.KnitBg){ mountNow(); return; }
+    if(loading) return; loading=true;
+    var sc=document.createElement('script'); sc.src='knit-bg.js?v=1'; sc.async=true;
+    sc.onload=function(){ loading=false; mountNow(); };
+    sc.onerror=function(){ loading=false; };
+    document.head.appendChild(sc);
+  }
+  // 1) oxirgi saqlangan tanlov (miltillamasin)
+  try{ var cached=JSON.parse(localStorage.getItem(KEY)||'null'); if(cached) apply(cached); }catch(e){}
+  // 2) Firestore: settings/site — admin tanlovi
+  function fetchCfg(){
+    try{
+      if(typeof db==='undefined'||!db) return;
+      db.collection('settings').doc('site').get().then(function(snap){
+        var d=snap.exists?snap.data():{};
+        var c={homeBg:d.homeBg||'glass',knitColor:d.knitColor,knitAccent:d.knitAccent,knitColorDark:d.knitColorDark,knitAccentDark:d.knitAccentDark,knitPattern:d.knitPattern};
+        try{localStorage.setItem(KEY,JSON.stringify(c));}catch(e){}
+        apply(c);
+      }).catch(function(){});
+    }catch(e){}
+  }
+  fetchCfg();
+  // tungi/kunduzgi rejim almashganda Knit ranglari ham almashadi
+  new MutationObserver(function(){ if(ctl&&cfg) ctl.update(colors()); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
 </body>
 </html>
