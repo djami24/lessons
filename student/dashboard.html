@@ -2743,6 +2743,11 @@ async function enterDashboard(){
   applyAvatars();
   document.getElementById('appShell').hidden = false;
   startIndReminder();
+  // Login qilib kirilganda konfetti (sahifa yangilanganda emas)
+  try{
+    const nav = performance.getEntriesByType('navigation')[0];
+    if(!(nav && nav.type === 'reload') && typeof window.fireProfileConfetti === 'function') window.fireProfileConfetti();
+  }catch(e){}
 
   // Profil kartochkasini to'ldirish (yangi dizayn uchun)
   const homeNameEl = document.getElementById('homeStudentName');
