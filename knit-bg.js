@@ -547,6 +547,7 @@ var DEFAULTS = {
   color: '#b4c7f8', accentColor: '#ffffff', pattern: 'snow',
   stitchSize: 22, tilt: 32, blur: 0.6, lightAngle: 125, sheen: 0.6, fuzz: 0.6, folds: 0.6,
   grain: 0.05, bloom: 0.35, speed: 0.5, cursorFocus: true, cursorPress: 0.35, intro: true,
+  still: false,       // true — animatsiyasiz, faqat bitta kadr (juda yengil)
   fps: 30,            // kadrlar tezligi chegarasi (fon uchun 30 yetarli, GPU'ni tejaydi)
   maxScale: 1.25,     // piksel zichligi chegarasi
   maxPixels: 1.4e6,   // canvas maksimal piksel soni (katta ekranda sifat avtomatik pasayadi)
@@ -795,7 +796,8 @@ function mount(host, options) {
     focus.y += (focus.ty - focus.y) * (1 - Math.exp(-dt * 2.6));
     draw();
     // "Harakatni kamaytirish" yoqilgan qurilmada animatsiya yo'q: bitta kadr chiziladi
-    if (!reduce) raf = requestAnimationFrame(loop);
+    // live.still: bitta kadr chiziladi (admin/kabinetda qotmasligi uchun); yangilanganda qayta chiziladi
+    if (!reduce && !live.still) raf = requestAnimationFrame(loop);
   }
   function start() {
     if (dead || raf || !visible || document.hidden) return;
