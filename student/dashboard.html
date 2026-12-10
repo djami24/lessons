@@ -9838,14 +9838,14 @@ void main() {
     var h = document.getElementById('adminKnitBg');
     if (knit || !h || !window.KnitBg || !document.documentElement.classList.contains('admin-bg-knit')) return;
     var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    knit = KnitBg.mount(h, Object.assign({ pattern: 'snow', intro: !reduce,
+    knit = KnitBg.mount(h, Object.assign({ pattern: 'snow', intro: false, still: true, maxScale: 1, maxPixels: 7e5,
       onFail: function () { knitStop(); document.documentElement.classList.remove('admin-bg-knit'); } }, knitLook()));
     if (!knit) document.documentElement.classList.remove('admin-bg-knit'); // WebGL2 yo'q — shisha fonga qaytadi
   }
   function knitStart() {
     if (window.KnitBg) { knitMount(); return; }
     if (knitLoading) return; knitLoading = true;
-    var sc = document.createElement('script'); sc.src = '../knit-bg.js?v=1'; sc.async = true;
+    var sc = document.createElement('script'); sc.src = '../knit-bg.js?v=2'; sc.async = true;
     sc.onload = function () { knitLoading = false; knitMount(); };
     sc.onerror = function () { knitLoading = false; document.documentElement.classList.remove('admin-bg-knit'); };
     document.head.appendChild(sc);
