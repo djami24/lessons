@@ -1854,7 +1854,7 @@ html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:n
     var c=colors();
     ctl=KnitBg.mount(host,{
       color:c.color, accentColor:c.accentColor,
-      pattern:cfg.knitPattern||'snow', intro:!reduce,
+      pattern:cfg.knitPattern||'snow', intro:false, still:reduce, fps:24, maxScale:1, maxPixels:9e5,
       onFail:function(){ off(); }
     });
     if(!ctl){ off(); return; }          // WebGL2 yo'q — eski fonda qoladi
@@ -1866,7 +1866,7 @@ html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:n
     if(ctl){ ctl.update(Object.assign({pattern:cfg.knitPattern||'snow'},colors())); return; }
     if(window.KnitBg){ mountNow(); return; }
     if(loading) return; loading=true;
-    var sc=document.createElement('script'); sc.src='knit-bg.js?v=1'; sc.async=true;
+    var sc=document.createElement('script'); sc.src='knit-bg.js?v=2'; sc.async=true;
     sc.onload=function(){ loading=false; mountNow(); };
     sc.onerror=function(){ loading=false; };
     document.head.appendChild(sc);
