@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("efAdminBgMode")==="plain")document.documentElement.classList.add("admin-bg-plain");}catch(e){}</script>
+<script>try{var __m=localStorage.getItem("efAdminBgMode");if(__m==="plain")document.documentElement.classList.add("admin-bg-plain");else if(__m==="knit")document.documentElement.classList.add("admin-bg-knit");}catch(e){}</script>
 <link rel="stylesheet" href="../style.css">
 <style>
   /* Keep the "Test natijasi" and "So'nggi uy vazifasi" cards aligned to
@@ -9293,10 +9293,18 @@ html.admin-bg-plain body.admin-theme.dark{ background:transparent !important; --
 html.admin-bg-plain:has(body.admin-theme.dark){ background:#000000 !important; }
 html.admin-bg-plain body.admin-theme::before{ display:none !important; }
 html.admin-bg-plain body.admin-theme.dark .loading-screen{ background:#000000 !important; }
+#adminKnitBg{ position:fixed; inset:0; z-index:-1; pointer-events:none; display:none; overflow:hidden; background:#b4c7f8; }
+html.admin-bg-knit #adminKnitBg{ display:block; }
+html.admin-bg-knit:has(body.dark) #adminKnitBg{ background:#1b2740; }
+html.admin-bg-knit body.admin-theme, html.admin-bg-knit body.admin-theme.dark{ background:transparent !important; }
+html.admin-bg-knit body.admin-theme::before{ display:none !important; }
+html.admin-bg-knit body.admin-theme .loading-screen{ background:#b4c7f8 !important; }
+html.admin-bg-knit:has(body.dark) body.admin-theme .loading-screen{ background:#1b2740 !important; }
 #adminCursorGrid{ position:fixed; inset:0; z-index:-1; pointer-events:none; display:none; }
 html.admin-bg-plain #adminCursorGrid{ display:block; }
 </style>
 <div id="adminCursorGrid" aria-hidden="true"></div>
+<div id="adminKnitBg" aria-hidden="true"></div>
 <script>
 /* CursorGrid (React Bits, oddiy JS varianti) */
 (function (global) {
@@ -9820,17 +9828,42 @@ void main() {
   }
   function stop() { if (grid) { grid.destroy(); grid = null; } }
   // mode: 'plain' (oq/qora + katak) yoki 'glass' (hozirgi shisha uslubi)
+  // mode: 'plain' | 'knit' (to'qilgan mato, WebGL2) | 'glass'
+  var knit = null, knitLoading = false;
+  function knitLook() {
+    return dark() ? { color: '#2a3a63', accentColor: '#8aa4e8' } : { color: '#b4c7f8', accentColor: '#ffffff' };
+  }
+  function knitStop() { if (knit) { try { knit.destroy(); } catch (e) {} knit = null; } }
+  function knitMount() {
+    var h = document.getElementById('adminKnitBg');
+    if (knit || !h || !window.KnitBg || !document.documentElement.classList.contains('admin-bg-knit')) return;
+    var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    knit = KnitBg.mount(h, Object.assign({ pattern: 'snow', intro: !reduce,
+      onFail: function () { knitStop(); document.documentElement.classList.remove('admin-bg-knit'); } }, knitLook()));
+    if (!knit) document.documentElement.classList.remove('admin-bg-knit'); // WebGL2 yo'q — shisha fonga qaytadi
+  }
+  function knitStart() {
+    if (window.KnitBg) { knitMount(); return; }
+    if (knitLoading) return; knitLoading = true;
+    var sc = document.createElement('script'); sc.src = '../knit-bg.js?v=1'; sc.async = true;
+    sc.onload = function () { knitLoading = false; knitMount(); };
+    sc.onerror = function () { knitLoading = false; document.documentElement.classList.remove('admin-bg-knit'); };
+    document.head.appendChild(sc);
+  }
   window.setAdminBgMode = function (mode) {
-    var plain = mode === 'plain';
+    var plain = mode === 'plain', isKnit = mode === 'knit';
     document.documentElement.classList.toggle('admin-bg-plain', plain);
-    try { localStorage.setItem('efAdminBgMode', plain ? 'plain' : 'glass'); } catch (e) {}
+    document.documentElement.classList.toggle('admin-bg-knit', isKnit);
+    try { localStorage.setItem('efAdminBgMode', plain ? 'plain' : (isKnit ? 'knit' : 'glass')); } catch (e) {}
     if (plain) start(); else stop();
+    if (isKnit) knitStart(); else knitStop();
   };
   window.addEventListener('resize', function () { if (grid) grid.update(look()); });
-  new MutationObserver(function () { if (grid) grid.update(look()); })
+  new MutationObserver(function () { if (grid) grid.update(look()); if (knit) knit.update(knitLook()); })
     .observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // Sahifa ochilganda saqlangan rejimni qo'llaymiz (Firestore javobi kelgach yangilanadi)
   if (document.documentElement.classList.contains('admin-bg-plain')) start();
+  if (document.documentElement.classList.contains('admin-bg-knit')) knitStart();
 })();
 </script>
 <!-- ===== /Admin fon rejimi ===== -->
