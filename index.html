@@ -1854,7 +1854,7 @@ html.knit-on body.home-body::before,html.knit-on body.home-body::after{display:n
     var c=colors();
     ctl=KnitBg.mount(host,{
       color:c.color, accentColor:c.accentColor,
-      pattern:cfg.knitPattern||'snow', intro:false, still:reduce, fps:24, maxScale:1, maxPixels:9e5,
+      pattern:cfg.knitPattern||'snow', intro:false, still:true, maxScale:1, maxPixels:7e5,
       onFail:function(){ off(); }
     });
     if(!ctl){ off(); return; }          // WebGL2 yo'q — eski fonda qoladi
