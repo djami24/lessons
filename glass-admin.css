@@ -178,3 +178,55 @@ html body.admin-theme.dark .admin-sidebar .admin-nav a.active{
   background:#191c24; border-color:#262a31; border-left-color:#7b95ff; color:#9db4ff;
 }
 html body.admin-theme.dark .admin-sidebar .admin-nav .admin-nav-sub a:hover{ background:#1d2026; }
+
+/* ============================================================
+   FAOLLIK JURNALI — o'qilishi (naqshli "knit" fon ustida)
+   Jadval shaffof edi, fon naqshi yozuvlar orasidan ko'rinib turardi.
+   Endi jadval, sarlavha va filtrlar xira (shisha) panel ustida turadi.
+   ============================================================ */
+
+/* --- Jadval paneli --- */
+html body.admin-theme:not(.dark) .actlog-table-wrap{
+  background:rgba(255,255,255,.82) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.9); border-radius:16px; padding:6px 10px;
+  box-shadow:0 12px 32px -14px rgba(20,33,61,.25), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html body.admin-theme.dark .actlog-table-wrap{
+  background:rgba(14,19,32,.80) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%);
+  border:1px solid rgba(255,255,255,.10); border-radius:16px; padding:6px 10px;
+  box-shadow:0 12px 32px -14px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html body.admin-theme .actlog-table{ background:transparent !important; }
+html body.admin-theme.dark .actlog-table td{ color:#eef1fa; border-bottom-color:rgba(255,255,255,.09); }
+html body.admin-theme.dark .actlog-table th{ color:#aeb8d0; border-bottom-color:rgba(255,255,255,.16); }
+html body.admin-theme.dark .actlog-time,
+html body.admin-theme.dark .actlog-table td [style*="gray"]{ color:#b4bdd3 !important; }
+html body.admin-theme .actlog-table tr:hover td{ background:rgba(47,111,237,.10) !important; }
+
+/* --- Sarlavha (h1 + izoh) va "Jami" qatori: panel + soya --- */
+html body.admin-theme #view-activity-log .oj-header{
+  padding:.9em 1.1em; border-radius:16px; margin-bottom:14px;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+}
+html body.admin-theme:not(.dark) #view-activity-log .oj-header{
+  background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.85);
+}
+html body.admin-theme.dark #view-activity-log .oj-header{
+  background:rgba(14,19,32,.72); border:1px solid rgba(255,255,255,.10);
+}
+html body.admin-theme.dark #view-activity-log .oj-header p{ color:#c5cde0 !important; }
+html body.admin-theme #actlogStatusLine{
+  display:inline-block; padding:.3em .8em; border-radius:999px;
+}
+html body.admin-theme:not(.dark) #actlogStatusLine{ background:rgba(255,255,255,.75); }
+html body.admin-theme.dark #actlogStatusLine{ background:rgba(14,19,32,.78); color:#c5cde0 !important; }
+
+/* --- Belgilar (Rol / Harakat): qorong'i rejimda och rang + zich fon --- */
+html body.admin-theme.dark .actlog-role-student{ background:rgba(79,134,255,.22); color:#a9c4ff; }
+html body.admin-theme.dark .actlog-role-parent { background:rgba(45,200,140,.22); color:#7ff0c0; }
+html body.admin-theme.dark .actlog-role-guest  { background:rgba(160,170,190,.22); color:#d5dbe8; }
+html body.admin-theme.dark .actlog-action-login   { background:rgba(150,120,255,.24); color:#cbbcff; }
+html body.admin-theme.dark .actlog-action-register{ background:rgba(255,166,77,.24);  color:#ffcf9b; }
+html body.admin-theme.dark .actlog-action-visit   { background:rgba(40,210,190,.22);  color:#8ff3e4; }
