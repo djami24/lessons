@@ -1926,7 +1926,19 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   function theme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
   function heroSrc(box){ var im=box&&box.querySelector('img'); return im&&(im.currentSrc||im.src)||null; }
   function teardown(){ if(ctl){ try{ctl.destroy();}catch(e){} ctl=null; } }
+  // Admin panel (Sayt sozlamalari) da "Snow globe" o'chirilgan bo'lsa — eski to'rtburchak rasm qoladi
+  function enabled(){
+    try{ if(window.__siteSettings && window.__siteSettings.snowGlobeEnabled===false) return false; }catch(e){}
+    return true;
+  }
+  function turnOff(){
+    teardown();
+    var box=q(); if(!box) return;
+    var host=box.querySelector('.sg-host'); if(host) host.remove();
+    box.classList.remove('sg-on'); curImg=null;
+  }
   function mountNow(){
+    if(!enabled()){ turnOff(); return; }
     var box=q(); if(!box||!window.SnowGlobe) return;
     var src=heroSrc(box), host=box.querySelector('.sg-host');
     // hammasi joyida bo'lsa — hech narsa qilmaymiz
@@ -1941,6 +1953,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     box.classList.add('sg-on');
   }
   function load(){
+    if(!enabled()){ turnOff(); return; }
     if(window.SnowGlobe){ mountNow(); return; }
     if(loading) return; loading=true;
     var sc=document.createElement('script'); sc.src='snow-globe.js?v=2'; sc.async=true;
@@ -1958,6 +1971,8 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   // Rasm keyin kelsa/almashsa yoki blok qayta chizilsa — kuzatamiz (debounce)
   new MutationObserver(function(){ clearTimeout(pend); pend=setTimeout(function(){ if(window.SnowGlobe) mountNow(); },250); })
     .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  // Sozlamalar (Firestore / kesh) kelganda yoki admin o'zgartirganda — darrov yoqish/o'chirish
+  window.addEventListener('siteSettingsApplied',function(){ if(enabled()) load(); else turnOff(); });
   new MutationObserver(function(){ if(ctl) ctl.update({theme:theme()}); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script>
