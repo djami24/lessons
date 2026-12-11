@@ -20132,6 +20132,61 @@ html.admin-bg-knit:has(body.dark) body.admin-theme .loading-screen{ background:#
 #adminCursorGrid{ position:fixed; inset:0; z-index:-1; pointer-events:none; display:none; }
 html.admin-bg-plain #adminCursorGrid{ display:block; }
 </style>
+<style id="adminKnitReadable">
+/* "Knit" fon rejimida o'qilishi: mato naqshi yozuvlar orasidan ko'rinmasligi uchun kartalar, qatorlar va sarlavhalar zichroq (deyarli to'liq) fon ustida turadi.
+   Faqat html.admin-bg-knit bo'lganda ishlaydi; shisha va oddiy rejimlarga ta'sir qilmaydi. */
+html.admin-bg-knit body.admin-theme:not(.dark) :is(
+  .profile-card,.stat-card,.table-wrap,.blog-admin-card,.home-section-card,.home-lesson-card,.home-mini-card,
+  .today-hw-card,.today-hw-stat,.today-assign-card,.gb-stats-box,.gb-group-folder,.chat-panel,
+  .oj-group-card,.oj-student-card,.oj-stat-card,.oj-form-card,.oj-entry-card,.oj-left-card,.oj-gh-bar,
+  .st-kpi,.st-card,.st-panel,.rm-group-card,.lesson-detail-box,.folder-body,.home-features-box,
+  .lhw-form,.lhw-overall-card,.lhw-lb-panel,.lhw-admin-row,.lhw-admin-detail,
+  .student-row,.lesson-row,.oj-student-row,.kd-row,.rm-mock-row,.comment-admin-item,.placement-level-row
+){
+  background:rgba(255,255,255,.93) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
+  border-color:rgba(255,255,255,.95) !important;
+  box-shadow:0 10px 28px -14px rgba(20,33,61,.32) !important;
+}
+html.admin-bg-knit body.admin-theme.dark :is(
+  .profile-card,.stat-card,.table-wrap,.blog-admin-card,.home-section-card,.home-lesson-card,.home-mini-card,
+  .today-hw-card,.today-hw-stat,.today-assign-card,.gb-stats-box,.gb-group-folder,.chat-panel,
+  .oj-group-card,.oj-student-card,.oj-stat-card,.oj-form-card,.oj-entry-card,.oj-left-card,.oj-gh-bar,
+  .st-kpi,.st-card,.st-panel,.rm-group-card,.lesson-detail-box,.folder-body,.home-features-box,
+  .lhw-form,.lhw-overall-card,.lhw-lb-panel,.lhw-admin-row,.lhw-admin-detail,
+  .student-row,.lesson-row,.oj-student-row,.kd-row,.rm-mock-row,.comment-admin-item,.placement-level-row
+){
+  background:rgba(13,19,34,.92) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);
+  border-color:rgba(255,255,255,.12) !important;
+  box-shadow:0 10px 28px -14px rgba(0,0,0,.7) !important;
+}
+/* jadval sarlavhalari */
+html.admin-bg-knit body.admin-theme:not(.dark) table.data-table th{background:rgba(238,242,252,.96) !important;}
+html.admin-bg-knit body.admin-theme.dark table.data-table th{background:rgba(20,28,48,.96) !important;}
+
+/* Naqsh ustida to'g'ridan-to'g'ri turgan sarlavha / izoh / belgilar qatori: o'zining zich paneli bilan */
+html.admin-bg-knit body.admin-theme :is(.admin-header,.oj-header,.oj-gh-top,#view-oquv-students > p,#actlogStatusLine,.oj-schedule-banner:not([hidden])){
+  box-sizing:border-box;padding:12px 16px;border-radius:14px;
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+}
+html.admin-bg-knit body.admin-theme:not(.dark) :is(.admin-header,.oj-header,.oj-gh-top,#view-oquv-students > p,#actlogStatusLine){
+  background:rgba(255,255,255,.93);border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 22px -14px rgba(20,33,61,.3);color:#2a3550;
+}
+html.admin-bg-knit body.admin-theme.dark :is(.admin-header,.oj-header,.oj-gh-top,#view-oquv-students > p,#actlogStatusLine){
+  background:rgba(13,19,34,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 22px -14px rgba(0,0,0,.7);color:#c9d1e6 !important;
+}
+html.admin-bg-knit body.admin-theme #view-oquv-students > p{display:block;margin:0 0 14px !important;line-height:1.5;}
+html.admin-bg-knit body.admin-theme #view-oquv-students > p strong{font-weight:700;}
+html.admin-bg-knit body.admin-theme .oj-gh-top{margin-bottom:12px;}
+html.admin-bg-knit body.admin-theme .oj-gh-top .oj-gh-info h1{text-shadow:none;}
+/* guruh sarlavhasi yonidagi kichik belgilar (talaba soni, dars kunlari) */
+html.admin-bg-knit body.admin-theme:not(.dark) .oj-chip{background:#eef2fb;border-color:#d8e0f2;color:#3a4766;}
+html.admin-bg-knit body.admin-theme.dark .oj-chip{background:#1a2338;border-color:#2b364f;color:#c3cde3;}
+/* sarlavha matni (h1) naqsh ustida qolmasin */
+html.admin-bg-knit body.admin-theme .admin-main > section > h1,
+html.admin-bg-knit body.admin-theme .admin-main > section > h2{text-shadow:none;}
+</style>
 <div id="adminCursorGrid" aria-hidden="true"></div>
 <div id="adminKnitBg" aria-hidden="true"></div>
 <script>
