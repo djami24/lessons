@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kursga yozilish uchun ariza, Djami Lessons</title>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon/favicon-32x32.png">
+<link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Talaba kabineti (glass) orqa foni bilan bir xil: yumshoq gradient + rangli dog'lar */
+:root{
+  --blue:#2F6FED; --ink:#14213d; --muted:#5b6472; --danger:#c0392b; --ok:#16a34a;
+  --card:rgba(255,255,255,.62); --card-line:rgba(255,255,255,.85); --field:rgba(255,255,255,.8); --field-line:rgba(20,33,61,.16);
+  --bg:linear-gradient(135deg,#E8F0FF 0%,#F3EEFF 48%,#FFF0E3 100%);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#eef1fa; --muted:#aeb8d0; --danger:#ff8a80; --ok:#4ade80;
+    --card:rgba(23,29,44,.62); --card-line:rgba(255,255,255,.10); --field:rgba(255,255,255,.06); --field-line:rgba(255,255,255,.16);
+    --bg:linear-gradient(135deg,#0c1224 0%,#141a33 50%,#1a1430 100%);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:transparent}
+body{
+  margin:0; min-height:100vh; color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; font-size:16px; line-height:1.5;
+  background:var(--bg) fixed; -webkit-font-smoothing:antialiased;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(520px 420px at 8% 12%,rgba(46,111,237,.26),transparent 70%),
+    radial-gradient(560px 460px at 92% 18%,rgba(155,110,255,.22),transparent 70%),
+    radial-gradient(600px 480px at 80% 90%,rgba(217,142,63,.24),transparent 70%),
+    radial-gradient(480px 400px at 14% 84%,rgba(31,174,122,.16),transparent 70%);
+}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:12px 0 24px}
+.card{
+  background:var(--card); border:1px solid var(--card-line); border-radius:22px; padding:22px 20px;
+  -webkit-backdrop-filter:blur(16px) saturate(170%); backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:0 12px 32px -14px rgba(20,33,61,.20), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.brand i{width:34px;height:34px;border-radius:11px;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+h1{margin:0 0 4px;font-size:1.45rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.lead{margin:0 0 18px;color:var(--muted);font-size:.93rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+label.lb{display:block;margin:0 0 5px;font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.f{margin-bottom:12px}
+input[type=text],input[type=tel]{
+  width:100%; height:46px; padding:0 13px; border-radius:12px; border:1px solid var(--field-line);
+  background:var(--field); color:var(--ink); font:inherit; font-size:1rem; outline:none;
+}
+input:focus-visible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,237,.22)}
+input.bad{border-color:var(--danger)}
+.tel{display:flex;align-items:stretch}
+.tel span{display:inline-flex;align-items:center;padding:0 11px;border:1px solid var(--field-line);border-right:0;border-radius:12px 0 0 12px;background:var(--field);color:var(--muted);font-weight:600}
+.tel input{border-radius:0 12px 12px 0}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lvl{position:relative}
+.lvl input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.lvl div{
+  height:46px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px;border-radius:12px;
+  border:1px solid var(--field-line);background:var(--field);font-weight:600;font-size:.92rem;transition:border-color .15s,background .15s
+}
+.lvl input:checked + div{border:2px solid var(--blue);background:rgba(47,111,237,.12);color:var(--blue)}
+.lvl input:focus-visible + div{box-shadow:0 0 0 3px rgba(47,111,237,.28)}
+.fee{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0;padding:12px 14px;border-radius:12px;background:rgba(217,142,63,.16);color:inherit;font-size:.93rem}
+.fee b{font-size:1.05rem}
+.btn{
+  width:100%;height:50px;border:0;border-radius:13px;background:var(--blue);color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;
+  box-shadow:0 10px 22px -10px rgba(47,111,237,.7);transition:transform .1s,opacity .15s
+}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.6;cursor:default}
+.err{min-height:1.2em;margin:0 0 6px;color:var(--danger);font-size:.85rem;font-weight:600}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.done{text-align:center;padding:14px 4px}
+.done .ok{width:62px;height:62px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:rgba(22,163,74,.16);color:var(--ok);font-size:30px;font-weight:800}
+.done h1{font-size:1.3rem}
+.note{margin-top:14px;font-size:.78rem;color:var(--muted);text-align:center}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="formCard">
+    <div class="brand"><i>D</i> Djami Lessons</div>
+    <div id="badLink" hidden>
+      <h1>Havola to‘liq emas</h1>
+      <p class="lead">Taklif havolasi noto‘g‘ri yoki to‘liq ko‘chirilmagan. Do‘stingizdan havolani qayta yuborishini so‘rang.</p>
+    </div>
+    <form id="form" novalidate>
+      <h1>Kursga yozilish uchun ariza</h1>
+      <p class="lead">Do‘stingiz sizni taklif qildi. Ma’lumotlaringizni qoldiring, administrator siz bilan bog‘lanadi.</p>
+
+      <div class="row2">
+        <div class="f"><label class="lb" for="ism">ISM</label><input type="text" id="ism" maxlength="60" autocomplete="given-name" placeholder="Ismingiz" required></div>
+        <div class="f"><label class="lb" for="familiya">FAMILIYA</label><input type="text" id="familiya" maxlength="60" autocomplete="family-name" placeholder="Familiyangiz" required></div>
+      </div>
+
+      <div class="f">
+        <label class="lb" for="tel1">TELEFON RAQAM 1</label>
+        <div class="tel"><span>+998</span><input type="tel" id="tel1" inputmode="numeric" autocomplete="tel-national" placeholder="90 123 45 67" required></div>
+      </div>
+      <div class="f">
+        <label class="lb" for="tel2">TELEFON RAQAM 2</label>
+        <div class="tel"><span>+998</span><input type="tel" id="tel2" inputmode="numeric" placeholder="91 765 43 21" required></div>
+      </div>
+
+      <div class="f">
+        <span class="lb" id="lvlLabel">QAYSI DARAJAGA YOZILMOQCHISIZ?</span>
+        <div class="levels" role="radiogroup" aria-labelledby="lvlLabel">
+          <label class="lvl"><input type="radio" name="daraja" value="beginner"><div>Beginner</div></label>
+          <label class="lvl"><input type="radio" name="daraja" value="elementary"><div>Elementary</div></label>
+          <label class="lvl"><input type="radio" name="daraja" value="pre-intermediate"><div>Pre-Intermediate</div></label>
+          <label class="lvl"><input type="radio" name="daraja" value="ielts"><div>IELTS</div></label>
+        </div>
+      </div>
+
+      <div class="fee"><span>O‘qish to‘lovi</span><b>400 000 so‘m</b></div>
+
+      <input class="hp" type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit" id="send">Ariza yuborish</button>
+      <p class="note">Ma’lumotlaringiz faqat administratorga ko‘rinadi.</p>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <div class="ok">&#10003;</div>
+      <h1>Arizangiz qabul qilindi</h1>
+      <p class="lead">Rahmat! Administrator tez orada ko‘rsatgan raqamlaringiz orqali siz bilan bog‘lanadi.</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var LEVELS = { 'beginner':'Beginner', 'elementary':'Elementary', 'pre-intermediate':'Pre-Intermediate', 'ielts':'IELTS' };
+  var FEE = 400000;
+  var ref = '';
+  try{ ref = String(new URLSearchParams(location.search).get('ref') || '').trim(); }catch(e){}
+  if(!/^[A-Za-z0-9_-]{10,128}$/.test(ref)){ $('form').hidden = true; $('badLink').hidden = false; return; }
+
+  // Telefon: faqat raqamlar, "90 123 45 67" ko'rinishida
+  function fmt(v){
+    var d = String(v).replace(/\D/g,'');
+    if(d.indexOf('998') === 0 && d.length > 9) d = d.slice(3);
+    d = d.slice(0,9);
+    var o = d.slice(0,2);
+    if(d.length > 2) o += ' ' + d.slice(2,5);
+    if(d.length > 5) o += ' ' + d.slice(5,7);
+    if(d.length > 7) o += ' ' + d.slice(7,9);
+    return o;
+  }
+  ['tel1','tel2'].forEach(function(id){
+    $(id).addEventListener('input', function(){ this.value = fmt(this.value); this.classList.remove('bad'); });
+  });
+  ['ism','familiya'].forEach(function(id){ $(id).addEventListener('input', function(){ this.classList.remove('bad'); }); });
+
+  function clean(s){ return String(s || '').replace(/\s+/g,' ').trim(); }
+  function digits(s){ return String(s).replace(/\D/g,''); }
+  function fail(msg, el){ $('err').textContent = msg; if(el){ el.classList.add('bad'); el.focus(); } }
+
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    $('err').textContent = '';
+    if($('website').value) return;   // bot tuzog'i
+    var ism = clean($('ism').value), fam = clean($('familiya').value);
+    var t1 = digits($('tel1').value), t2 = digits($('tel2').value);
+    var r = document.querySelector('input[name="daraja"]:checked');
+    if(!ism){ return fail('Ismingizni kiriting', $('ism')); }
+    if(!fam){ return fail('Familiyangizni kiriting', $('familiya')); }
+    if(t1.length !== 9){ return fail('1-telefon raqamini to‘liq kiriting (9 ta raqam)', $('tel1')); }
+    if(t2.length !== 9){ return fail('2-telefon raqamini to‘liq kiriting (9 ta raqam)', $('tel2')); }
+    if(!r){ return fail('Qaysi darajaga yozilmoqchi ekaningizni tanlang'); }
+    if(typeof db === 'undefined' || typeof firebase === 'undefined'){ return fail('Sahifa to‘liq yuklanmadi. Qayta urinib ko‘ring'); }
+
+    // Bir qurilmadan ketma-ket yuborishni cheklash
+    try{
+      var last = Number(localStorage.getItem('refLastSend') || 0);
+      if(Date.now() - last < 30000){ return fail('Biroz kuting va qayta urinib ko‘ring'); }
+    }catch(e){}
+
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Yuborilmoqda…';
+    var ts = firebase.firestore.FieldValue.serverTimestamp();
+    var appRef = db.collection('referral_applications').doc();
+    var linkRef = db.collection('referral_links').doc(appRef.id);
+    var batch = db.batch();
+    batch.set(appRef, {
+      referrerUid: ref, ism: ism, familiya: fam,
+      tel1: '+998' + t1, tel2: '+998' + t2,
+      daraja: r.value, darajaNom: LEVELS[r.value], narx: FEE,
+      status: 'pending', createdAt: ts
+    });
+    // Taklif qilgan talaba faqat shu qisqa yozuvni ko'radi (telefon raqamlarsiz)
+    batch.set(linkRef, {
+      referrerUid: ref, friendName: ism + ' ' + fam.charAt(0) + '.',
+      status: 'pending', points: 0, createdAt: ts
+    });
+    batch.commit().then(function(){
+      try{ localStorage.setItem('refLastSend', String(Date.now())); }catch(e){}
+      $('form').hidden = true; $('done').hidden = false;
+      window.scrollTo(0, 0);
+    }).catch(function(err){
+      console.warn(err);
+      btn.disabled = false; btn.textContent = 'Ariza yuborish';
+      fail('Yuborib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring');
+    });
+  });
+})();
+</script>
+</body>
+</html>
