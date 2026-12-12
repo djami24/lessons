@@ -982,6 +982,11 @@ body.admin-theme.dark .qn-clear{color:#ff8a8a;}
 body.admin-theme.dark #view-home > .oj-header{ border-bottom-color:#2a3248; }
 body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20,32,.94); }
 </style>
+<style id="refBadgeRed">
+/* Yangi o'quvchi arizalari: to'q qizil belgi (yorug' va qorong'i rejimda ham aniq ko'rinadi) */
+#navReferralsBadge{background:#e53e3e !important;color:#fff !important;margin-left:auto;font-weight:700}
+.nav-section[data-sec-head="talabalar"].has-new > span::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:#e53e3e;vertical-align:middle;box-shadow:0 0 0 3px rgba(229,62,62,.22)}
+</style>
 </head>
 
 <body class="admin-theme">
@@ -21095,7 +21100,7 @@ body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:
 <script id="referrals-admin-js">
 (function(){
   var REF_POINTS = 10;
-  var LEVEL = { 'beginner':'Beginner', 'elementary':'Elementary', 'pre-intermediate':'Pre-Intermediate', 'ielts':'IELTS' };
+  var LEVEL = { 'zero':'0 dan boshlab', 'beginner':'Beginner', 'elementary':'Elementary', 'pre-intermediate':'Pre-Intermediate', 'ielts':'IELTS' };
   var STATUS = { pending:'Kutilmoqda', accepted:'Qabul qilindi', rejected:'Rad etildi' };
   var rows = [], referrers = {}, filter = 'all', query = '', selected = {};
 
@@ -21125,10 +21130,14 @@ body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:
     });
   }
 
+  function setRefBadge(n){
+    var b = $('navReferralsBadge');
+    if(b){ b.textContent = n > 99 ? '99+' : n; b.hidden = !n; b.title = n + ' ta yangi ariza'; }
+    var h = document.querySelector('[data-sec-head="talabalar"]');
+    if(h) h.classList.toggle('has-new', n > 0);
+  }
   function updateBadge(){
-    var n = rows.filter(function(r){ return r.status === 'pending'; }).length;
-    var b = $('navReferralsBadge'); if(!b) return;
-    b.textContent = n; b.hidden = !n;
+    setRefBadge(rows.filter(function(r){ return r.status === 'pending'; }).length);
   }
 
   function render(){
@@ -21148,7 +21157,7 @@ body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:
       return '<tr>' +
         '<td><input type="checkbox" data-ref-sel="' + esc(r.id) + '"' + (selected[r.id] ? ' checked' : '') + ' aria-label="Belgilash"></td>' +
         '<td>' + (i + 1) + '</td>' +
-        '<td class="ref-wrap"><b>' + esc(fullName(r)) + '</b></td>' +
+        '<td class="ref-wrap"><b>' + esc(fullName(r)) + '</b>' + (r.yosh ? '<br><span class="ref-muted">' + esc(r.yosh) + ' yosh</span>' : '') + '</td>' +
         '<td>' + esc(phone(r.tel1)) + '<br><span class="ref-muted">' + esc(phone(r.tel2)) + '</span></td>' +
         '<td>' + esc(r.darajaNom || LEVEL[r.daraja] || r.daraja) + '</td>' +
         '<td class="ref-wrap">' + esc(referrerName(r.referrerUid)) + '</td>' +
@@ -21233,12 +21242,12 @@ body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:
   function exportXlsx(list, name){
     if(!list.length){ toast('Yuklab olish uchun ariza yo\u2018q', true); return; }
     if(typeof XLSX === 'undefined'){ toast('Excel kutubxonasi yuklanmadi: sahifani yangilang', true); return; }
-    var aoa = [['№', 'Ism', 'Familiya', 'Telefon 1', 'Telefon 2', 'Daraja', 'O\u2018qish to\u2018lovi (so\u2018m)', 'Taklif qilgan', 'Holat', 'Sana']];
+    var aoa = [['№', 'Ism', 'Familiya', 'Yosh', 'Telefon 1', 'Telefon 2', 'Daraja', 'O\u2018qish to\u2018lovi (so\u2018m)', 'Taklif qilgan', 'Holat', 'Sana']];
     list.forEach(function(r, i){
-      aoa.push([i + 1, r.ism, r.familiya, r.tel1, r.tel2, r.darajaNom || LEVEL[r.daraja] || r.daraja, r.narx || 400000, referrerName(r.referrerUid), STATUS[r.status] || r.status, dt(r)]);
+      aoa.push([i + 1, r.ism, r.familiya, r.yosh || '', r.tel1, r.tel2, r.darajaNom || LEVEL[r.daraja] || r.daraja, r.narx || 400000, referrerName(r.referrerUid), STATUS[r.status] || r.status, dt(r)]);
     });
     var ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{wch:5},{wch:16},{wch:18},{wch:16},{wch:16},{wch:18},{wch:18},{wch:24},{wch:15},{wch:18}];
+    ws['!cols'] = [{wch:5},{wch:16},{wch:18},{wch:7},{wch:16},{wch:16},{wch:18},{wch:18},{wch:24},{wch:15},{wch:18}];
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Yangi o\u2018quvchilar');
     XLSX.writeFile(wb, name + '_' + stamp() + '.xlsx');
@@ -21256,9 +21265,9 @@ body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:
       host.style.cssText = 'position:fixed;left:-10000px;top:0;width:1122px;background:#fff;color:#14213d;padding:28px 32px;font-family:Inter,Arial,sans-serif;box-sizing:border-box';
       host.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-size:20px">Yangi o\u2018quvchilar</b><span style="font-size:12px;color:#5b6472">' + esc(stamp()) + ' · jami ' + list.length + ' ta · ' + (p + 1) + '/' + pages + '</span></div>' +
         '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#eef2fb">' +
-        ['№','Ism familiya','Telefon 1','Telefon 2','Daraja','To\u2018lov','Taklif qilgan','Holat','Sana'].map(function(h){ return '<th style="text-align:left;padding:8px 6px;border-bottom:2px solid #cfd7ea">' + h + '</th>'; }).join('') +
+        ['№','Ism familiya','Yosh','Telefon 1','Telefon 2','Daraja','To\u2018lov','Taklif qilgan','Holat','Sana'].map(function(h){ return '<th style="text-align:left;padding:8px 6px;border-bottom:2px solid #cfd7ea">' + h + '</th>'; }).join('') +
         '</tr></thead><tbody>' + chunk.map(function(r, i){
-          var cells = [p * PER + i + 1, fullName(r), phone(r.tel1), phone(r.tel2), r.darajaNom || LEVEL[r.daraja] || r.daraja, (r.narx || 400000).toLocaleString('ru-RU') + ' so\u2018m', referrerName(r.referrerUid), STATUS[r.status] || r.status, dt(r)];
+          var cells = [p * PER + i + 1, fullName(r), r.yosh || '', phone(r.tel1), phone(r.tel2), r.darajaNom || LEVEL[r.daraja] || r.daraja, (r.narx || 400000).toLocaleString('ru-RU') + ' so\u2018m', referrerName(r.referrerUid), STATUS[r.status] || r.status, dt(r)];
           return '<tr>' + cells.map(function(c){ return '<td style="padding:8px 6px;border-bottom:1px solid #e3e8f4;vertical-align:top">' + esc(c) + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody></table>';
       document.body.appendChild(host);
@@ -21311,11 +21320,14 @@ body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:
 
   // Kutilayotgan arizalar soni menyuda (admin kirganda)
   if(typeof auth !== 'undefined'){
+    var unsubRefBadge = null;
     auth.onAuthStateChanged(function(u){
-      if(!u) return;
-      db.collection('referral_applications').where('status', '==', 'pending').get().then(function(s){
-        var b = $('navReferralsBadge'); if(b){ b.textContent = s.size; b.hidden = !s.size; }
-      }).catch(function(){});
+      if(unsubRefBadge){ unsubRefBadge(); unsubRefBadge = null; }
+      if(!u){ setRefBadge(0); return; }
+      // Jonli: yangi ariza kelishi bilan qizil belgi o'zi paydo bo'ladi (sahifani yangilash shart emas)
+      unsubRefBadge = db.collection('referral_applications').where('status', '==', 'pending').onSnapshot(function(s){
+        setRefBadge(s.size);
+      }, function(){});
     });
   }
 })();
