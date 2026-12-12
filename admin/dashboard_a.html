@@ -1083,6 +1083,11 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span class="nav-label">Kundalik</span>
       </a></li>
+<li data-sec="talabalar"><a href="#" id="navReferrals">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        <span class="nav-label">Yangi o’quvchilar</span>
+        <span class="notif-badge" id="navReferralsBadge" hidden>0</span>
+      </a></li>
       <li class="nav-section" data-sec-head="natijalar" role="button" tabindex="0" aria-expanded="true"><span>Natijalar</span></li>
 <li data-sec="natijalar"><a href="#" id="navListeningHw">
         <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
@@ -3203,6 +3208,55 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         <p class="crl-hint" style="margin:8px 0 0;">Talaba fikr yozib yubormaguncha profilini ishlata olmaydi (oyna yopilmaydi). Savolni &laquo;Yopish&raquo; qilsangiz, talaba qutuladi. Javobda ism, uid yoki aniq vaqt saqlanmaydi, faqat sana.</p>
       </div>
       <div id="fbList"></div>
+    </section>
+
+    <section id="view-referrals" hidden>
+      <div class="oj-header">
+        <div>
+          <h1><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg> Yangi o'quvchilar</h1>
+          <p>Do'st taklifi havolasi orqali kelgan arizalar. Qabul qilganingizda taklif qilgan talabaga 10 point beriladi.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refRefreshBtn"><svg class="ic" aria-hidden="true"><use href="#i-refresh"></use></svg> Yangilash</button>
+      </div>
+
+      <div class="actlog-filter-row" id="refFilterRow">
+        <button class="actlog-filter-btn active" data-ref-filter="all">Barchasi</button>
+        <button class="actlog-filter-btn" data-ref-filter="pending">Kutilmoqda</button>
+        <button class="actlog-filter-btn" data-ref-filter="accepted">Qabul qilingan</button>
+        <button class="actlog-filter-btn" data-ref-filter="rejected">Rad etilgan</button>
+      </div>
+
+      <div class="ref-toolbar">
+        <input type="search" id="refSearch" class="ref-search" placeholder="Ism, telefon yoki taklif qilgan talaba" aria-label="Qidirish">
+        <button class="btn btn-ghost btn-sm" id="refPdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> PDF</button>
+        <button class="btn btn-ghost btn-sm" id="refXlsBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Excel</button>
+        <button class="btn btn-primary btn-sm" id="refAllBtn"><svg class="ic" aria-hidden="true"><use href="#i-download"></use></svg> Barchasini yuklash</button>
+      </div>
+
+      <p id="refStatusLine" style="font-size:.82rem;color:var(--adm-gray,var(--gray));margin-bottom:10px;"></p>
+
+      <div class="actlog-table-wrap" style="overflow-x:auto;">
+        <table class="actlog-table ref-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="refSelAll" aria-label="Hammasini belgilash"></th>
+              <th>#</th>
+              <th>Ism familiya</th>
+              <th>Telefon</th>
+              <th>Daraja</th>
+              <th>Taklif qilgan</th>
+              <th>Sana</th>
+              <th>Holat</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="refTableBody"></tbody>
+        </table>
+        <div id="refEmpty" class="actlog-empty" style="display:none;">
+          <p>Hali ariza yo'q. Talabalar o'z havolasini do'stlariga yuborgach, arizalar shu yerda ko'rinadi.</p>
+        </div>
+        <div id="refLoading" style="text-align:center;padding:24px;color:var(--adm-gray,var(--gray));">Yuklanmoqda…</div>
+      </div>
     </section>
 
     <section id="view-activity-log" hidden>
@@ -6020,6 +6074,7 @@ const ADMIN_VIEW_NAV_MAP = {
   'chats': 'navChats',
   'parent-chats': 'navParentChats',
   'activity-log': 'navActivityLog',
+  'referrals': 'navReferrals',
   'caller': 'navCaller',
   'individuals': 'navIndividuals',
   'levels': 'navLevels',
@@ -6122,6 +6177,8 @@ function switchView(view){
   document.getElementById('navParentChats').classList.toggle('active', view === 'parent-chats');
   document.getElementById('view-activity-log').hidden = view !== 'activity-log';
   document.getElementById('navActivityLog').classList.toggle('active', view === 'activity-log');
+  document.getElementById('view-referrals').hidden = view !== 'referrals';
+  document.getElementById('navReferrals').classList.toggle('active', view === 'referrals');
   document.getElementById('view-caller').hidden = view !== 'caller';
   document.getElementById('navCaller').classList.toggle('active', view === 'caller');
   document.getElementById('view-anketa').hidden = view !== 'anketa';
@@ -21019,5 +21076,250 @@ body.chats-hidden #view-parent-chats{ display:none !important; }
   $('navNews').addEventListener('click', (e) => { e.preventDefault(); switchView('news'); load(); });
 })();
 </script>
+<style>
+.ref-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ref-search{flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--adm-line,var(--line));background:rgba(255,255,255,.6);color:inherit;font:inherit;font-size:.88rem}
+body.admin-theme.dark .ref-search{background:rgba(23,29,44,.55);border-color:rgba(255,255,255,.14)}
+.ref-table td,.ref-table th{white-space:nowrap}
+.ref-table td.ref-wrap{white-space:normal;min-width:150px}
+.ref-chip{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-block}
+.ref-chip.pending{background:rgba(217,142,63,.2);color:#9a5b12}
+.ref-chip.accepted{background:rgba(31,174,122,.2);color:#13744f}
+.ref-chip.rejected{background:rgba(224,69,90,.18);color:#a1202f}
+body.admin-theme.dark .ref-chip.pending{background:rgba(255,166,77,.24);color:#ffcf9b}
+body.admin-theme.dark .ref-chip.accepted{background:rgba(45,200,140,.22);color:#7ff0c0}
+body.admin-theme.dark .ref-chip.rejected{background:rgba(255,120,130,.22);color:#ffb3ba}
+.ref-acts{display:flex;gap:6px}
+.ref-muted{opacity:.7;font-size:.8rem}
+</style>
+<script id="referrals-admin-js">
+(function(){
+  var REF_POINTS = 10;
+  var LEVEL = { 'beginner':'Beginner', 'elementary':'Elementary', 'pre-intermediate':'Pre-Intermediate', 'ielts':'IELTS' };
+  var STATUS = { pending:'Kutilmoqda', accepted:'Qabul qilindi', rejected:'Rad etildi' };
+  var rows = [], referrers = {}, filter = 'all', query = '', selected = {};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function toast(m, err){ try{ showToast(m, !!err); }catch(e){ alert(m); } }
+  function fullName(r){ return (r.ism + ' ' + r.familiya).trim(); }
+  function phone(p){
+    var d = String(p || '').replace(/\D/g, '');
+    return d.length === 12 ? '+998 ' + d.slice(3,5) + ' ' + d.slice(5,8) + ' ' + d.slice(8,10) + ' ' + d.slice(10) : String(p || '');
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function dt(r){
+    var d = r.createdAt && r.createdAt.toDate ? r.createdAt.toDate() : null;
+    return d ? pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : '';
+  }
+  function today(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function referrerName(uid){ var s = referrers[uid]; return s ? (s.name || s.email || uid) : 'Topilmadi'; }
+
+  function visible(){
+    var q = query.toLowerCase();
+    return rows.filter(function(r){
+      if(filter !== 'all' && r.status !== filter) return false;
+      if(!q) return true;
+      var hay = (fullName(r) + ' ' + r.tel1 + ' ' + r.tel2 + ' ' + referrerName(r.referrerUid)).toLowerCase();
+      return hay.indexOf(q) !== -1 || hay.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) !== -1;
+    });
+  }
+
+  function updateBadge(){
+    var n = rows.filter(function(r){ return r.status === 'pending'; }).length;
+    var b = $('navReferralsBadge'); if(!b) return;
+    b.textContent = n; b.hidden = !n;
+  }
+
+  function render(){
+    var list = visible(), body = $('refTableBody');
+    $('refLoading').style.display = 'none';
+    $('refEmpty').style.display = rows.length ? 'none' : '';
+    var c = { pending: 0, accepted: 0, rejected: 0 };
+    rows.forEach(function(r){ if(c[r.status] != null) c[r.status]++; });
+    $('refStatusLine').textContent = 'Jami: ' + rows.length + ' · Kutilmoqda: ' + c.pending + ' · Qabul qilingan: ' + c.accepted + ' · Rad etilgan: ' + c.rejected + ' · Ko\u2018rsatilmoqda: ' + list.length;
+    body.innerHTML = list.map(function(r, i){
+      var acts = r.status === 'pending'
+        ? '<div class="ref-acts"><button class="btn btn-primary btn-sm" data-ref-act="accept" data-id="' + esc(r.id) + '">Qabul qilish</button>' +
+          '<button class="btn btn-ghost btn-sm" data-ref-act="reject" data-id="' + esc(r.id) + '">Rad etish</button></div>'
+        : (r.status === 'rejected'
+            ? '<button class="btn btn-ghost btn-sm" data-ref-act="accept" data-id="' + esc(r.id) + '">Qabul qilish</button>'
+            : '<span class="ref-muted">' + (r.pointsGiven ? '+' + r.pointsGiven + ' point berildi' : 'point berilmadi') + '</span>');
+      return '<tr>' +
+        '<td><input type="checkbox" data-ref-sel="' + esc(r.id) + '"' + (selected[r.id] ? ' checked' : '') + ' aria-label="Belgilash"></td>' +
+        '<td>' + (i + 1) + '</td>' +
+        '<td class="ref-wrap"><b>' + esc(fullName(r)) + '</b></td>' +
+        '<td>' + esc(phone(r.tel1)) + '<br><span class="ref-muted">' + esc(phone(r.tel2)) + '</span></td>' +
+        '<td>' + esc(r.darajaNom || LEVEL[r.daraja] || r.daraja) + '</td>' +
+        '<td class="ref-wrap">' + esc(referrerName(r.referrerUid)) + '</td>' +
+        '<td>' + esc(dt(r)) + '</td>' +
+        '<td><span class="ref-chip ' + esc(r.status) + '">' + esc(STATUS[r.status] || r.status) + '</span></td>' +
+        '<td>' + acts + '</td></tr>';
+    }).join('');
+    $('refSelAll').checked = list.length > 0 && list.every(function(r){ return selected[r.id]; });
+    updateBadge();
+  }
+
+  async function load(){
+    $('refLoading').style.display = '';
+    try{
+      var snap = await db.collection('referral_applications').orderBy('createdAt', 'desc').limit(2000).get();
+      rows = snap.docs.map(function(d){ var x = d.data() || {}; x.id = d.id; return x; });
+      var uids = {};
+      rows.forEach(function(r){ if(r.referrerUid) uids[r.referrerUid] = 1; });
+      await Promise.all(Object.keys(uids).map(async function(uid){
+        if(referrers[uid]) return;
+        try{
+          var s = await db.collection('students').doc(uid).get();
+          referrers[uid] = s.exists ? (s.data() || {}) : null;
+        }catch(e){ referrers[uid] = null; }
+      }));
+    }catch(err){
+      console.warn(err);
+      $('refLoading').style.display = 'none';
+      toast('Arizalar yuklanmadi (Firestore qoidalarini tekshiring)', true);
+      return;
+    }
+    render();
+  }
+
+  async function decide(id, action){
+    var r = rows.filter(function(x){ return x.id === id; })[0]; if(!r) return;
+    var appRef = db.collection('referral_applications').doc(id);
+    var linkRef = db.collection('referral_links').doc(id);
+    var ts = firebase.firestore.FieldValue.serverTimestamp();
+    var batch = db.batch();
+    var points = 0;
+    if(action === 'reject'){
+      if(!confirm(fullName(r) + ' arizasi rad etilsinmi?')) return;
+      batch.update(appRef, { status: 'rejected', decidedAt: ts, pointsGiven: 0 });
+      batch.update(linkRef, { status: 'rejected', points: 0 });
+    } else {
+      var st = referrers[r.referrerUid], code = st && st.oquvProgressCode ? String(st.oquvProgressCode) : '';
+      var give = true;
+      if(!code){
+        if(!confirm('Taklif qilgan talabada \u00abO\u2018quv jarayoni ID\u00bb topilmadi, shuning uchun point qo\u2018sha olmayman. Baribir qabul qilinsinmi (point berilmaydi)?')) return;
+        give = false;
+      } else if(!confirm(fullName(r) + ' arizasi qabul qilinsinmi?\n' + referrerName(r.referrerUid) + ' ga ' + REF_POINTS + ' point beriladi.')) return;
+      points = give ? REF_POINTS : 0;
+      batch.update(appRef, { status: 'accepted', decidedAt: ts, pointsGiven: points });
+      batch.update(linkRef, { status: 'accepted', points: points });
+      if(give){
+        // Doim bir xil ID: qayta bosilsa ham point ikki marta qo'shilmaydi
+        batch.set(db.collection('oquv_progress').doc(code).collection('bonus').doc('ref_' + id), {
+          date: today(), points: REF_POINTS, reason: 'Do\u2018st taklifi: ' + fullName(r), source: 'referral', createdAt: ts
+        });
+      }
+    }
+    try{
+      await batch.commit();
+      r.status = action === 'reject' ? 'rejected' : 'accepted'; r.pointsGiven = points;
+      toast(action === 'reject' ? 'Ariza rad etildi' : (points ? 'Qabul qilindi, ' + points + ' point berildi' : 'Qabul qilindi (point berilmadi)'));
+      render();
+      try{ stScheduleLeaderboard(); }catch(e){}
+    }catch(err){
+      console.warn(err);
+      toast('Saqlanmadi (Firestore qoidalarini tekshiring)', true);
+    }
+  }
+
+  // ---------- Eksport ----------
+  function exportRows(all){
+    if(all) return rows.slice();
+    var sel = rows.filter(function(r){ return selected[r.id]; });
+    return sel.length ? sel : visible();
+  }
+  function stamp(){ return today(); }
+  function exportXlsx(list, name){
+    if(!list.length){ toast('Yuklab olish uchun ariza yo\u2018q', true); return; }
+    if(typeof XLSX === 'undefined'){ toast('Excel kutubxonasi yuklanmadi: sahifani yangilang', true); return; }
+    var aoa = [['№', 'Ism', 'Familiya', 'Telefon 1', 'Telefon 2', 'Daraja', 'O\u2018qish to\u2018lovi (so\u2018m)', 'Taklif qilgan', 'Holat', 'Sana']];
+    list.forEach(function(r, i){
+      aoa.push([i + 1, r.ism, r.familiya, r.tel1, r.tel2, r.darajaNom || LEVEL[r.daraja] || r.daraja, r.narx || 400000, referrerName(r.referrerUid), STATUS[r.status] || r.status, dt(r)]);
+    });
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{wch:5},{wch:16},{wch:18},{wch:16},{wch:16},{wch:18},{wch:18},{wch:24},{wch:15},{wch:18}];
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Yangi o\u2018quvchilar');
+    XLSX.writeFile(wb, name + '_' + stamp() + '.xlsx');
+  }
+  // PDF: jadval HTML'dan rasmga olinadi (kirill harflar va o' belgilari buzilmasligi uchun)
+  async function exportPdf(list, name){
+    if(!list.length){ toast('Yuklab olish uchun ariza yo\u2018q', true); return; }
+    if(typeof html2canvas !== 'function' || !window.jspdf){ toast('Kutubxonalar yuklanmadi: sahifani yangilang', true); return; }
+    toast('PDF tayyorlanmoqda…');
+    var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
+    var PER = 13, pages = Math.ceil(list.length / PER);
+    for(var p = 0; p < pages; p++){
+      var chunk = list.slice(p * PER, (p + 1) * PER);
+      var host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:-10000px;top:0;width:1122px;background:#fff;color:#14213d;padding:28px 32px;font-family:Inter,Arial,sans-serif;box-sizing:border-box';
+      host.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><b style="font-size:20px">Yangi o\u2018quvchilar</b><span style="font-size:12px;color:#5b6472">' + esc(stamp()) + ' · jami ' + list.length + ' ta · ' + (p + 1) + '/' + pages + '</span></div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr style="background:#eef2fb">' +
+        ['№','Ism familiya','Telefon 1','Telefon 2','Daraja','To\u2018lov','Taklif qilgan','Holat','Sana'].map(function(h){ return '<th style="text-align:left;padding:8px 6px;border-bottom:2px solid #cfd7ea">' + h + '</th>'; }).join('') +
+        '</tr></thead><tbody>' + chunk.map(function(r, i){
+          var cells = [p * PER + i + 1, fullName(r), phone(r.tel1), phone(r.tel2), r.darajaNom || LEVEL[r.daraja] || r.daraja, (r.narx || 400000).toLocaleString('ru-RU') + ' so\u2018m', referrerName(r.referrerUid), STATUS[r.status] || r.status, dt(r)];
+          return '<tr>' + cells.map(function(c){ return '<td style="padding:8px 6px;border-bottom:1px solid #e3e8f4;vertical-align:top">' + esc(c) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table>';
+      document.body.appendChild(host);
+      try{
+        var canvas = await html2canvas(host, { scale: 2, backgroundColor: '#ffffff' });
+        var h = Math.min(210, canvas.height * 297 / canvas.width);
+        if(p > 0) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 297, h);
+      } finally { host.remove(); }
+    }
+    pdf.save(name + '_' + stamp() + '.pdf');
+  }
+
+  // ---------- Hodisalar ----------
+  $('navReferrals').addEventListener('click', function(e){
+    e.preventDefault();
+    switchView('referrals');
+    load();
+  });
+  $('refRefreshBtn').addEventListener('click', load);
+  $('refFilterRow').addEventListener('click', function(e){
+    var b = e.target.closest('[data-ref-filter]'); if(!b) return;
+    filter = b.getAttribute('data-ref-filter');
+    document.querySelectorAll('[data-ref-filter]').forEach(function(x){ x.classList.toggle('active', x === b); });
+    render();
+  });
+  $('refSearch').addEventListener('input', function(){ query = this.value.trim(); render(); });
+  $('refSelAll').addEventListener('change', function(){
+    var on = this.checked;
+    visible().forEach(function(r){ if(on) selected[r.id] = true; else delete selected[r.id]; });
+    render();
+  });
+  $('refTableBody').addEventListener('change', function(e){
+    var c = e.target.closest('[data-ref-sel]'); if(!c) return;
+    var id = c.getAttribute('data-ref-sel');
+    if(c.checked) selected[id] = true; else delete selected[id];
+    $('refSelAll').checked = visible().every(function(r){ return selected[r.id]; });
+  });
+  $('refTableBody').addEventListener('click', function(e){
+    var b = e.target.closest('[data-ref-act]'); if(!b) return;
+    b.disabled = true;
+    decide(b.getAttribute('data-id'), b.getAttribute('data-ref-act')).finally(function(){ b.disabled = false; });
+  });
+  $('refPdfBtn').addEventListener('click', function(){ exportPdf(exportRows(false), 'yangi_oquvchilar'); });
+  $('refXlsBtn').addEventListener('click', function(){ exportXlsx(exportRows(false), 'yangi_oquvchilar'); });
+  $('refAllBtn').addEventListener('click', function(){
+    if(!rows.length){ load().then(function(){ exportXlsx(exportRows(true), 'barcha_arizalar'); }); return; }
+    exportXlsx(exportRows(true), 'barcha_arizalar');
+  });
+
+  // Kutilayotgan arizalar soni menyuda (admin kirganda)
+  if(typeof auth !== 'undefined'){
+    auth.onAuthStateChanged(function(u){
+      if(!u) return;
+      db.collection('referral_applications').where('status', '==', 'pending').get().then(function(s){
+        var b = $('navReferralsBadge'); if(b){ b.textContent = s.size; b.hidden = !s.size; }
+      }).catch(function(){});
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
