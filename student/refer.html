@@ -217,7 +217,8 @@ input.bad{border-color:var(--danger)}
     }).catch(function(err){
       console.warn(err);
       btn.disabled = false; btn.textContent = 'Ariza yuborish';
-      fail('Yuborib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring');
+      var code = (err && err.code) ? ' (' + err.code + ')' : '';
+      fail('Yuborib bo‘lmadi' + code + '. Internetni tekshirib, qayta urinib ko‘ring');
     });
   });
 })();
