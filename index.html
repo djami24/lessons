@@ -953,7 +953,7 @@ body.home-body :is(.btn,.btn-primary,.btn-outline-teal,.hm-tg,.hm-nav-login,.tsl
     </div>
 
     <div class="site-footer-bottom">
-      <p class="home-footer-note" data-site-footer-copyright>© 2026 Djami Lessons</p>
+      <p class="home-footer-note">© 2026 Djami Lessons</p>
     </div>
   </div>
 </footer>
@@ -964,6 +964,25 @@ body.home-body :is(.btn,.btn-primary,.btn-outline-teal,.hm-tg,.hm-nav-login,.tsl
 <script src="firebase-config.js"></script>
 <script src="testimonials-carousel.js"></script>
 <script src="site-settings.js?v=2"></script>
+<script>
+/* Footerdagi "Barcha huquqlar himoyalangan." yozuvi sayt sozlamalaridan qaytib kelsa ham olib tashlanadi */
+(function(){
+  var RE=/\s*Barcha huquqlar himoyalangan\.?/gi;
+  function clean(){
+    document.querySelectorAll('.home-footer-note').forEach(function(el){
+      if(RE.test(el.textContent)){ RE.lastIndex=0; el.textContent=el.textContent.replace(RE,'').trim(); }
+      RE.lastIndex=0;
+    });
+  }
+  function start(){
+    clean();
+    var f=document.querySelector('.home-footer-note'); if(!f) return;
+    new MutationObserver(clean).observe(f.parentNode||f,{childList:true,characterData:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+
 <script src="contact-fab.js" defer></script>
 <script src="avatars.js"></script>
 
