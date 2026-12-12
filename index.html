@@ -1909,7 +1909,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     teardown(); if(host) host.remove();
     host=document.createElement('div'); host.className='sg-host'; box.appendChild(host);
     curImg=src;
-    try{ ctl=SnowGlobe.mount(host,{ image:src, snowCount:3500, intro:true, theme:theme(), size:0.8 }); }
+    try{ ctl=SnowGlobe.mount(host,{ image:src, snowCount:3500, intro:true, theme:theme(), size:0.93 }); }
     catch(e){ ctl=null; try{console.warn('SnowGlobe:',e);}catch(x){} }
     if(!ctl){ host.remove(); box.classList.remove('sg-on'); return; }   // WebGL2 yo'q — eski rasm qoladi
     box.classList.add('sg-on');
