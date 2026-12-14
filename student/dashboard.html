@@ -10081,22 +10081,29 @@ body.dark #newsBannerBox .nb-text a{color:#7fa6ff;}
   }
   const IDS = ['newsBanner', 'newsBanner2', 'newsBanner3'];
   const data = [null, null, null];
-  let slides = [], dots = [], current = 0, timer = null;
+  let slides = [], dots = [], current = 0, timer = null, lastCfg = '';
+  // Admin: Sayt sozlamalari > almashish tezligi (3 / 5 / 10 soniya) va refer kartochkasini yoqish/o'chirish
+  function cfg(){
+    const s = window.__siteSettings || {};
+    const n = Number(s.newsSlideSeconds);
+    return { ms: ((n === 3 || n === 5 || n === 10) ? n : 5) * 1000, ref: s.newsReferEnabled !== false };
+  }
   function show(n){
     if(!slides.length) return;
     current = (n + slides.length) % slides.length;
     slides.forEach((e, i) => e.classList.toggle('is-on', i === current));
     dots.forEach((e, i) => e.classList.toggle('is-on', i === current));
   }
-  // Har 5 soniyada keyingi kartochka. Qo‘lda o‘tkazilsa, vaqt qaytadan sanaladi
+  // Kartochka almashish tezligi adminning sozlamasidan olinadi (standart 5 soniya). Qo‘lda o‘tkazilsa, vaqt qaytadan sanaladi
   function restart(){
     clearInterval(timer);
-    if(slides.length > 1) timer = setInterval(() => show(current + 1), 5000);
+    if(slides.length > 1) timer = setInterval(() => show(current + 1), cfg().ms);
   }
   function render(){
+    const c = cfg(); lastCfg = c.ms + '|' + c.ref;
     box.innerHTML = '';
     slides = data.map(build).filter(Boolean);
-    const rs = buildRef(); if(rs) slides.push(rs);
+    const rs = c.ref ? buildRef() : null; if(rs) slides.push(rs);
     dots = [];
     box.hidden = !slides.length;
     if(slides.length){
@@ -10134,6 +10141,8 @@ body.dark #newsBannerBox .nb-text a{color:#7fa6ff;}
     err => console.warn('Yangilik yuklanmadi:', err)));
   // Talaba aniqlangach (uid ma'lum bo'lgach) taklif kartochkasi paydo bo'ladi
   if(typeof auth !== 'undefined') auth.onAuthStateChanged(() => render());
+  // Sayt sozlamalari kelganda (yoki admin o'zgartirganda) faqat tezlik/refer o'zgargan bo'lsa qayta quramiz
+  window.addEventListener('siteSettingsApplied', () => { const c = cfg(); if(lastCfg !== c.ms + '|' + c.ref) render(); });
 })();
 </script>
 <style>
