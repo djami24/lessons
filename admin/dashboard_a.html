@@ -2060,6 +2060,25 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         </div>
 
         </div>
+
+        <div class="ss-pair">
+        <div class="field">
+          <span>Yangiliklar kartochkasi almashish tezligi <span style="font-weight:400; color:var(--gray);">(talaba kabinetining yuqorisidagi kartochkalar qatori)</span></span>
+          <select id="settingNewsSlideSeconds" class="st-select">
+            <option value="3">3 soniya (tez)</option>
+            <option value="5">5 soniya (odatiy)</option>
+            <option value="10">10 soniya (sekin)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span>«Do‘st taklifi» (refer) kartochkasi <span style="font-weight:400; color:var(--gray);">(faqat kartochkalar qatoridan olinadi; refer sahifasi o‘chmaydi)</span></span>
+          <select id="settingNewsReferCard" class="st-select">
+            <option value="shown">Ko‘rsatish: kartochkalar qatorida chiqadi</option>
+            <option value="hidden">O‘chirish: kartochkalar qatoridan olib tashlanadi</option>
+          </select>
+        </div>
+        </div>
         <div class="ss-colors">
         <div class="field">
           <span>Asosiy rang (tugmalar, urg‘u)</span>
@@ -8032,6 +8051,8 @@ const DEFAULT_SITE_SETTINGS = {
   marqueeEnabled: true,
   adminBgMode: 'glass',
   chatsHidden: false,
+  newsSlideSeconds: 5,
+  newsReferEnabled: true,
 
   heroTitle: 'Ingliz tilini o‘rganishning zamonaviy platformasi',
   heroTitle: 'Ingliz tilini o‘rganishning zamonaviy platformasi',
@@ -8163,6 +8184,8 @@ function fillSiteSettingsForm(data){
   document.getElementById('settingMarqueeEnabled').checked = data.marqueeEnabled !== false;
   document.getElementById('settingAdminBg').value = (data.adminBgMode === 'plain' || data.adminBgMode === 'knit') ? data.adminBgMode : 'glass';
   document.getElementById('settingChatsHidden').value = data.chatsHidden === true ? 'hidden' : 'shown';
+  document.getElementById('settingNewsSlideSeconds').value = ([3, 5, 10].indexOf(Number(data.newsSlideSeconds)) !== -1) ? String(Number(data.newsSlideSeconds)) : '5';
+  document.getElementById('settingNewsReferCard').value = data.newsReferEnabled === false ? 'hidden' : 'shown';
   document.getElementById('settingMarqueeText').value = data.marqueeText || '';
 
   document.getElementById('settingHeroTitle').value = data.heroTitle || '';
@@ -8910,6 +8933,8 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
     marqueeEnabled: document.getElementById('settingMarqueeEnabled').checked,
     adminBgMode: (function(v){ return (v === 'plain' || v === 'knit') ? v : 'glass'; })(document.getElementById('settingAdminBg').value),
     chatsHidden: document.getElementById('settingChatsHidden').value === 'hidden',
+    newsSlideSeconds: (function(v){ v = Number(v); return (v === 3 || v === 5 || v === 10) ? v : 5; })(document.getElementById('settingNewsSlideSeconds').value),
+    newsReferEnabled: document.getElementById('settingNewsReferCard').value !== 'hidden',
 
     heroTitle: document.getElementById('settingHeroTitle').value.trim(),
     heroLead: document.getElementById('settingHeroLead').value.trim(),
