@@ -10056,6 +10056,18 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
 .stc-err{color:#e11d48;font-size:.82rem;margin:8px 0 0;min-height:1em;}
 .stc-act{display:flex;gap:10px;margin-top:12px;justify-content:flex-end;}
 .stc-act .btn[disabled]{opacity:.6;}
+.stc-pick{max-height:44dvh;}
+.stc-tpl{margin-top:12px;}
+.stc-tpl-t{font-size:.8rem;font-weight:700;opacity:.7;margin-bottom:6px;}
+.stc-chips{display:flex;gap:7px;flex-wrap:wrap;}
+.stc-chip{border:1.5px solid #d5dbe8;background:transparent;color:inherit;border-radius:20px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;}
+body.dark .stc-chip{border-color:#2a2a2a;}
+.stc-chip.on{background:#2f5fd8;border-color:#2f5fd8;color:#fff;}
+.stc-chip[disabled]{opacity:.45;cursor:not-allowed;}
+.stc-themes{display:flex;gap:10px;margin-top:10px;align-items:center;}
+.stc-themes span{font-size:.75rem;opacity:.65;font-weight:600;margin-right:2px;}
+.stc-th{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(127,127,127,.4);}
+.stc-th.on{border-color:#fff;box-shadow:0 0 0 2.5px #2f5fd8;}
 </style>
 <script id="stories-js">
 (function(){
@@ -10326,7 +10338,7 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
   }
 
   // ---------- Story qo'shish ----------
-  let C = null, pickedData = '';
+  let C = null, pickedData = '', cardKind = '', cardTheme = 0, autoCap = '';
   function compress(file){
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file), im = new Image();
@@ -10352,17 +10364,192 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
       im.onerror = () => res(''); im.src = src;
     });
   }
+  // ---------- Natija kartochkalari (test / pointlar / yutuqlar) ----------
+  const THEMES = [
+    { n: 'Okean',  c: ['#172554', '#3b4fd8', '#7c4dff'], a: '#FFD54A' },
+    { n: 'Zumrad', c: ['#052e2b', '#0d7a63', '#34d399'], a: '#FDE68A' },
+    { n: 'Quyosh', c: ['#4c0519', '#e11d48', '#f59e0b'], a: '#FFF3B0' },
+    { n: 'Tun',    c: ['#0a0a14', '#1e1b4b', '#6d28d9'], a: '#F0ABFC' }
+  ];
+  function cardData(kind){
+    try{
+      if(kind === 'test'){
+        const c = state._gbCtx; if(!c || !c.sum || !c.sum.latest) return null;
+        const sc = Number(c.sum.latest.score); if(!isFinite(sc)) return null;
+        const avg = (c.sum.avg === null || c.sum.avg === undefined || isNaN(Number(c.sum.avg))) ? null : Math.round(Number(c.sum.avg));
+        return { unit: String(c.sum.latest.unit || ''), score: Math.max(0, Math.min(100, Math.round(sc))), avg: avg, group: String((c.student && c.student.group) || '') };
+      }
+      if(kind === 'points'){
+        const c = state._ballCtx; if(!c || c.total === null || c.total === undefined) return null;
+        let rank = null; try{ const b = tpBoard(); if(b && b.mine) rank = b.mine.rank; }catch(e){}
+        return { total: Math.round(Number(c.total) || 0), rank: rank };
+      }
+      if(kind === 'medals'){
+        if(typeof _mystRows === 'undefined' || !_mystRows || !_mystRows.length) return null;
+        const ms = mystMedals(_mystRows), infos = ms.map(mystMedalInfo);
+        return { ms: ms, infos: infos, got: infos.filter(i => i.reached > 0).length };
+      }
+    }catch(e){}
+    return null;
+  }
+  function cardCaption(kind){
+    const d = cardData(kind); if(!d) return '';
+    if(kind === 'test') return (d.unit ? d.unit + ': ' : 'Test natijam: ') + d.score + '/100';
+    if(kind === 'points') return d.total + ' point to‘pladim' + (d.rank ? ' · reytingda #' + d.rank : '');
+    return d.got + ' / ' + d.ms.length + ' medal qo‘lga kiritildi';
+  }
+  function loadImg(src){
+    return new Promise(res => { if(!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  }
+  function fmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function fitFont(x, txt, maxW, size, weight, F, min){
+    let s = size; x.font = weight + ' ' + s + 'px ' + F;
+    while(x.measureText(txt).width > maxW && s > min){ s -= 2; x.font = weight + ' ' + s + 'px ' + F; }
+    return s;
+  }
+  function rrect(x, px, py, w, h, r){
+    x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r);
+    x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
+  }
+  function starPath(x, cx, cy, R, r){
+    x.beginPath();
+    for(let i = 0; i < 10; i++){
+      const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 === 0 ? R : r;
+      const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+      i ? x.lineTo(px, py) : x.moveTo(px, py);
+    }
+    x.closePath();
+  }
+  function pill(x, cx, cy, txt, F, size, color, bg, pad){
+    x.font = '800 ' + size + 'px ' + F;
+    const w = x.measureText(txt).width + pad * 2, h = size * 1.9;
+    rrect(x, cx - w / 2, cy - h / 2, w, h, h / 2); x.fillStyle = bg; x.fill();
+    x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, cx, cy + 2); x.textBaseline = 'alphabetic';
+  }
+  async function makeCard(kind, ti){
+    try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+    const T = THEMES[ti] || THEMES[0], D = cardData(kind), me = meObj();
+    if(!D || !me) throw new Error('no data');
+    const W = 1080, H = 1920, F = 'Inter, "Segoe UI", Roboto, Arial, sans-serif';
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    // fon
+    const bg = x.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, T.c[0]); bg.addColorStop(0.55, T.c[1]); bg.addColorStop(1, T.c[2]);
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    [[170, 320, 560, 0.30], [930, 1050, 640, 0.20], [260, 1720, 560, 0.26]].forEach(g => {
+      const r = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]);
+      r.addColorStop(0, 'rgba(255,255,255,' + g[3] + ')'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = r; x.fillRect(0, 0, W, H);
+    });
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for(let i = 0; i < 52; i++){
+      x.globalAlpha = 0.12 + rnd() * 0.38; x.fillStyle = '#fff';
+      x.beginPath(); x.arc(rnd() * W, rnd() * H, 2 + rnd() * 5, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1; x.strokeStyle = 'rgba(255,255,255,0.08)'; x.lineWidth = 3;
+    [[W + 40, -20], [-60, H - 80]].forEach(p => { for(let k = 1; k <= 4; k++){ x.beginPath(); x.arc(p[0], p[1], 150 + k * 110, 0, 7); x.stroke(); } });
+
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    // brend
+    pill(x, W / 2, 262, 'DJAMI LESSONS', F, 34, '#fff', 'rgba(255,255,255,0.16)', 44);
+    // avatar
+    const av = await loadImg(me.ph || (me.av && typeof AVATAR_IMAGES !== 'undefined' && AVATAR_IMAGES[me.av] ? AVATAR_IMAGES[me.av].src : ''));
+    const ax = W / 2, ay = 470, ar = 100;
+    x.save(); x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 40; x.fillStyle = 'rgba(255,255,255,0.25)';
+    x.beginPath(); x.arc(ax, ay, ar + 10, 0, 7); x.fill(); x.restore();
+    x.save(); x.beginPath(); x.arc(ax, ay, ar, 0, 7); x.clip();
+    if(av){
+      const s = Math.max(2 * ar / av.width, 2 * ar / av.height), dw = av.width * s, dh = av.height * s;
+      x.drawImage(av, ax - dw / 2, ay - dh / 2, dw, dh);
+    } else {
+      x.fillStyle = 'rgba(255,255,255,0.22)'; x.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+      x.fillStyle = '#fff'; x.font = '800 110px ' + F; x.textBaseline = 'middle';
+      x.fillText(String(me.name || '?').trim().charAt(0).toUpperCase() || '?', ax, ay + 6); x.textBaseline = 'alphabetic';
+    }
+    x.restore();
+    // ism
+    const nm = String(me.name || 'Talaba').trim();
+    fitFont(x, nm, 900, 72, 800, F, 38); x.fillStyle = '#fff'; x.fillText(nm, W / 2, 650);
+    const grp = kind === 'test' ? D.group : '';
+    if(grp){ x.font = '600 38px ' + F; x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillText(grp, W / 2, 704); }
+    // sarlavha
+    const title = kind === 'test' ? 'TEST NATIJASI' : kind === 'points' ? 'POINTLARIM' : 'YUTUQLARIM';
+    try{ x.letterSpacing = '6px'; }catch(e){}
+    pill(x, W / 2, 800, title, F, 36, T.a, 'rgba(0,0,0,0.25)', 46);
+    try{ x.letterSpacing = '0px'; }catch(e){}
+
+    if(kind === 'test'){
+      if(D.unit){ fitFont(x, D.unit, 900, 54, 700, F, 32); x.fillStyle = '#fff'; x.fillText(D.unit, W / 2, 905); }
+      const cx = W / 2, cy = 1200, R = 250;
+      x.lineCap = 'round'; x.lineWidth = 46; x.strokeStyle = 'rgba(255,255,255,0.16)';
+      x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke();
+      const g = x.createLinearGradient(cx - R, cy - R, cx + R, cy + R); g.addColorStop(0, T.a); g.addColorStop(1, '#ffffff');
+      x.save(); x.shadowColor = T.a; x.shadowBlur = 46; x.strokeStyle = g;
+      x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(D.score, 1) / 100); x.stroke(); x.restore();
+      x.fillStyle = '#fff'; x.font = '800 ' + (D.score >= 100 ? 190 : 230) + 'px ' + F; x.fillText(String(D.score), cx, cy + 78);
+      x.font = '700 54px ' + F; x.fillStyle = 'rgba(255,255,255,0.75)'; x.fillText('/ 100', cx, cy + 150);
+      let msg = ''; try{ msg = GB.tier(D.score).message || ''; }catch(e){}
+      if(msg){ fitFont(x, msg, 900, 58, 800, F, 34); x.fillStyle = T.a; x.fillText(msg, W / 2, 1565); }
+      if(D.avg !== null) pill(x, W / 2, 1650, 'O‘rtacha ball: ' + D.avg, F, 36, '#fff', 'rgba(255,255,255,0.16)', 44);
+    } else if(kind === 'points'){
+      const cx = W / 2, cy = 1090;
+      const rg = x.createRadialGradient(cx, cy, 20, cx, cy, 330); rg.addColorStop(0, 'rgba(255,255,255,0.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = rg; x.fillRect(cx - 340, cy - 340, 680, 680);
+      const sg = x.createLinearGradient(cx, cy - 200, cx, cy + 190); sg.addColorStop(0, '#fffbe0'); sg.addColorStop(1, '#FFC933');
+      x.save(); x.shadowColor = T.a; x.shadowBlur = 60; starPath(x, cx, cy + 6, 200, 88); x.fillStyle = sg; x.fill(); x.restore();
+      const num = fmtNum(D.total);
+      fitFont(x, num, 900, 250, 800, F, 120); x.fillStyle = '#fff'; x.fillText(num, W / 2, 1475);
+      x.font = '700 52px ' + F; x.fillStyle = 'rgba(255,255,255,0.8)'; x.fillText('point to‘pladim shu oy', W / 2, 1545);
+      if(D.rank) pill(x, W / 2, 1655, 'Reytingda: #' + D.rank, F, 40, '#1c212e', T.a, 50);
+    } else {
+      const n = D.ms.length, gotTxt = D.got + ' / ' + n;
+      x.fillStyle = '#fff'; fitFont(x, gotTxt, 800, 200, 800, F, 100); x.fillText(gotTxt, W / 2, 1045);
+      x.font = '700 46px ' + F; x.fillStyle = 'rgba(255,255,255,0.8)'; x.fillText('medal qo‘lga kiritildi', W / 2, 1125);
+      const x0 = 90, y0 = 1160;
+      D.ms.slice(0, 6).forEach((m, i) => {
+        const inf = D.infos[i], on = inf.reached > 0, col = i % 3, row = Math.floor(i / 3);
+        const mx = x0 + col * 300 + 150, my = y0 + row * 262 + 82;
+        x.globalAlpha = on ? 1 : 0.5;
+        x.save(); if(on){ x.shadowColor = inf.color; x.shadowBlur = 36; }
+        x.fillStyle = on ? inf.color : 'rgba(255,255,255,0.18)'; x.beginPath(); x.arc(mx, my, 72, 0, 7); x.fill(); x.restore();
+        starPath(x, mx, my + 3, 40, 17); x.fillStyle = '#fff'; x.fill();
+        x.textAlign = 'center'; fitFont(x, m.title, 270, 30, 800, F, 20); x.fillStyle = '#fff'; x.fillText(m.title, mx, my + 128);
+        x.font = '700 25px ' + F; x.fillStyle = on ? T.a : 'rgba(255,255,255,0.6)'; x.fillText(inf.lv || 'Hali olinmagan', mx, my + 163);
+        x.globalAlpha = 1;
+      });
+    }
+    // pastki yozuv
+    const d = new Date(), p2 = n => (n < 10 ? '0' : '') + n;
+    x.font = '700 32px ' + F; x.fillStyle = 'rgba(255,255,255,0.75)';
+    x.fillText('Djami Lessons · ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear(), W / 2, 1745);
+
+    const o = document.createElement('canvas'); o.width = 720; o.height = 1280;
+    const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(c, 0, 0, 720, 1280);
+    let q = 0.88, out = o.toDataURL('image/jpeg', q);
+    while(out.length > 190000 && q > 0.45){ q -= 0.08; out = o.toDataURL('image/jpeg', q); }
+    return out;
+  }
+
   function buildComposer(){
     if(C) return C;
     const d = document.createElement('div'); d.className = 'stc'; d.hidden = true;
     d.innerHTML = '<div class="stc-card"><h3>Yangi story</h3>' +
       '<label class="stc-pick"><span>Rasm tanlash<br><small style="font-weight:400">24 soat davomida barcha talabalarga ko‘rinadi</small></span><input type="file" accept="image/*" hidden></label>' +
+      '<div class="stc-tpl"><div class="stc-tpl-t">Yoki natijangizdan chiroyli kartochka:</div><div class="stc-chips">' +
+      '<button type="button" class="stc-chip" data-k="test">Test natijasi</button><button type="button" class="stc-chip" data-k="points">Pointlar</button><button type="button" class="stc-chip" data-k="medals">Yutuqlar</button></div>' +
+      '<div class="stc-themes"><span>Rang:</span>' +
+      '<button type="button" class="stc-th on" data-t="0" aria-label="Okean" style="background:linear-gradient(135deg,#172554,#7c4dff)"></button>' +
+      '<button type="button" class="stc-th" data-t="1" aria-label="Zumrad" style="background:linear-gradient(135deg,#052e2b,#34d399)"></button>' +
+      '<button type="button" class="stc-th" data-t="2" aria-label="Quyosh" style="background:linear-gradient(135deg,#e11d48,#f59e0b)"></button>' +
+      '<button type="button" class="stc-th" data-t="3" aria-label="Tun" style="background:linear-gradient(135deg,#0a0a14,#6d28d9)"></button></div></div>' +
       '<textarea rows="2" maxlength="150" placeholder="Yozuv qo‘shish (ixtiyoriy)"></textarea><div class="stc-count">0/150</div>' +
       '<p class="stc-err" role="alert"></p>' +
       '<div class="stc-act"><button type="button" class="btn stc-cancel">Bekor qilish</button><button type="button" class="btn btn-amber stc-post">Joylash</button></div></div>';
     document.body.appendChild(d);
     C = { el: d, pick: d.querySelector('.stc-pick'), file: d.querySelector('input[type=file]'), ta: d.querySelector('textarea'), cnt: d.querySelector('.stc-count'),
-      err: d.querySelector('.stc-err'), post: d.querySelector('.stc-post') };
+      err: d.querySelector('.stc-err'), post: d.querySelector('.stc-post'),
+      chips: d.querySelectorAll('.stc-chip'), themes: d.querySelectorAll('.stc-th') };
     C.ta.addEventListener('input', () => { C.cnt.textContent = C.ta.value.length + '/150'; });
     d.querySelector('.stc-cancel').addEventListener('click', closeComposer);
     d.addEventListener('click', e => { if(e.target === d) closeComposer(); });
@@ -10371,11 +10558,13 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
       C.err.textContent = '';
       if(!f.type.startsWith('image/')){ C.err.textContent = 'Faqat rasm fayli tanlang.'; return; }
       try{
-        pickedData = await compress(f);
+        pickedData = await compress(f); cardKind = ''; refreshChips();
         C.pick.innerHTML = '<img alt="" src="' + pickedData + '">';
         C.pick.appendChild(C.file);
       }catch(e){ pickedData = ''; C.err.textContent = 'Rasmni o‘qib bo‘lmadi. Boshqa rasm tanlang (JPG yoki PNG).'; }
     });
+    C.chips.forEach(b => b.addEventListener('click', () => applyCard(b.dataset.k)));
+    C.themes.forEach(b => b.addEventListener('click', () => { cardTheme = parseInt(b.dataset.t, 10) || 0; refreshChips(); if(cardKind) applyCard(cardKind); }));
     C.post.addEventListener('click', postStory);
     return C;
   }
@@ -10384,7 +10573,27 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
     pickedData = ''; C.ta.value = ''; C.cnt.textContent = '0/150'; C.err.textContent = ''; C.post.disabled = false; C.post.textContent = 'Joylash';
     C.pick.innerHTML = '<span>Rasm tanlash<br><small style="font-weight:400">24 soat davomida barcha talabalarga ko‘rinadi</small></span>';
     C.pick.appendChild(C.file);
+    cardKind = ''; autoCap = ''; refreshChips();
     C.el.hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function refreshChips(){
+    if(!C) return;
+    C.chips.forEach(b => {
+      const ok = !!cardData(b.dataset.k);
+      b.disabled = !ok; b.title = ok ? '' : 'Ma‘lumot hali yuklanmagan yoki mavjud emas';
+      b.classList.toggle('on', ok && cardKind === b.dataset.k);
+    });
+    C.themes.forEach(b => b.classList.toggle('on', parseInt(b.dataset.t, 10) === cardTheme));
+  }
+  async function applyCard(kind){
+    if(!cardData(kind)) return;
+    C.err.textContent = ''; C.chips.forEach(b => { b.disabled = true; });
+    try{
+      pickedData = await makeCard(kind, cardTheme); cardKind = kind;
+      C.pick.innerHTML = '<img alt="" src="' + pickedData + '">'; C.pick.appendChild(C.file);
+      if(!C.ta.value.trim() || C.ta.value === autoCap){ autoCap = cardCaption(kind).slice(0, 150); C.ta.value = autoCap; C.cnt.textContent = autoCap.length + '/150'; }
+    }catch(e){ console.warn('Kartochka xatosi:', e); C.err.textContent = 'Kartochkani tayyorlab bo‘lmadi. Qayta urinib ko‘ring.'; }
+    refreshChips();
   }
   function closeComposer(){ if(!C) return; C.el.hidden = true; document.body.style.overflow = ''; }
   async function postStory(){
