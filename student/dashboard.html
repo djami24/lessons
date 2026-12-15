@@ -10043,6 +10043,16 @@ body.dark .stv-sheet{background:#161616;color:#f1f1f1;}
 .stv-vav{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#e8edfb;color:#2f5fd8;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto;}
 .stv-vav img{width:100%;height:100%;object-fit:cover;display:block;}
 .stv-vempty{opacity:.6;font-size:.9rem;margin:10px 0;}
+.stv-eye i{font-style:normal;}
+.stv-eye .stv-eh{margin-left:6px;fill:#ff3b5c;stroke:#ff3b5c;}
+.stv-like{position:absolute;right:12px;bottom:12px;z-index:5;width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .15s ease;}
+.stv-like[hidden]{display:none;}
+.stv-like svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;transition:fill .15s ease,stroke .15s ease;}
+.stv-like.on svg{fill:#ff3b5c;stroke:#ff3b5c;}
+.stv-like.pop{transform:scale(1.25);}
+.stv-vh{margin-left:auto;display:flex;align-items:center;flex:0 0 auto;}
+.stv-vh svg{width:22px;height:22px;fill:#ff3b5c;stroke:#ff3b5c;stroke-width:2;stroke-linejoin:round;}
+.stv-sum{font-size:.8rem;opacity:.7;padding:0 16px 4px;}
 
 /* Story qo'shish oynasi */
 .stc-card{width:min(92vw,400px);max-height:92dvh;overflow:auto;background:#fff;color:#1c212e;border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
@@ -10177,9 +10187,13 @@ body.dark .stc-chip{border-color:#2a2a2a;}
 
   // Story + rasm + "ko'rganlar" yozuvlarini birga o'chirish
   function removeStoryDocs(ids){
-    return ids.reduce((p, id) => p.then(() => db.collection('stories').doc(id).collection('views').get().catch(() => null).then(vs => {
-      const b = db.batch();
-      if(vs) vs.docs.slice(0, 480).forEach(v => b.delete(v.ref));
+    return ids.reduce((p, id) => p.then(() => Promise.all([
+      db.collection('stories').doc(id).collection('views').get().catch(() => null),
+      db.collection('stories').doc(id).collection('likes').get().catch(() => null)
+    ]).then(r => {
+      const vs = r[0], ls = r[1], b = db.batch();
+      if(vs) vs.docs.slice(0, 230).forEach(v => b.delete(v.ref));
+      if(ls) ls.docs.slice(0, 230).forEach(v => b.delete(v.ref));
       b.delete(db.collection('stories').doc(id)); b.delete(db.collection('story_images').doc(id));
       return b.commit();
     })), Promise.resolve());
@@ -10195,27 +10209,59 @@ body.dark .stc-chip{border-color:#2a2a2a;}
   }
   function stopViews(){
     if(viewsUnsub){ viewsUnsub(); viewsUnsub = null; }
-    viewsList = []; sheetOpen = false;
-    if(V){ V.sheet.hidden = true; V.eye.hidden = true; }
+    if(likesUnsub){ likesUnsub(); likesUnsub = null; }
+    viewsList = []; likesMap = {}; sheetOpen = false; myLiked = false;
+    if(V){ V.sheet.hidden = true; V.eye.hidden = true; V.like.hidden = true; V.like.classList.remove('on'); }
   }
   function watchViews(id){
     viewsUnsub = db.collection('stories').doc(id).collection('views').orderBy('at', 'desc').onSnapshot(snap => {
-      viewsList = snap.docs.map(d => { const x = d.data(); return { name: x.name || '', av: x.av || '', ph: x.ph || '', ts: x.at && x.at.toMillis ? x.at.toMillis() : Date.now() }; });
+      viewsList = snap.docs.map(d => { const x = d.data(); return { uid: d.id, name: x.name || '', av: x.av || '', ph: x.ph || '', ts: x.at && x.at.toMillis ? x.at.toMillis() : Date.now() }; });
       V.eyeN.textContent = viewsList.length;
       if(sheetOpen) drawSheet();
     }, () => {});
   }
   function drawSheet(){
-    V.shList.innerHTML = viewsList.length
-      ? viewsList.map(v => '<div class="stv-v"><div class="stv-vav">' + avHTML(v) + '</div><div><b>' + esc(v.name) + '</b><small>' + ago(v.ts) + '</small></div></div>').join('')
-      : '<p class="stv-vempty">Hali hech kim ko‘rmagan.</p>';
+    const rows = viewsList.map(v => Object.assign({}, v, { liked: !!likesMap[v.uid] }));
+    Object.keys(likesMap).forEach(u => { if(!viewsList.some(v => v.uid === u)) rows.push(Object.assign({ uid: u, liked: true }, likesMap[u])); });
+    rows.sort((a, b) => (b.liked - a.liked) || (b.ts - a.ts));
+    const heart = '<span class="stv-vh"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>';
+    const nl = Object.keys(likesMap).length;
+    const sum = rows.length ? '<div class="stv-sum">' + viewsList.length + ' ta ko‘rgan · ' + nl + ' ta layk</div>' : '';
+    V.shList.innerHTML = sum + (rows.length
+      ? rows.map(v => '<div class="stv-v"><div class="stv-vav">' + avHTML(v) + '</div><div><b>' + esc(v.name) + '</b><small>' + ago(v.ts) + '</small></div>' + (v.liked ? heart : '') + '</div>').join('')
+      : '<p class="stv-vempty">Hali hech kim ko‘rmagan.</p>');
+  }
+  // Layklar: egasi ro'yxatda ko'radi; boshqa talaba yurakcha bosadi/qaytaradi
+  function watchLikes(id){
+    likesUnsub = db.collection('stories').doc(id).collection('likes').onSnapshot(snap => {
+      likesMap = {};
+      snap.docs.forEach(d => { const x = d.data(); likesMap[d.id] = { name: x.name || '', av: x.av || '', ph: x.ph || '', ts: x.at && x.at.toMillis ? x.at.toMillis() : Date.now() }; });
+      V.likeN.textContent = Object.keys(likesMap).length;
+      if(sheetOpen) drawSheet();
+    }, () => {});
+  }
+  function setLikeUI(on){ myLiked = !!on; if(V) V.like.classList.toggle('on', myLiked); }
+  function checkMyLike(id, my){
+    db.collection('stories').doc(id).collection('likes').doc(currentUid).get().then(d => { if(my === token) setLikeUI(d.exists); }).catch(() => {});
+  }
+  function toggleLike(){
+    const s = vGroups[gi] && vGroups[gi][si], me = meObj();
+    if(!s || !me || s.studentId === currentUid) return;
+    const my = token, want = !myLiked, ref = db.collection('stories').doc(s.id).collection('likes').doc(currentUid);
+    setLikeUI(want);
+    if(want){ V.like.classList.add('pop'); setTimeout(() => V.like.classList.remove('pop'), 180); }
+    const job = want
+      ? (myThumb !== null ? Promise.resolve(myThumb) : smallAvatar(me.ph).then(t => (myThumb = t))).then(t => ref.set({
+          name: String(me.name).slice(0, 80), av: t ? '' : me.av, ph: t, at: firebase.firestore.FieldValue.serverTimestamp() }))
+      : ref.delete();
+    job.catch(() => { if(my === token) setLikeUI(!want); });
   }
   function openSheet(){ sheetOpen = true; V.sheet.hidden = false; drawSheet(); }
   function closeSheet(){ sheetOpen = false; if(V) V.sheet.hidden = true; }
 
   // ---------- Ko'ruvchi ----------
   let V = null, gi = 0, si = 0, raf = 0, elapsed = 0, last = 0, paused = false, loaded = false, token = 0;
-  let sheetOpen = false, viewsUnsub = null, viewsList = [], myThumb = null;
+  let sheetOpen = false, viewsUnsub = null, viewsList = [], myThumb = null, likesUnsub = null, likesMap = {}, myLiked = false;
   function buildViewer(){
     if(V) return V;
     const d = document.createElement('div'); d.className = 'stv'; d.hidden = true;
@@ -10225,17 +10271,19 @@ body.dark .stc-chip{border-color:#2a2a2a;}
       '<button type="button" class="stv-btn stv-x" aria-label="Yopish">&#10005;</button></div>' +
       '<div class="stv-stage"><img alt=""><div class="stv-spin"></div><div class="stv-err" hidden>Rasm topilmadi</div></div>' +
       '<div class="stv-cap" hidden></div><div class="stv-tap"></div>' +
-      '<button type="button" class="stv-eye" hidden aria-label="Ko‘rganlar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><b>0</b></button>' +
+      '<button type="button" class="stv-eye" hidden aria-label="Ko‘rganlar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><b>0</b><svg class="stv-eh" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><i>0</i></button>' +
+      '<button type="button" class="stv-like" hidden aria-label="Layk bosish"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>' +
       '<div class="stv-sheet" hidden><div class="stv-sh-head"><b>Ko‘rganlar</b><button type="button" class="stv-sh-x" aria-label="Yopish">&#10005;</button></div><div class="stv-sh-list"></div></div></div>';
     document.body.appendChild(d);
     V = { el: d, bars: d.querySelector('.stv-bars'), av: d.querySelector('.stv-av'), nm: d.querySelector('.stv-meta b'), tm: d.querySelector('.stv-meta small'),
       del: d.querySelector('.stv-del'), img: d.querySelector('.stv-stage img'), spin: d.querySelector('.stv-spin'), err: d.querySelector('.stv-err'),
       cap: d.querySelector('.stv-cap'), tap: d.querySelector('.stv-tap'),
-      eye: d.querySelector('.stv-eye'), eyeN: d.querySelector('.stv-eye b'), sheet: d.querySelector('.stv-sheet'), shList: d.querySelector('.stv-sh-list') };
+      eye: d.querySelector('.stv-eye'), eyeN: d.querySelector('.stv-eye b'), likeN: d.querySelector('.stv-eye i'), like: d.querySelector('.stv-like'), sheet: d.querySelector('.stv-sheet'), shList: d.querySelector('.stv-sh-list') };
     d.querySelector('.stv-x').addEventListener('click', closeViewer);
     d.addEventListener('click', e => { if(e.target === d) closeViewer(); });
     V.del.addEventListener('click', deleteCurrent);
     V.eye.addEventListener('click', openSheet);
+    V.like.addEventListener('click', toggleLike);
     d.querySelector('.stv-sh-x').addEventListener('click', closeSheet);
     // Bosib turilsa to'xtaydi; qisqa bosish: chap/o'ng; pastga surish: yopish
     let t0 = 0, x0 = 0, y0 = 0;
@@ -10287,8 +10335,9 @@ body.dark .stc-chip{border-color:#2a2a2a;}
     V.del.hidden = s.studentId !== currentUid;
     stopViews();
     const own = s.studentId === currentUid;
-    V.cap.classList.toggle('has-eye', own);
-    if(own){ V.eye.hidden = false; V.eyeN.textContent = '0'; watchViews(s.id); }
+    V.cap.classList.add('has-eye');
+    if(own){ V.eye.hidden = false; V.eyeN.textContent = '0'; V.likeN.textContent = '0'; watchViews(s.id); watchLikes(s.id); }
+    else { V.like.hidden = false; setLikeUI(false); checkMyLike(s.id, token); }
     V.cap.hidden = !s.text; V.cap.textContent = s.text || '';
     V.img.classList.remove('is-on'); V.err.hidden = true; V.spin.hidden = false;
     loaded = false; elapsed = 0; last = performance.now();
