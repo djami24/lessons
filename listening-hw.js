@@ -1538,6 +1538,7 @@
       '<div class="lhw-overall-card"' + (!scopeEx.length && dictEx.length ? ' hidden' : '') + '>' +
         '<div class="lhw-lb-head"><h3>' + (dictEx.length ? 'Reyting: bo‘shliqli mashqlar' : 'Umumiy reyting') + '</h3>' +
           '<div class="lhw-lb-tools"><span class="lhw-muted">Mashqlar: ' + scopeEx.length + ' ta · Guruhlar: ' + glist.length + ' ta · Ishtirokchilar: ' + all.length + ' ta</span>' +
+          '<button type="button" class="lhw-btn sm lhw-noexp" id="lhwOverallStory" title="Top 10 reytingni storyga qo‘yish (24 soat ko‘rinadi)">Storyga qo‘yish</button>' +
           '<button type="button" class="lhw-btn sm lhw-noexp" id="lhwOverallPng">Rasm yuklash</button><button type="button" class="lhw-btn sm lhw-noexp" id="lhwOverallRefresh"><svg class="lhw-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg> Yangilash</button></div></div>' +
         chips +
         (all.length ? shown.map(groupHtml).join('') : '<p class="lhw-muted">Bu guruhda hali hech kim topshirmagan.</p>') +
@@ -1550,6 +1551,31 @@
     if (pngBtn) pngBtn.addEventListener('click', function () {
       var gname = A.overallGroup && groups[A.overallGroup] ? '-' + slugName(groups[A.overallGroup].name) : '';
       overallExportPng(box.querySelector('.lhw-overall-card'), 'umumiy-reyting' + gname + '.png');
+    });
+    // Top 10 reytingni admin storysiga qo'yish (faqat admin panelda: window.admPostStory mavjud bo'lganda)
+    var stBtn = document.getElementById('lhwOverallStory');
+    if (stBtn) stBtn.addEventListener('click', function () {
+      var say = function (m, bad) { if (typeof showToast === 'function') showToast(m, !!bad); else alert(m); };
+      var items = [];
+      shown.forEach(function (g) { g.rows.forEach(function (r) { items.push({ name: r.name, group: g.name, value: r.total }); }); });
+      if (!items.length) { say('Storyga qo‘yish uchun natija yo‘q', true); return; }
+      if (typeof window.admPostStory !== 'function' || typeof window.admRankStoryImage !== 'function') {
+        say('Story tizimi hali tayyor emas. Sahifani yangilab qayta urinib ko‘ring', true); return;
+      }
+      var title = shown.length === 1 ? shown[0].name : 'Barcha guruhlar';
+      if (!confirm('Listening reytingi (' + title + ', Top 10) storyga qo‘yilsinmi?\nStory 24 soat davomida talabalarga ko‘rinadi.')) return;
+      var old = stBtn.textContent; stBtn.disabled = true; stBtn.textContent = 'Joylanmoqda…';
+      window.admRankStoryImage({
+        title: 'LISTENING REYTINGI', sub: title, items: items, showGroup: shown.length > 1, theme: 2,
+        small: items.length + ' ta talaba · ' + scopeEx.length + ' ta mashq'
+      }).then(function (img) {
+        return window.admPostStory(img, ('Listening reytingi · ' + title).slice(0, 150));
+      }).then(function () {
+        say('Listening reytingi storyga qo‘yildi');
+      }).catch(function (e) {
+        console.warn('Story xatosi:', e);
+        say(e && e.message === 'limit' ? 'Bir vaqtda 10 tadan ortiq story bo‘lmaydi. Eskisini o‘chiring.' : 'Storyga qo‘yib bo‘lmadi. Firestore qoidalari yangilanganini tekshiring.', true);
+      }).then(function () { stBtn.disabled = false; stBtn.textContent = old; });
     });
     box.querySelectorAll('[data-ovg]').forEach(function (c) {
       c.addEventListener('click', function () {
