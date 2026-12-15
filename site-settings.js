@@ -1295,7 +1295,8 @@ return function(container, options = {}){
       const src = data || {};
       const enabled = !adminView && isNight() && (src.garlandEnabled === true || (src.garlandEnabled !== false && src.snowEnabled !== false));
       const on = enabled && hasTarget();
-      const onNews = enabled && hasNews();
+      // Talaba kabinetidagi yangiliklar kartochkasida gulchambar va qor odam ko'rsatilmaydi
+      const onNews = false;
       if(on || onNews){
         const go = function(){ load(function(){
           if(!isNight()) return;
