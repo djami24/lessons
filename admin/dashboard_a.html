@@ -1931,9 +1931,13 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         }
         function removeIds(ids){
           return ids.reduce(function(p, id){
-            return p.then(function(){ return db.collection('stories').doc(id).collection('views').get().catch(function(){ return null; }); }).then(function(vs){
-              var b = db.batch();
-              if(vs) vs.docs.slice(0, 480).forEach(function(v){ b.delete(v.ref); });
+            return p.then(function(){ return Promise.all([
+              db.collection('stories').doc(id).collection('views').get().catch(function(){ return null; }),
+              db.collection('stories').doc(id).collection('likes').get().catch(function(){ return null; })
+            ]); }).then(function(r){
+              var vs = r[0], ls = r[1], b = db.batch();
+              if(vs) vs.docs.slice(0, 230).forEach(function(v){ b.delete(v.ref); });
+              if(ls) ls.docs.slice(0, 230).forEach(function(v){ b.delete(v.ref); });
               b.delete(db.collection('stories').doc(id)); b.delete(db.collection('story_images').doc(id));
               return b.commit();
             });
