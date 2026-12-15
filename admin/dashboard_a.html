@@ -1380,6 +1380,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
             <button class="btn btn-ghost btn-sm" id="statsGroupReportBtn" title="Guruhni tanlab, uning oylik statistika hisobotini ko'rish"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Guruh hisoboti</button>
             <button class="btn btn-ghost btn-sm" id="statsMonthPdfBtn" title="Tanlangan oy uchun PDF hisobot (o'tgan oy bilan solishtirilgan)"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Oylik hisobot (PDF)</button>
             <button class="btn btn-ghost btn-sm" id="statsWinnerBtn" title="Tanlangan oy (va guruh) bo'yicha eng yuqori ballli o'quvchiga tabrik rasmi tayyorlash"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> Oy o'quvchisi</button>
+            <button class="btn btn-ghost btn-sm" id="statsStoryBtn" title="Umumiy ko'rsatkichlar, eng faol va yaxshilangan o'quvchilarni storyga qo'yish (24 soat ko'rinadi)"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> Storyga qo'yish</button>
             <button class="btn btn-ghost btn-sm" id="statsShotAllBtn" title="Diqqat talab qiladi, Eng faol, Yaxshilanganlar va Pasayganlar: hammasini bitta rasm (PNG) qilib yuklab olish"><svg class="ic" aria-hidden="true"><use href="#i-image"></use></svg> Rasm (hammasi)</button>
             <button class="btn btn-ghost btn-sm" id="statsExportBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Excel</button>
             <a class="btn btn-primary btn-sm" href="https://lucent-cranachan-4e0ef2.netlify.app/" target="_blank" rel="noopener noreferrer" id="statsFinanceBtn">Finance</a>
@@ -10556,6 +10557,15 @@ async function loadStatsPage(days, force){
     const g = gInfo(el.dataset.gid); if (g.id) loadOjStudents(g.id, g.name, g.days || []);
   }));
 
+  // Storyga qo'yish uchun: faqat ijobiy/umumiy ma'lumot (xavf ostidagi va pasaygan o'quvchilar kiritilmaydi)
+  window._stStoryData = {
+    period: isM ? rpLabel(selYm) : isL ? 'So‘nggi ' + ST_LESSONS + ' dars' : 'So‘nggi ' + days + ' kun',
+    groupsCount: groups.length, students: studentCount,
+    att: A.att, attPrev: A.marked && P.marked ? P.att : null, hw: A.hw, hwPrev: A.marked && P.marked ? P.hw : null,
+    no: A.no, noPrev: A.marked && P.marked ? P.no : null, late: A.late, latePrev: A.marked && P.marked ? P.late : null,
+    top: top.slice(0, 5).map(p => ({ name: p.name, gname: p.gname, sc: p.sc })),
+    up: up.slice(0, 3).map(m => ({ name: m.p.name, d: m.d }))
+  };
   stPublishLeaderboard('sync');   // saytdagi reytingni shu ma'lumot bilan yangilaymiz
   stPublishTopPointers('auto');   // talabalar sahifasidagi "Top Pointers" ni yangilaymiz
   _statsModel = { days, gRows, people, wins, riskAll, top, groupLabel: sel.value ? (groups[0] && groups[0].name) : 'Barcha guruhlar',
@@ -11755,6 +11765,122 @@ document.getElementById('statsShotAllBtn').addEventListener('click', async (e) =
   } finally { btn.disabled = false; btn.innerHTML = old; }
 });
 stInjectShotButtons();
+// ---------- Statistika: ijobiy natijalarni (umumiy ko'rsatkichlar, eng faol, yaxshilanganlar) story kartochkasi qilib qo'yish ----------
+async function stStoryImage(D, gname){
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1920, F = 'Inter, "Segoe UI", Roboto, Arial, sans-serif';
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
+  const fit = (txt, maxW, size, weight, min) => { let s = size; x.font = weight + ' ' + s + 'px ' + F; while (x.measureText(txt).width > maxW && s > min) { s -= 2; x.font = weight + ' ' + s + 'px ' + F; } return s; };
+  const ell = (txt, maxW) => { let t = String(txt || ''); if (x.measureText(t).width <= maxW) return t; while (t.length && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#052e2b'); bg.addColorStop(0.55, '#0d7a63'); bg.addColorStop(1, '#34d399');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  [[170, 320, 560, 0.30], [930, 1050, 640, 0.20], [260, 1720, 560, 0.26]].forEach(g => {
+    const r = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]); r.addColorStop(0, 'rgba(255,255,255,' + g[3] + ')'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = r; x.fillRect(0, 0, W, H);
+  });
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 52; i++) { x.globalAlpha = 0.12 + rnd() * 0.38; x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, rnd() * H, 2 + rnd() * 5, 0, 7); x.fill(); }
+  x.globalAlpha = 1; x.strokeStyle = 'rgba(255,255,255,0.08)'; x.lineWidth = 3;
+  [[W + 40, -20], [-60, H - 80]].forEach(p => { for (let k = 1; k <= 4; k++) { x.beginPath(); x.arc(p[0], p[1], 150 + k * 110, 0, 7); x.stroke(); } });
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '800 34px ' + F; const bw = x.measureText('DJAMI LESSONS').width + 88;
+  rr(W / 2 - bw / 2, 262 - 33, bw, 66, 33); x.fillStyle = 'rgba(255,255,255,0.16)'; x.fill();
+  x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText('DJAMI LESSONS', W / 2, 264); x.textBaseline = 'alphabetic';
+  x.fillStyle = '#fff'; fit('STATISTIKA', 940, 84, 800, 44); x.fillText('STATISTIKA', W / 2, 395);
+  const sub = D.period + ' · ' + gname;
+  x.fillStyle = '#FDE68A'; fit(sub, 940, 44, 700, 28); x.fillText(sub, W / 2, 462);
+  x.fillStyle = 'rgba(255,255,255,0.72)'; x.font = '500 32px ' + F; x.fillText(D.students + ' ta o‘quvchi · ' + D.groupsCount + ' ta guruh', W / 2, 515);
+
+  // KPI kartalar (2 x 2)
+  const GOOD = '#A7F3D0', BAD = '#FECACA';
+  const tri = (cx, cy, up, col) => { x.fillStyle = col; x.beginPath(); if (up) { x.moveTo(cx, cy - 11); x.lineTo(cx + 12, cy + 9); x.lineTo(cx - 12, cy + 9); } else { x.moveTo(cx, cy + 11); x.lineTo(cx + 12, cy - 9); x.lineTo(cx - 12, cy - 9); } x.closePath(); x.fill(); };
+  const delta = (cur, prev, lowerBetter, suf) => {
+    if (cur === null || cur === undefined || prev === null || prev === undefined) return null;
+    const d = cur - prev; if (!d) return { t: 'o‘zgarishsiz', c: 'rgba(255,255,255,0.65)', dir: 0 };
+    const good = lowerBetter ? d < 0 : d > 0;
+    return { t: (d > 0 ? '+' : '−') + Math.abs(d) + suf, c: good ? GOOD : BAD, dir: d > 0 ? 1 : -1 };
+  };
+  const tiles = [
+    ['DAVOMAT', D.att === null ? '–' : D.att + '%', delta(D.att, D.attPrev, false, '%')],
+    ['UY VAZIFA', D.hw === null ? '–' : D.hw + '%', delta(D.hw, D.hwPrev, false, '%')],
+    ['KELMADI', String(D.no), delta(D.no, D.noPrev, true, '')],
+    ['KECH QOLDI', String(D.late), delta(D.late, D.latePrev, true, '')]
+  ];
+  const TW = 455, TH = 215, TX = [70, 555], TY = [575, 814];
+  tiles.forEach((t, i) => {
+    const tx = TX[i % 2], ty = TY[Math.floor(i / 2)];
+    rr(tx, ty, TW, TH, 36); x.fillStyle = 'rgba(255,255,255,0.14)'; x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.28)'; x.lineWidth = 2; x.stroke();
+    x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = '700 30px ' + F; x.fillText(t[0], tx + 34, ty + 56);
+    x.fillStyle = '#fff'; fit(t[1], TW - 68, 100, 800, 56); x.fillText(t[1], tx + 34, ty + 150);
+    if (t[2]) {
+      let px = tx + 34;
+      if (t[2].dir) { tri(px + 12, ty + 188, t[2].dir > 0, t[2].c); px += 32; }
+      x.fillStyle = t[2].c; x.font = '700 28px ' + F; x.fillText(t[2].t, px, ty + 198);
+    }
+  });
+
+  // Eng faol o'quvchilar
+  x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '800 46px ' + F; x.fillText('Eng faol o‘quvchilar', 70, 1098);
+  const medal = { 1: ['#FFD54A', '#3a2a00'], 2: ['#E2E8F0', '#1f2937'], 3: ['#E0A070', '#3a1f08'] };
+  const RH = 88, STEP = 100, Y0 = 1130;
+  if (!D.top.length) {
+    x.fillStyle = 'rgba(255,255,255,0.7)'; x.font = '500 34px ' + F; x.fillText('Reyting uchun kamida 3 ta belgilangan dars kerak.', 70, Y0 + 60);
+  }
+  D.top.slice(0, 5).forEach((p, i) => {
+    const y = Y0 + i * STEP, rk = i + 1, med = medal[rk];
+    rr(70, y, 940, RH, 28); x.fillStyle = rk <= 3 ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.12)'; x.fill();
+    const bx = 70 + 54, by = y + RH / 2;
+    x.save(); if (med) { x.shadowColor = med[0]; x.shadowBlur = 22; }
+    x.fillStyle = med ? med[0] : 'rgba(255,255,255,0.2)'; x.beginPath(); x.arc(bx, by, 31, 0, 7); x.fill(); x.restore();
+    x.fillStyle = med ? med[1] : '#fff'; x.font = '800 34px ' + F; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(rk), bx, by + 2); x.textBaseline = 'alphabetic';
+    x.textAlign = 'left'; x.fillStyle = '#fff'; fit(String(p.name || ''), 560, 38, 800, 26);
+    if (p.gname && D.showGroup) {
+      x.fillText(ell(p.name, 560), 70 + 108, y + 40);
+      x.fillStyle = 'rgba(255,255,255,0.65)'; x.font = '500 25px ' + F; x.fillText(ell(p.gname, 560), 70 + 108, y + 72);
+    } else x.fillText(ell(p.name, 560), 70 + 108, y + 56);
+    x.textAlign = 'right'; x.fillStyle = rk === 1 ? '#FFD54A' : '#fff'; x.font = '800 46px ' + F; x.fillText(String(p.sc), 70 + 940 - 32, y + 58);
+  });
+  // Eng ko'p yaxshilangan
+  if (D.up.length) {
+    const u = D.up[0], label = 'Eng ko‘p yaxshilangan: ' + u.name + ' +' + u.d;
+    x.font = '700 30px ' + F; const tw = Math.min(940, x.measureText(label).width + 70);
+    fit(label, 870, 30, 700, 22);
+    rr(W / 2 - tw / 2, 1675, tw, 66, 33); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fill();
+    x.textAlign = 'center'; x.fillStyle = '#FDE68A'; x.textBaseline = 'middle'; x.fillText(label, W / 2, 1709); x.textBaseline = 'alphabetic';
+  }
+  const d = new Date(), p2 = n => (n < 10 ? '0' : '') + n;
+  x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = '700 30px ' + F;
+  x.fillText('Djami Lessons · ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear(), W / 2, 1795);
+  const o = document.createElement('canvas'); o.width = 720; o.height = 1280;
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(cv, 0, 0, 720, 1280);
+  let q = 0.88, out = o.toDataURL('image/jpeg', q);
+  while (out.length > 190000 && q > 0.45) { q -= 0.08; out = o.toDataURL('image/jpeg', q); }
+  return out;
+}
+async function stPostStory(){
+  if (window.IS_TEACHER) { showToast('Faqat admin story qo\'ya oladi', true); return; }
+  const D = window._stStoryData;
+  if (!D) { showToast('Statistika hali yuklanmadi', true); return; }
+  if (typeof window.admPostStory !== 'function') { showToast('Story tizimi hali tayyor emas. Sahifani yangilab qayta urinib ko\'ring', true); return; }
+  const sel = document.getElementById('statsGroupFilter');
+  const gname = sel.value ? sel.options[sel.selectedIndex].text : 'Barcha guruhlar';
+  if (!confirm('Statistika (' + D.period + ', ' + gname + ') storyga qo\'yilsinmi?\nFaqat umumiy ko\'rsatkichlar, eng faol va yaxshilangan o\'quvchilar chiqadi. Story 24 soat ko\'rinadi.')) return;
+  const btn = document.getElementById('statsStoryBtn'), old = btn.innerHTML;
+  btn.disabled = true; btn.textContent = 'Joylanmoqda…';
+  try {
+    const img = await stStoryImage(Object.assign({}, D, { showGroup: !sel.value }), gname);
+    await window.admPostStory(img, ('Statistika · ' + D.period + (sel.value ? ' · ' + gname : '')).slice(0, 150));
+    showToast('Statistika storyga qo\'yildi');
+  } catch (e) {
+    console.warn('Story xatosi:', e);
+    showToast(e && e.message === 'limit' ? 'Bir vaqtda 10 tadan ortiq story bo\'lmaydi. Eskisini o\'chiring.' : 'Storyga qo\'yib bo\'lmadi. Firestore qoidalari yangilanganini tekshiring.', true);
+  } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+document.getElementById('statsStoryBtn').addEventListener('click', stPostStory);
+
 // ===== /Statistika rasm =====
 
 // "Hammasi UV qildi": uy vazifasi hali belgilanmagan talabalarni bir bosishda "UV qildi" qiladi.
