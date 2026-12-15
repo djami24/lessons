@@ -1930,9 +1930,14 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
           }).catch(function(e){ console.warn(e); stEl.textContent = 'Yuklab bo‘lmadi (Firestore qoidalarida stories bo‘limi qo‘shilganini tekshiring).'; });
         }
         function removeIds(ids){
-          var b = db.batch();
-          ids.forEach(function(id){ b.delete(db.collection('stories').doc(id)); b.delete(db.collection('story_images').doc(id)); });
-          return b.commit();
+          return ids.reduce(function(p, id){
+            return p.then(function(){ return db.collection('stories').doc(id).collection('views').get().catch(function(){ return null; }); }).then(function(vs){
+              var b = db.batch();
+              if(vs) vs.docs.slice(0, 480).forEach(function(v){ b.delete(v.ref); });
+              b.delete(db.collection('stories').doc(id)); b.delete(db.collection('story_images').doc(id));
+              return b.commit();
+            });
+          }, Promise.resolve());
         }
         document.getElementById('storiesRefreshBtn').addEventListener('click', load);
         document.getElementById('storiesCleanBtn').addEventListener('click', function(){
