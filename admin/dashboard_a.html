@@ -1886,6 +1886,82 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       </div>
       <!-- ===== /MAINTENANCE MODE CARD ===== -->
 
+      <!-- ===== STORYLAR (admin nazorati) ===== -->
+      <div class="home-section-card" id="storiesAdminCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
+        <div class="home-section-head" style="margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">&#128248; Talabalar storylari</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Talabalar profilidan story qo&lsquo;yadi, u 24 soat davomida barcha talabalarga ko&lsquo;rinadi. Nomaqbul storyni shu yerdan o&lsquo;chirasiz.</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:.7em; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <button type="button" class="btn btn-amber btn-sm" id="storiesRefreshBtn">Yangilash</button>
+          <button type="button" class="btn btn-sm" id="storiesCleanBtn">Eskirganlarini o&lsquo;chirish</button>
+          <span id="storiesAdminStatus" style="font-size:.82rem; color:var(--gray);">Ro&lsquo;yxatni ko&lsquo;rish uchun &laquo;Yangilash&raquo; ni bosing.</span>
+        </div>
+        <div id="storiesAdminList"></div>
+      </div>
+      <script>
+      (function(){
+        var listEl = document.getElementById('storiesAdminList'), stEl = document.getElementById('storiesAdminStatus');
+        var DAY = 86400000, rows = [];
+        function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function fmt(ms){ var d = new Date(ms), p = function(n){ return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+        function draw(){
+          var now = Date.now();
+          if(!rows.length){ listEl.innerHTML = '<p style="color:var(--gray); font-size:.88rem; margin:0;">Hozircha story yo&lsquo;q.</p>'; return; }
+          listEl.innerHTML = rows.map(function(r){
+            var live = r.ts > now - DAY;
+            return '<div class="st-adm-row" data-id="' + esc(r.id) + '" style="display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--adm-line,var(--line));">' +
+              '<div class="st-adm-img" style="width:56px; height:72px; border-radius:10px; background:rgba(127,127,127,.12); flex:0 0 auto; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:.68rem; color:var(--gray); cursor:pointer;" data-act="img">Rasm</div>' +
+              '<div style="flex:1; min-width:0;"><div style="font-weight:700;">' + esc(r.name) + ' <span style="font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:20px; background:' + (live ? 'rgba(34,197,94,.15); color:#16a34a' : 'rgba(200,200,200,.25); color:var(--gray)') + ';">' + (live ? 'FAOL' : 'ESKIRGAN') + '</span></div>' +
+              '<div style="font-size:.78rem; color:var(--gray);">' + fmt(r.ts) + '</div>' +
+              (r.text ? '<div style="font-size:.86rem; margin-top:3px; overflow-wrap:anywhere;">' + esc(r.text) + '</div>' : '') + '</div>' +
+              '<button type="button" class="btn btn-sm" data-act="del">O&lsquo;chirish</button></div>';
+          }).join('');
+        }
+        function load(){
+          stEl.textContent = 'Yuklanmoqda…';
+          db.collection('stories').orderBy('createdAt', 'desc').limit(100).get().then(function(snap){
+            rows = snap.docs.map(function(d){ var x = d.data(); return { id: d.id, name: x.name || '', text: x.text || '', ts: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0 }; });
+            var live = rows.filter(function(r){ return r.ts > Date.now() - DAY; }).length;
+            stEl.textContent = 'Jami: ' + rows.length + ' ta, faol: ' + live + ' ta';
+            draw();
+          }).catch(function(e){ console.warn(e); stEl.textContent = 'Yuklab bo‘lmadi (Firestore qoidalarida stories bo‘limi qo‘shilganini tekshiring).'; });
+        }
+        function removeIds(ids){
+          var b = db.batch();
+          ids.forEach(function(id){ b.delete(db.collection('stories').doc(id)); b.delete(db.collection('story_images').doc(id)); });
+          return b.commit();
+        }
+        document.getElementById('storiesRefreshBtn').addEventListener('click', load);
+        document.getElementById('storiesCleanBtn').addEventListener('click', function(){
+          var old = rows.filter(function(r){ return r.ts <= Date.now() - DAY; }).map(function(r){ return r.id; });
+          if(!old.length){ stEl.textContent = 'Eskirgan story yo‘q.'; return; }
+          if(!confirm(old.length + ' ta eskirgan story o‘chirilsinmi?')) return;
+          removeIds(old).then(load).catch(function(){ stEl.textContent = 'O‘chirib bo‘lmadi.'; });
+        });
+        listEl.addEventListener('click', function(e){
+          var row = e.target.closest('.st-adm-row'); if(!row) return;
+          var id = row.dataset.id, act = (e.target.closest('[data-act]') || {}).dataset;
+          if(!act) return;
+          if(act.act === 'img'){
+            var box = row.querySelector('.st-adm-img');
+            if(box.querySelector('img')) { window.open(box.querySelector('img').src, '_blank'); return; }
+            box.textContent = '…';
+            db.collection('story_images').doc(id).get().then(function(d){
+              var im = d.exists ? d.data().image : '';
+              box.innerHTML = im ? '<img alt="" style="width:100%;height:100%;object-fit:cover;" src="' + esc(im) + '">' : 'Yo‘q';
+            }).catch(function(){ box.textContent = 'Xato'; });
+          } else if(act.act === 'del'){
+            if(!confirm('Bu story o‘chirilsinmi?')) return;
+            removeIds([id]).then(function(){ rows = rows.filter(function(r){ return r.id !== id; }); draw(); }).catch(function(){ stEl.textContent = 'O‘chirib bo‘lmadi.'; });
+          }
+        });
+      })();
+      </script>
+      <!-- ===== /STORYLAR (admin) ===== -->
+
       <!-- ===== SNOW FX CARD ===== -->
       <div class="home-section-card" id="snowFxCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
         <div class="home-section-head" style="margin-bottom:12px;">
