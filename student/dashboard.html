@@ -1357,6 +1357,8 @@ body.dark .irm-box textarea{border-color:#2a2a2a;}
       <div class="kb-content">
       <!-- yangiliklar peshtaxtasi (admin → Yangiliklar) -->
       <div id="newsBannerBox" hidden></div>
+      <!-- storylar (talabalar qo'yadi, 24 soat) -->
+      <div id="storiesBar" hidden></div>
       <!-- profile — dinamik (Firestore'dan to'ldiriladi) -->
       <div class="card profile-card-new">
         <div class="pnew-main">
@@ -2304,6 +2306,7 @@ body.dark .irm-box textarea{border-color:#2a2a2a;}
           </div>
           <div class="pc-name" id="profileHeadName"></div>
           <div class="pc-group" id="profileHeadGroup" hidden></div>
+          <button type="button" class="btn btn-amber" id="profileStoryBtn" style="margin-top:14px;">+ Story qo‘shish</button>
           <p class="form-error" id="profilePhotoError" role="alert" hidden style="margin:.6em 0 0;"></p>
         </div>
 
@@ -9978,6 +9981,377 @@ body.dark .ref-btn.alt{background:rgba(127,166,255,.15);color:#7fa6ff}
 })();
 </script>
 
+<!-- ===== STORYLAR (talabalar story qo'yadi, 24 soat ko'rinadi) ===== -->
+<style>
+#storiesBar[hidden]{display:none;}
+#storiesBar{margin:0 0 16px;}
+#storiesBar .sb-row{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+#storiesBar .sb-row::-webkit-scrollbar{display:none;}
+.sb-item{flex:0 0 auto;width:68px;text-align:center;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;}
+.sb-ring{position:relative;width:64px;height:64px;border-radius:50%;padding:3px;background:#cfd5e3;margin:0 auto;box-sizing:border-box;}
+.sb-ring.is-new{background:linear-gradient(135deg,#2f5fd8,#7c4dff 55%,#ec4899);}
+.sb-ring.is-none{background:transparent;border:2px dashed #b9c2d6;}
+.sb-av{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#e8edfb;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#2f5fd8;font-size:1.2rem;box-sizing:border-box;}
+.sb-av img{width:100%;height:100%;object-fit:cover;display:block;}
+.sb-plus{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#2f5fd8;color:#fff;border:2px solid #fff;font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;}
+.sb-name{display:block;margin-top:5px;font-size:.7rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body.dark .sb-ring{background:#333;}
+body.dark .sb-ring.is-new{background:linear-gradient(135deg,#2f5fd8,#7c4dff 55%,#ec4899);}
+body.dark .sb-ring.is-none{background:transparent;border-color:#444;}
+body.dark .sb-av{background:#16213a;border-color:#0d0d0d;color:#7fa6ff;}
+body.dark .sb-plus{border-color:#0d0d0d;}
+
+/* Story ko'ruvchi */
+.stv,.stc{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;}
+.stv[hidden],.stc[hidden]{display:none;}
+.stv-box{position:relative;width:min(100vw,420px);height:min(100dvh,780px);background:#000;border-radius:18px;overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;}
+@media(max-width:480px){.stv-box{width:100vw;height:100dvh;border-radius:0;}}
+.stv-bars{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:4px;z-index:4;}
+.stv-bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;display:block;}
+.stv-bars i b{display:block;height:100%;width:0;background:#fff;}
+.stv-bars i.is-full b{width:100%;}
+.stv-top{position:absolute;left:0;right:0;top:20px;padding:6px 10px;display:flex;align-items:center;gap:10px;z-index:4;background:linear-gradient(rgba(0,0,0,.55),transparent);}
+.stv-av{width:36px;height:36px;border-radius:50%;overflow:hidden;background:#2f5fd8;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto;}
+.stv-av img{width:100%;height:100%;object-fit:cover;display:block;}
+.stv-meta{flex:1;min-width:0;line-height:1.2;}
+.stv-meta b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stv-meta small{opacity:.8;font-size:.72rem;}
+.stv-btn{border:0;background:rgba(255,255,255,.14);color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;padding:0;}
+.stv-btn[hidden]{display:none;}
+.stv-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.stv-stage img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s ease;display:block;}
+.stv-stage img.is-on{opacity:1;}
+.stv-spin{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:stvspin .8s linear infinite;}
+.stv-spin[hidden]{display:none;}
+@keyframes stvspin{to{transform:rotate(360deg);}}
+.stv-err{position:absolute;opacity:.8;font-size:.9rem;}
+.stv-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 26px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:.98rem;line-height:1.4;text-align:center;z-index:3;pointer-events:none;overflow-wrap:anywhere;white-space:pre-wrap;}
+.stv-tap{position:absolute;left:0;right:0;top:70px;bottom:0;z-index:2;}
+
+/* Story qo'shish oynasi */
+.stc-card{width:min(92vw,400px);max-height:92dvh;overflow:auto;background:#fff;color:#1c212e;border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+body.dark .stc-card{background:#121212;color:#f1f1f1;border:1px solid #1f1f1f;}
+.stc-card h3{margin:0 0 12px;font-size:1.1rem;}
+.stc-pick{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:9/12;max-height:52dvh;border:2px dashed #b9c2d6;border-radius:16px;background:rgba(127,127,127,.06);cursor:pointer;overflow:hidden;color:#6b7484;font-weight:600;text-align:center;padding:10px;box-sizing:border-box;}
+.stc-pick img{width:100%;height:100%;object-fit:contain;display:block;}
+.stc-card textarea{width:100%;box-sizing:border-box;margin-top:12px;border:1.5px solid #d5dbe8;border-radius:12px;padding:10px 12px;font:inherit;resize:none;background:transparent;color:inherit;}
+body.dark .stc-card textarea{border-color:#2a2a2a;}
+.stc-count{text-align:right;font-size:.72rem;opacity:.6;margin-top:2px;}
+.stc-err{color:#e11d48;font-size:.82rem;margin:8px 0 0;min-height:1em;}
+.stc-act{display:flex;gap:10px;margin-top:12px;justify-content:flex-end;}
+.stc-act .btn[disabled]{opacity:.6;}
+</style>
+<script id="stories-js">
+(function(){
+  const bar = document.getElementById('storiesBar');
+  if(!bar || typeof db === 'undefined' || typeof auth === 'undefined') return;
+  const DAY = 86400000, DUR = 5000, MAX_ACTIVE = 10;
+  const SEEN_KEY = 'efStorySeen';
+  let seen = {}; try{ seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; }catch(e){}
+  let all = [], unsub = null, started = false;
+  const imgCache = {};
+
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function saveSeen(){
+    const ids = all.map(s => s.id);
+    if(Object.keys(seen).length > 200){ const k = {}; ids.forEach(i => { if(seen[i]) k[i] = 1; }); seen = k; }
+    try{ localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); }catch(e){}
+  }
+  function avSrc(s){
+    if(s.ph) return s.ph;
+    if(s.av && typeof AVATAR_IMAGES !== 'undefined' && AVATAR_IMAGES[s.av]) return AVATAR_IMAGES[s.av].src;
+    return '';
+  }
+  function avHTML(s){
+    const src = avSrc(s);
+    return src ? '<img alt="" src="' + esc(src) + '">' : esc(String(s.name || '?').trim().charAt(0).toUpperCase() || '?');
+  }
+  function meObj(){
+    const st = (typeof state !== 'undefined' && state.student) || null;
+    if(!st) return null;
+    return { name: st.name || st.email || '', ph: st.avatarPhoto || '', av: st.avatarImg || '' };
+  }
+  function ago(ts){
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if(m < 1) return 'hozir';
+    if(m < 60) return m + ' daqiqa oldin';
+    return Math.floor(m / 60) + ' soat oldin';
+  }
+  function groupsNow(){
+    const now = Date.now(), g = {};
+    all.filter(s => s.ts > now - DAY).forEach(s => { (g[s.studentId] = g[s.studentId] || []).push(s); });
+    Object.keys(g).forEach(k => g[k].sort((a, b) => a.ts - b.ts));
+    const mine = g[currentUid] || null;
+    const unseen = x => x.some(s => !seen[s.id]);
+    const others = Object.keys(g).filter(k => k !== currentUid).map(k => g[k]);
+    others.sort((a, b) => (unseen(b) - unseen(a)) || (b[b.length - 1].ts - a[a.length - 1].ts));
+    return { mine, others };
+  }
+
+  // ---------- Qator (strip) ----------
+  let vGroups = [];
+  function render(){
+    const me = meObj();
+    if(!me){ bar.hidden = true; return; }
+    const { mine, others } = groupsNow();
+    vGroups = (mine ? [mine] : []).concat(others);
+    let h = '<div class="sb-row">';
+    h += '<div class="sb-item" data-g="' + (mine ? 0 : -1) + '"><div class="sb-ring ' + (mine ? ('is-new') : 'is-none') + '"><div class="sb-av">' + avHTML(me) + '</div><span class="sb-plus" data-act="add">+</span></div><span class="sb-name">' + (mine ? 'Sizning story' : 'Story qo‘shish') + '</span></div>';
+    others.forEach((g, i) => {
+      const gi = i + (mine ? 1 : 0), last = g[g.length - 1];
+      const isNew = g.some(s => !seen[s.id]);
+      h += '<div class="sb-item" data-g="' + gi + '"><div class="sb-ring' + (isNew ? ' is-new' : '') + '"><div class="sb-av">' + avHTML(last) + '</div></div><span class="sb-name">' + esc(String(last.name || '').trim().split(/\s+/)[0]) + '</span></div>';
+    });
+    h += '</div>';
+    bar.innerHTML = h;
+    bar.hidden = false;
+  }
+  bar.addEventListener('click', e => {
+    const it = e.target.closest('.sb-item'); if(!it) return;
+    const gi = parseInt(it.dataset.g, 10);
+    if(e.target.closest('[data-act="add"]') || gi < 0){ openComposer(); return; }
+    openViewer(gi);
+  });
+
+  // ---------- Jonli kuzatuv ----------
+  function subscribe(){
+    if(started) return; started = true;
+    const since = firebase.firestore.Timestamp.fromMillis(Date.now() - DAY);
+    unsub = db.collection('stories').where('createdAt', '>', since).orderBy('createdAt').onSnapshot(snap => {
+      all = snap.docs.map(d => {
+        const x = d.data(), t = x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : Date.now();
+        return { id: d.id, studentId: x.studentId, name: x.name || '', av: x.av || '', ph: x.ph || '', text: x.text || '', ts: t };
+      });
+      render();
+    }, err => { console.warn('Storylar yuklanmadi:', err); });
+    cleanupOwnExpired();
+  }
+  // O'z eskirgan storylarini o'chirib turish (bazada keraksiz to'planmasin)
+  function cleanupOwnExpired(){
+    db.collection('stories').where('studentId', '==', currentUid).get().then(snap => {
+      const old = snap.docs.filter(d => { const c = d.data().createdAt; return c && c.toMillis && c.toMillis() < Date.now() - DAY; });
+      if(!old.length) return;
+      const b = db.batch();
+      old.forEach(d => { b.delete(db.collection('stories').doc(d.id)); b.delete(db.collection('story_images').doc(d.id)); });
+      return b.commit();
+    }).catch(() => {});
+  }
+  function waitStudent(n){
+    if(typeof state !== 'undefined' && state.student && currentUid){ render(); subscribe(); return; }
+    if(n < 40) setTimeout(() => waitStudent(n + 1), 500);
+  }
+  auth.onAuthStateChanged(u => {
+    if(!u){ if(unsub){ unsub(); unsub = null; } started = false; all = []; bar.hidden = true; return; }
+    waitStudent(0);
+  });
+  setInterval(() => { if(started) render(); }, 60000);
+  // Profil rasmi/ismi o'zgarsa, qatordagi o'z rasmim ham yangilansin
+  window.addEventListener('focus', () => { if(started) render(); });
+  window.storiesRefresh = render;
+
+  // ---------- Ko'ruvchi ----------
+  let V = null, gi = 0, si = 0, raf = 0, elapsed = 0, last = 0, paused = false, loaded = false, token = 0;
+  function buildViewer(){
+    if(V) return V;
+    const d = document.createElement('div'); d.className = 'stv'; d.hidden = true;
+    d.innerHTML = '<div class="stv-box"><div class="stv-bars"></div>' +
+      '<div class="stv-top"><div class="stv-av"></div><div class="stv-meta"><b></b><small></small></div>' +
+      '<button type="button" class="stv-btn stv-del" hidden aria-label="O‘chirish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' +
+      '<button type="button" class="stv-btn stv-x" aria-label="Yopish">&#10005;</button></div>' +
+      '<div class="stv-stage"><img alt=""><div class="stv-spin"></div><div class="stv-err" hidden>Rasm topilmadi</div></div>' +
+      '<div class="stv-cap" hidden></div><div class="stv-tap"></div></div>';
+    document.body.appendChild(d);
+    V = { el: d, bars: d.querySelector('.stv-bars'), av: d.querySelector('.stv-av'), nm: d.querySelector('.stv-meta b'), tm: d.querySelector('.stv-meta small'),
+      del: d.querySelector('.stv-del'), img: d.querySelector('.stv-stage img'), spin: d.querySelector('.stv-spin'), err: d.querySelector('.stv-err'),
+      cap: d.querySelector('.stv-cap'), tap: d.querySelector('.stv-tap') };
+    d.querySelector('.stv-x').addEventListener('click', closeViewer);
+    d.addEventListener('click', e => { if(e.target === d) closeViewer(); });
+    V.del.addEventListener('click', deleteCurrent);
+    // Bosib turilsa to'xtaydi; qisqa bosish: chap/o'ng; pastga surish: yopish
+    let t0 = 0, x0 = 0, y0 = 0;
+    V.tap.addEventListener('pointerdown', e => { t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; paused = true; });
+    const up = e => {
+      if(!paused) return; paused = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0, dt = Date.now() - t0;
+      if(dy > 90 && Math.abs(dy) > Math.abs(dx)){ closeViewer(); return; }
+      if(dt < 300 && Math.abs(dx) < 12 && Math.abs(dy) < 12){
+        const r = V.tap.getBoundingClientRect();
+        if(e.clientX - r.left < r.width * 0.33) prev(); else next();
+      }
+    };
+    V.tap.addEventListener('pointerup', up);
+    V.tap.addEventListener('pointercancel', () => { paused = false; });
+    V.tap.addEventListener('pointerleave', () => { paused = false; });
+    document.addEventListener('keydown', e => {
+      if(V.el.hidden) return;
+      if(e.key === 'Escape') closeViewer(); else if(e.key === 'ArrowRight') next(); else if(e.key === 'ArrowLeft') prev();
+    });
+    return V;
+  }
+  function startIdx(g){ const i = g.findIndex(s => !seen[s.id]); return i < 0 ? 0 : i; }
+  function openViewer(idx){
+    if(!vGroups[idx]) return;
+    buildViewer(); gi = idx; si = startIdx(vGroups[gi]);
+    V.el.hidden = false; document.body.style.overflow = 'hidden';
+    cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);
+    showStory();
+  }
+  function closeViewer(){
+    if(!V) return;
+    cancelAnimationFrame(raf); token++; V.el.hidden = true; V.img.classList.remove('is-on'); V.img.removeAttribute('src');
+    document.body.style.overflow = ''; saveSeen(); render();
+  }
+  function loadImage(id){
+    if(imgCache[id]) return Promise.resolve(imgCache[id]);
+    return db.collection('story_images').doc(id).get().then(d => {
+      const im = d.exists ? (d.data().image || '') : '';
+      if(im) imgCache[id] = im;
+      return im;
+    });
+  }
+  function showStory(){
+    const g = vGroups[gi], s = g && g[si]; if(!s){ closeViewer(); return; }
+    const my = ++token;
+    V.bars.innerHTML = g.map((_, i) => '<i class="' + (i < si ? 'is-full' : '') + '"><b></b></i>').join('');
+    V.av.innerHTML = avHTML(s); V.nm.textContent = s.studentId === currentUid ? 'Siz' : s.name; V.tm.textContent = ago(s.ts);
+    V.del.hidden = s.studentId !== currentUid;
+    V.cap.hidden = !s.text; V.cap.textContent = s.text || '';
+    V.img.classList.remove('is-on'); V.err.hidden = true; V.spin.hidden = false;
+    loaded = false; elapsed = 0; last = performance.now();
+    seen[s.id] = 1;
+    loadImage(s.id).then(src => {
+      if(my !== token) return;
+      V.spin.hidden = true;
+      if(!src){ V.err.hidden = false; loaded = true; elapsed = DUR - 1500; return; }
+      V.img.onload = () => { if(my !== token) return; V.img.classList.add('is-on'); last = performance.now(); loaded = true; };
+      V.img.src = src;
+    }).catch(() => { if(my !== token) return; V.spin.hidden = true; V.err.hidden = false; loaded = true; elapsed = DUR - 1500; });
+    const n = g[si + 1]; if(n) loadImage(n.id).catch(() => {});   // keyingisini oldindan yuklab qo'yamiz
+  }
+  function tick(t){
+    raf = requestAnimationFrame(tick);
+    const dt = t - last; last = t;
+    if(!loaded || paused || document.hidden) return;
+    elapsed += Math.min(dt, 100);
+    const cur = V.bars.children[si];
+    if(cur) cur.firstChild.style.width = Math.min(100, elapsed / DUR * 100) + '%';
+    if(elapsed >= DUR) next();
+  }
+  function next(){
+    const g = vGroups[gi];
+    if(si < g.length - 1){ si++; showStory(); }
+    else if(gi < vGroups.length - 1){ gi++; si = startIdx(vGroups[gi]); showStory(); }
+    else closeViewer();
+  }
+  function prev(){
+    if(si > 0){ si--; showStory(); }
+    else if(gi > 0){ gi--; si = 0; showStory(); }
+    else { elapsed = 0; showStory(); }
+  }
+  function deleteCurrent(){
+    const s = vGroups[gi] && vGroups[gi][si];
+    if(!s || s.studentId !== currentUid) return;
+    if(!confirm('Bu storyni o‘chirasizmi?')) return;
+    paused = true;
+    const b = db.batch();
+    b.delete(db.collection('stories').doc(s.id)); b.delete(db.collection('story_images').doc(s.id));
+    b.commit().then(() => {
+      paused = false; delete imgCache[s.id];
+      vGroups[gi].splice(si, 1);
+      if(!vGroups[gi].length){ vGroups.splice(gi, 1); if(gi >= vGroups.length){ closeViewer(); return; } si = 0; }
+      else if(si >= vGroups[gi].length) si = vGroups[gi].length - 1;
+      showStory();
+    }).catch(() => { paused = false; alert('Storyni o‘chirib bo‘lmadi. Qayta urinib ko‘ring.'); });
+  }
+
+  // ---------- Story qo'shish ----------
+  let C = null, pickedData = '';
+  function compress(file){
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        const sc = Math.min(1, 720 / im.width, 1280 / im.height);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let q = 0.82, out = c.toDataURL('image/jpeg', q);
+        while(out.length > 190000 && q > 0.4){ q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        out.length > 235000 ? reject(new Error('big')) : resolve(out);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad')); };
+      im.src = url;
+    });
+  }
+  function smallAvatar(src){
+    return new Promise(res => {
+      if(!src) return res('');
+      const im = new Image();
+      im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(im, 0, 0, 96, 96); res(c.toDataURL('image/jpeg', 0.8)); };
+      im.onerror = () => res(''); im.src = src;
+    });
+  }
+  function buildComposer(){
+    if(C) return C;
+    const d = document.createElement('div'); d.className = 'stc'; d.hidden = true;
+    d.innerHTML = '<div class="stc-card"><h3>Yangi story</h3>' +
+      '<label class="stc-pick"><span>Rasm tanlash<br><small style="font-weight:400">24 soat davomida barcha talabalarga ko‘rinadi</small></span><input type="file" accept="image/*" hidden></label>' +
+      '<textarea rows="2" maxlength="150" placeholder="Yozuv qo‘shish (ixtiyoriy)"></textarea><div class="stc-count">0/150</div>' +
+      '<p class="stc-err" role="alert"></p>' +
+      '<div class="stc-act"><button type="button" class="btn stc-cancel">Bekor qilish</button><button type="button" class="btn btn-amber stc-post">Joylash</button></div></div>';
+    document.body.appendChild(d);
+    C = { el: d, pick: d.querySelector('.stc-pick'), file: d.querySelector('input[type=file]'), ta: d.querySelector('textarea'), cnt: d.querySelector('.stc-count'),
+      err: d.querySelector('.stc-err'), post: d.querySelector('.stc-post') };
+    C.ta.addEventListener('input', () => { C.cnt.textContent = C.ta.value.length + '/150'; });
+    d.querySelector('.stc-cancel').addEventListener('click', closeComposer);
+    d.addEventListener('click', e => { if(e.target === d) closeComposer(); });
+    C.file.addEventListener('change', async () => {
+      const f = C.file.files && C.file.files[0]; C.file.value = ''; if(!f) return;
+      C.err.textContent = '';
+      if(!f.type.startsWith('image/')){ C.err.textContent = 'Faqat rasm fayli tanlang.'; return; }
+      try{
+        pickedData = await compress(f);
+        C.pick.innerHTML = '<img alt="" src="' + pickedData + '">';
+        C.pick.appendChild(C.file);
+      }catch(e){ pickedData = ''; C.err.textContent = 'Rasmni o‘qib bo‘lmadi. Boshqa rasm tanlang (JPG yoki PNG).'; }
+    });
+    C.post.addEventListener('click', postStory);
+    return C;
+  }
+  function openComposer(){
+    buildComposer();
+    pickedData = ''; C.ta.value = ''; C.cnt.textContent = '0/150'; C.err.textContent = ''; C.post.disabled = false; C.post.textContent = 'Joylash';
+    C.pick.innerHTML = '<span>Rasm tanlash<br><small style="font-weight:400">24 soat davomida barcha talabalarga ko‘rinadi</small></span>';
+    C.pick.appendChild(C.file);
+    C.el.hidden = false; document.body.style.overflow = 'hidden';
+  }
+  function closeComposer(){ if(!C) return; C.el.hidden = true; document.body.style.overflow = ''; }
+  async function postStory(){
+    const me = meObj(), uid = currentUid;
+    if(!me || !uid) return;
+    if(!pickedData){ C.err.textContent = 'Avval rasm tanlang.'; return; }
+    const g = groupsNow();
+    if(g.mine && g.mine.length >= MAX_ACTIVE){ C.err.textContent = 'Bir vaqtda ko‘pi bilan ' + MAX_ACTIVE + ' ta story bo‘lishi mumkin. Eskisini o‘chiring.'; return; }
+    C.post.disabled = true; C.post.textContent = 'Joylanmoqda…'; C.err.textContent = '';
+    try{
+      const ph = await smallAvatar(me.ph);
+      const id = db.collection('stories').doc().id, ts = firebase.firestore.FieldValue.serverTimestamp();
+      const b = db.batch();
+      b.set(db.collection('story_images').doc(id), { studentId: uid, image: pickedData, createdAt: ts });
+      b.set(db.collection('stories').doc(id), { studentId: uid, name: String(me.name).slice(0, 80), av: ph ? '' : me.av, ph: ph, text: C.ta.value.trim().slice(0, 150), createdAt: ts });
+      await b.commit();
+      closeComposer();
+    }catch(err){
+      console.warn('Story joylanmadi:', err);
+      C.err.textContent = 'Storyni joylab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.';
+      C.post.disabled = false; C.post.textContent = 'Joylash';
+    }
+  }
+  const pb = document.getElementById('profileStoryBtn');
+  if(pb) pb.addEventListener('click', openComposer);
+})();
+</script>
+<!-- ===== /STORYLAR ===== -->
 <!-- ===== YANGILIKLAR PESHTAXTASI (settings/newsBanner) ===== -->
 <style>
 #newsBannerBox[hidden]{display:none;}
