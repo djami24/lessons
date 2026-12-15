@@ -10027,6 +10027,22 @@ body.dark .sb-plus{border-color:#0d0d0d;}
 .stv-err{position:absolute;opacity:.8;font-size:.9rem;}
 .stv-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 18px 26px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:.98rem;line-height:1.4;text-align:center;z-index:3;pointer-events:none;overflow-wrap:anywhere;white-space:pre-wrap;}
 .stv-tap{position:absolute;left:0;right:0;top:70px;bottom:0;z-index:2;}
+.stv-cap.has-eye{padding-bottom:64px;}
+.stv-eye{position:absolute;left:12px;bottom:14px;z-index:5;display:flex;align-items:center;gap:7px;border:0;background:rgba(0,0,0,.45);color:#fff;border-radius:20px;padding:8px 14px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;}
+.stv-eye[hidden]{display:none;}
+.stv-sheet{position:absolute;left:0;right:0;bottom:0;max-height:62%;z-index:6;background:#fff;color:#1c212e;border-radius:18px 18px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,.35);}
+.stv-sheet[hidden]{display:none;}
+body.dark .stv-sheet{background:#161616;color:#f1f1f1;}
+.stv-sh-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px;}
+.stv-sh-head b{font-size:1rem;}
+.stv-sh-x{border:0;background:rgba(127,127,127,.18);color:inherit;width:30px;height:30px;border-radius:50%;cursor:pointer;}
+.stv-sh-list{overflow-y:auto;padding:4px 16px 18px;}
+.stv-v{display:flex;align-items:center;gap:12px;padding:8px 0;}
+.stv-v b{display:block;font-size:.92rem;line-height:1.2;}
+.stv-v small{opacity:.6;font-size:.74rem;}
+.stv-vav{width:40px;height:40px;border-radius:50%;overflow:hidden;background:#e8edfb;color:#2f5fd8;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto;}
+.stv-vav img{width:100%;height:100%;object-fit:cover;display:block;}
+.stv-vempty{opacity:.6;font-size:.9rem;margin:10px 0;}
 
 /* Story qo'shish oynasi */
 .stc-card{width:min(92vw,400px);max-height:92dvh;overflow:auto;background:#fff;color:#1c212e;border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.4);}
@@ -10131,9 +10147,7 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
     db.collection('stories').where('studentId', '==', currentUid).get().then(snap => {
       const old = snap.docs.filter(d => { const c = d.data().createdAt; return c && c.toMillis && c.toMillis() < Date.now() - DAY; });
       if(!old.length) return;
-      const b = db.batch();
-      old.forEach(d => { b.delete(db.collection('stories').doc(d.id)); b.delete(db.collection('story_images').doc(d.id)); });
-      return b.commit();
+      return removeStoryDocs(old.map(d => d.id));
     }).catch(() => {});
   }
   function waitStudent(n){
@@ -10149,8 +10163,47 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
   window.addEventListener('focus', () => { if(started) render(); });
   window.storiesRefresh = render;
 
+  // Story + rasm + "ko'rganlar" yozuvlarini birga o'chirish
+  function removeStoryDocs(ids){
+    return ids.reduce((p, id) => p.then(() => db.collection('stories').doc(id).collection('views').get().catch(() => null).then(vs => {
+      const b = db.batch();
+      if(vs) vs.docs.slice(0, 480).forEach(v => b.delete(v.ref));
+      b.delete(db.collection('stories').doc(id)); b.delete(db.collection('story_images').doc(id));
+      return b.commit();
+    })), Promise.resolve());
+  }
+  // Boshqaning storyini ko'rganimni yozib qo'yish (egasi "Ko'rganlar" ro'yxatida ko'radi)
+  function recordView(s){
+    const me = meObj(); if(!me) return;
+    (myThumb !== null ? Promise.resolve(myThumb) : smallAvatar(me.ph).then(t => (myThumb = t))).then(t =>
+      db.collection('stories').doc(s.id).collection('views').doc(currentUid).set({
+        name: String(me.name).slice(0, 80), av: t ? '' : me.av, ph: t, at: firebase.firestore.FieldValue.serverTimestamp()
+      })
+    ).catch(() => {});
+  }
+  function stopViews(){
+    if(viewsUnsub){ viewsUnsub(); viewsUnsub = null; }
+    viewsList = []; sheetOpen = false;
+    if(V){ V.sheet.hidden = true; V.eye.hidden = true; }
+  }
+  function watchViews(id){
+    viewsUnsub = db.collection('stories').doc(id).collection('views').orderBy('at', 'desc').onSnapshot(snap => {
+      viewsList = snap.docs.map(d => { const x = d.data(); return { name: x.name || '', av: x.av || '', ph: x.ph || '', ts: x.at && x.at.toMillis ? x.at.toMillis() : Date.now() }; });
+      V.eyeN.textContent = viewsList.length;
+      if(sheetOpen) drawSheet();
+    }, () => {});
+  }
+  function drawSheet(){
+    V.shList.innerHTML = viewsList.length
+      ? viewsList.map(v => '<div class="stv-v"><div class="stv-vav">' + avHTML(v) + '</div><div><b>' + esc(v.name) + '</b><small>' + ago(v.ts) + '</small></div></div>').join('')
+      : '<p class="stv-vempty">Hali hech kim ko‘rmagan.</p>';
+  }
+  function openSheet(){ sheetOpen = true; V.sheet.hidden = false; drawSheet(); }
+  function closeSheet(){ sheetOpen = false; if(V) V.sheet.hidden = true; }
+
   // ---------- Ko'ruvchi ----------
   let V = null, gi = 0, si = 0, raf = 0, elapsed = 0, last = 0, paused = false, loaded = false, token = 0;
+  let sheetOpen = false, viewsUnsub = null, viewsList = [], myThumb = null;
   function buildViewer(){
     if(V) return V;
     const d = document.createElement('div'); d.className = 'stv'; d.hidden = true;
@@ -10159,17 +10212,22 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
       '<button type="button" class="stv-btn stv-del" hidden aria-label="O‘chirish"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>' +
       '<button type="button" class="stv-btn stv-x" aria-label="Yopish">&#10005;</button></div>' +
       '<div class="stv-stage"><img alt=""><div class="stv-spin"></div><div class="stv-err" hidden>Rasm topilmadi</div></div>' +
-      '<div class="stv-cap" hidden></div><div class="stv-tap"></div></div>';
+      '<div class="stv-cap" hidden></div><div class="stv-tap"></div>' +
+      '<button type="button" class="stv-eye" hidden aria-label="Ko‘rganlar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><b>0</b></button>' +
+      '<div class="stv-sheet" hidden><div class="stv-sh-head"><b>Ko‘rganlar</b><button type="button" class="stv-sh-x" aria-label="Yopish">&#10005;</button></div><div class="stv-sh-list"></div></div></div>';
     document.body.appendChild(d);
     V = { el: d, bars: d.querySelector('.stv-bars'), av: d.querySelector('.stv-av'), nm: d.querySelector('.stv-meta b'), tm: d.querySelector('.stv-meta small'),
       del: d.querySelector('.stv-del'), img: d.querySelector('.stv-stage img'), spin: d.querySelector('.stv-spin'), err: d.querySelector('.stv-err'),
-      cap: d.querySelector('.stv-cap'), tap: d.querySelector('.stv-tap') };
+      cap: d.querySelector('.stv-cap'), tap: d.querySelector('.stv-tap'),
+      eye: d.querySelector('.stv-eye'), eyeN: d.querySelector('.stv-eye b'), sheet: d.querySelector('.stv-sheet'), shList: d.querySelector('.stv-sh-list') };
     d.querySelector('.stv-x').addEventListener('click', closeViewer);
     d.addEventListener('click', e => { if(e.target === d) closeViewer(); });
     V.del.addEventListener('click', deleteCurrent);
+    V.eye.addEventListener('click', openSheet);
+    d.querySelector('.stv-sh-x').addEventListener('click', closeSheet);
     // Bosib turilsa to'xtaydi; qisqa bosish: chap/o'ng; pastga surish: yopish
     let t0 = 0, x0 = 0, y0 = 0;
-    V.tap.addEventListener('pointerdown', e => { t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; paused = true; });
+    V.tap.addEventListener('pointerdown', e => { if(sheetOpen){ closeSheet(); return; } t0 = Date.now(); x0 = e.clientX; y0 = e.clientY; paused = true; });
     const up = e => {
       if(!paused) return; paused = false;
       const dx = e.clientX - x0, dy = e.clientY - y0, dt = Date.now() - t0;
@@ -10198,7 +10256,7 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
   }
   function closeViewer(){
     if(!V) return;
-    cancelAnimationFrame(raf); token++; V.el.hidden = true; V.img.classList.remove('is-on'); V.img.removeAttribute('src');
+    cancelAnimationFrame(raf); token++; stopViews(); V.el.hidden = true; V.img.classList.remove('is-on'); V.img.removeAttribute('src');
     document.body.style.overflow = ''; saveSeen(); render();
   }
   function loadImage(id){
@@ -10215,10 +10273,15 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
     V.bars.innerHTML = g.map((_, i) => '<i class="' + (i < si ? 'is-full' : '') + '"><b></b></i>').join('');
     V.av.innerHTML = avHTML(s); V.nm.textContent = s.studentId === currentUid ? 'Siz' : s.name; V.tm.textContent = ago(s.ts);
     V.del.hidden = s.studentId !== currentUid;
+    stopViews();
+    const own = s.studentId === currentUid;
+    V.cap.classList.toggle('has-eye', own);
+    if(own){ V.eye.hidden = false; V.eyeN.textContent = '0'; watchViews(s.id); }
     V.cap.hidden = !s.text; V.cap.textContent = s.text || '';
     V.img.classList.remove('is-on'); V.err.hidden = true; V.spin.hidden = false;
     loaded = false; elapsed = 0; last = performance.now();
-    seen[s.id] = 1;
+    const firstSeen = !seen[s.id]; seen[s.id] = 1;
+    if(firstSeen && !own) recordView(s);
     loadImage(s.id).then(src => {
       if(my !== token) return;
       V.spin.hidden = true;
@@ -10231,7 +10294,7 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
   function tick(t){
     raf = requestAnimationFrame(tick);
     const dt = t - last; last = t;
-    if(!loaded || paused || document.hidden) return;
+    if(!loaded || paused || sheetOpen || document.hidden) return;
     elapsed += Math.min(dt, 100);
     const cur = V.bars.children[si];
     if(cur) cur.firstChild.style.width = Math.min(100, elapsed / DUR * 100) + '%';
@@ -10253,9 +10316,7 @@ body.dark .stc-card textarea{border-color:#2a2a2a;}
     if(!s || s.studentId !== currentUid) return;
     if(!confirm('Bu storyni o‘chirasizmi?')) return;
     paused = true;
-    const b = db.batch();
-    b.delete(db.collection('stories').doc(s.id)); b.delete(db.collection('story_images').doc(s.id));
-    b.commit().then(() => {
+    removeStoryDocs([s.id]).then(() => {
       paused = false; delete imgCache[s.id];
       vGroups[gi].splice(si, 1);
       if(!vGroups[gi].length){ vGroups.splice(gi, 1); if(gi >= vGroups.length){ closeViewer(); return; } si = 0; }
