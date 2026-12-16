@@ -20577,6 +20577,38 @@ html.admin-bg-knit body.admin-theme.dark .oj-chip{background:#1a2338;border-colo
 /* sarlavha matni (h1) naqsh ustida qolmasin */
 html.admin-bg-knit body.admin-theme .admin-main > section > h1,
 html.admin-bg-knit body.admin-theme .admin-main > section > h2{text-shadow:none;}
+/* Individuals sahifasi (kartalar, sarlavha, tablar, qidiruv): knit fonida o'qilishi uchun zich panel */
+html.admin-bg-knit body.admin-theme:not(.dark) :is(.ind-card,.ind-stat,.ind-form,.ind-set,.ind-empty,.ind-pick-list){
+  background:rgba(255,255,255,.95) !important;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);
+  border-color:rgba(255,255,255,.95) !important;box-shadow:0 10px 28px -14px rgba(20,33,61,.32) !important;
+}
+html.admin-bg-knit body.admin-theme.dark :is(.ind-card,.ind-stat,.ind-form,.ind-set,.ind-empty,.ind-pick-list){
+  background:rgba(13,19,34,.94) !important;-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);
+  border-color:rgba(255,255,255,.12) !important;box-shadow:0 10px 28px -14px rgba(0,0,0,.7) !important;
+}
+html.admin-bg-knit body.admin-theme :is(.ind-top,.ind-head){
+  box-sizing:border-box;padding:12px 16px;border-radius:14px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+}
+html.admin-bg-knit body.admin-theme:not(.dark) :is(.ind-top,.ind-head){
+  background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 22px -14px rgba(20,33,61,.3);
+}
+html.admin-bg-knit body.admin-theme.dark :is(.ind-top,.ind-head){
+  background:rgba(13,19,34,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 22px -14px rgba(0,0,0,.7);
+}
+html.admin-bg-knit body.admin-theme:not(.dark) .ind-top p{color:#3a4766;}
+html.admin-bg-knit body.admin-theme.dark .ind-top p{color:#c9d1e6;}
+html.admin-bg-knit body.admin-theme:not(.dark) :is(.ind-tab:not(.active),.ind-tools input[type=search],.ind-tools select){
+  background:rgba(255,255,255,.95) !important;border-color:#d8e0f2 !important;
+}
+html.admin-bg-knit body.admin-theme.dark :is(.ind-tab:not(.active),.ind-tools input[type=search],.ind-tools select){
+  background:rgba(13,19,34,.94) !important;border-color:rgba(255,255,255,.14) !important;
+}
+html.admin-bg-knit body.admin-theme .ind-tools > span,html.admin-bg-knit body.admin-theme .ind-tools .ind-count{
+  padding:.3em .7em;border-radius:99px;background:rgba(255,255,255,.95);color:#3a4766;
+}
+html.admin-bg-knit body.admin-theme.dark .ind-tools > span,html.admin-bg-knit body.admin-theme.dark .ind-tools .ind-count{
+  background:rgba(13,19,34,.94);color:#c9d1e6;
+}
 </style>
 <div id="adminCursorGrid" aria-hidden="true"></div>
 <div id="adminKnitBg" aria-hidden="true"></div>
