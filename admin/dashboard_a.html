@@ -21864,6 +21864,67 @@ body.admin-theme.dark .stc-card textarea{border-color:#2a2a2a;}
     b.set(db.collection('stories').doc(id), { studentId: currentUid, name: String(me.name).slice(0, 80), av: '', ph: ph, text: String(text || '').slice(0, 150), createdAt: ts });
     await b.commit();
   };
+  // Umumiy reyting kartochkasi (9:16): boshqa sahifalar (masalan Listening reytingi) ham ishlata oladi
+  // o = { title, sub, small, items:[{name, group, value}], showGroup, theme: 0..3 }
+  window.admRankStoryImage = async function(o){
+    try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+    const THEMES = [
+      { c: ['#172554', '#3b4fd8', '#7c4dff'], a: '#FFD54A' },
+      { c: ['#052e2b', '#0d7a63', '#34d399'], a: '#FDE68A' },
+      { c: ['#4c0519', '#e11d48', '#f59e0b'], a: '#FFF3B0' },
+      { c: ['#0a0a14', '#1e1b4b', '#6d28d9'], a: '#F0ABFC' }
+    ];
+    const T = THEMES[o.theme] || THEMES[0], W = 1080, H = 1920, F = 'Inter, "Segoe UI", Roboto, Arial, sans-serif';
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
+    const fit = (txt, maxW, size, weight, min) => { let s = size; x.font = weight + ' ' + s + 'px ' + F; while(x.measureText(txt).width > maxW && s > min){ s -= 2; x.font = weight + ' ' + s + 'px ' + F; } return s; };
+    const ell = (txt, maxW) => { let t = String(txt || ''); if(x.measureText(t).width <= maxW) return t; while(t.length && x.measureText(t + '…').width > maxW) t = t.slice(0, -1); return t + '…'; };
+    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, T.c[0]); bg.addColorStop(0.55, T.c[1]); bg.addColorStop(1, T.c[2]);
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    [[170, 320, 560, 0.30], [930, 1050, 640, 0.20], [260, 1720, 560, 0.26]].forEach(g => {
+      const r = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]); r.addColorStop(0, 'rgba(255,255,255,' + g[3] + ')'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = r; x.fillRect(0, 0, W, H);
+    });
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for(let i = 0; i < 52; i++){ x.globalAlpha = 0.12 + rnd() * 0.38; x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, rnd() * H, 2 + rnd() * 5, 0, 7); x.fill(); }
+    x.globalAlpha = 1; x.strokeStyle = 'rgba(255,255,255,0.08)'; x.lineWidth = 3;
+    [[W + 40, -20], [-60, H - 80]].forEach(p => { for(let k = 1; k <= 4; k++){ x.beginPath(); x.arc(p[0], p[1], 150 + k * 110, 0, 7); x.stroke(); } });
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.font = '800 34px ' + F; const bw = x.measureText('DJAMI LESSONS').width + 88;
+    rr(W / 2 - bw / 2, 229, bw, 66, 33); x.fillStyle = 'rgba(255,255,255,0.16)'; x.fill();
+    x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText('DJAMI LESSONS', W / 2, 264); x.textBaseline = 'alphabetic';
+    x.fillStyle = '#fff'; fit(o.title, 940, 80, 800, 44); x.fillText(o.title, W / 2, 395);
+    x.fillStyle = T.a; fit(o.sub, 940, 44, 700, 28); x.fillText(o.sub, W / 2, 462);
+    if(o.small){ x.fillStyle = 'rgba(255,255,255,0.7)'; x.font = '500 32px ' + F; x.fillText(o.small, W / 2, 515); }
+    const sorted = o.items.slice().sort((a, b) => b.value - a.value || String(a.name).localeCompare(String(b.name)));
+    const rank = r => 1 + sorted.filter(q => q.value > r.value).length;
+    const medal = { 1: ['#FFD54A', '#3a2a00'], 2: ['#E2E8F0', '#1f2937'], 3: ['#E0A070', '#3a1f08'] };
+    const X0 = 70, RW = 940, RH = 100, STEP = 112, Y0 = 575;
+    sorted.slice(0, 10).forEach((r, i) => {
+      const y = Y0 + i * STEP, rk = rank(r), top3 = rk <= 3, med = medal[rk];
+      rr(X0, y, RW, RH, 30); x.fillStyle = top3 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.12)'; x.fill();
+      if(top3){ x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 2; x.stroke(); }
+      const bx = X0 + 62, by = y + RH / 2;
+      x.save(); if(med){ x.shadowColor = med[0]; x.shadowBlur = 26; }
+      x.fillStyle = med ? med[0] : 'rgba(255,255,255,0.2)'; x.beginPath(); x.arc(bx, by, 36, 0, 7); x.fill(); x.restore();
+      x.fillStyle = med ? med[1] : '#fff'; x.font = '800 38px ' + F; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(rk), bx, by + 2); x.textBaseline = 'alphabetic';
+      x.textAlign = 'left'; x.fillStyle = '#fff'; fit(String(r.name || ''), 560, 40, 800, 26);
+      if(o.showGroup && r.group){
+        x.fillText(ell(r.name, 560), X0 + 122, y + 46);
+        x.fillStyle = 'rgba(255,255,255,0.65)'; x.font = '500 26px ' + F; x.fillText(ell(r.group, 560), X0 + 122, y + 82);
+      } else x.fillText(ell(r.name, 560), X0 + 122, y + 63);
+      x.textAlign = 'right'; x.fillStyle = rk === 1 ? T.a : '#fff'; x.font = '800 52px ' + F; x.fillText(String(r.value), X0 + RW - 34, y + 65);
+    });
+    const d = new Date(), p2 = n => (n < 10 ? '0' : '') + n;
+    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,0.75)'; x.font = '700 32px ' + F;
+    x.fillText('Djami Lessons · ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear(), W / 2, 1765);
+    const out2 = document.createElement('canvas'); out2.width = 720; out2.height = 1280;
+    const ox = out2.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(cv, 0, 0, 720, 1280);
+    let q = 0.88, out = out2.toDataURL('image/jpeg', q);
+    while(out.length > 190000 && q > 0.45){ q -= 0.08; out = out2.toDataURL('image/jpeg', q); }
+    return out;
+  };
 
   // Story + rasm + "ko'rganlar" yozuvlarini birga o'chirish
   function removeStoryDocs(ids){
