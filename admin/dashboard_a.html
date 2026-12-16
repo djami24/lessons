@@ -1261,8 +1261,44 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
     <!-- ===== BOSH SAHIFA (HOME DASHBOARD) ===== -->
     <section id="view-home">
       <!-- storylar: talabalar va admin storylari -->
-      <div id="admStoriesBar" class="home-section-card" hidden></div>
-      <div class="oj-header">
+<style>
+body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card){--paper:#0a0a0c;--white:#0a0a0c;--paper-2:#121216;--paper-3:#1a1a20;--surface:#16161b;--line:rgba(255,255,255,.1);--adm-line:rgba(255,255,255,.1);}
+#view-home .hmx-card{position:relative;background:var(--paper);border:1.5px solid var(--adm-line,var(--line));border-radius:20px;margin-bottom:24px;}
+#view-home .hmx-sec{padding:16px 22px;}
+#view-home .hmx-sec + .hmx-sec{border-top:1px solid var(--adm-line,var(--line));}
+#view-home .hmx-card #admStoriesBar{margin:0 !important;padding:14px 22px 8px !important;border:0 !important;border-bottom:1px solid var(--adm-line,var(--line)) !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;}
+#view-home .hmx-card #admStoriesBar[hidden]{display:none !important;}
+#view-home .hmx-head{position:relative;z-index:30;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;}
+#view-home .hmx-head h1{margin:0 0 4px;font-size:1.5rem;}
+#view-home .hmx-head p{margin:0;color:var(--gray);font-size:.9rem;}
+#view-home .hmx-cols{display:grid;grid-template-columns:1fr 1fr;padding:0;}
+#view-home .hmx-col{padding:18px 22px;min-width:0;}
+#view-home .hmx-col + .hmx-col{border-left:1px solid var(--adm-line,var(--line));}
+#view-home .hmx-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+#view-home .hmx-stat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:0;background:rgba(127,127,127,.09);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .15s;}
+#view-home .hmx-stat:hover{background:rgba(127,127,127,.17);}
+#view-home .hmx-stat:focus-visible{outline:2px solid var(--c);outline-offset:2px;}
+#view-home .hmx-stat-ic{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+#view-home .hmx-stat-ic .ic{width:17px;height:17px;}
+#view-home .hmx-stat-tx{display:flex;flex-direction:column;min-width:0;}
+#view-home .hmx-stat-num{font-size:1.35rem;font-weight:800;line-height:1.1;color:var(--adm-ink,var(--ink));}
+#view-home .hmx-stat-lbl{font-size:.75rem;font-weight:600;color:var(--adm-gray,var(--gray));}
+#view-home .hmx-col .home-section-head{margin-bottom:12px;}
+#view-home .hmx-col .home-lesson-list{gap:0;}
+#view-home .hmx-col .home-lesson-card{background:transparent;border:0;border-top:1px solid var(--adm-line,var(--line));border-radius:0;padding:10px 0;box-shadow:none;transform:none;}
+#view-home .hmx-col .home-lesson-card:hover{background:rgba(127,127,127,.07);box-shadow:none;transform:none;}
+#view-home .hmx-col.home-flash{animation:hmxFlash 1.2s ease;}
+@keyframes hmxFlash{0%,100%{background:transparent;}30%{background:rgba(47,111,237,.12);}}
+#view-home .hmx-card .today-hw-section{margin:0;}
+#view-home .hmx-card .home-section-card{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;margin-bottom:0;}
+@media(max-width:900px){
+  #view-home .hmx-cols{grid-template-columns:1fr;}
+  #view-home .hmx-col + .hmx-col{border-left:0;border-top:1px solid var(--adm-line,var(--line));}
+}
+</style>
+      <div class="hmx-card">
+      <div id="admStoriesBar" class="hmx-stories" hidden></div>
+      <div class="hmx-sec hmx-head">
         <div>
           <h1><svg class="ic" aria-hidden="true"><use href="#i-home"></use></svg> Bosh sahifa</h1>
           <p id="homeDateLine">-</p>
@@ -1285,26 +1321,25 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         </div>
       </div>
 
-      <div class="home-stat-row" id="homeTopStatRow"></div>
-
-      <div class="home-cols">
-        <div class="home-section-card">
+      <div class="hmx-sec hmx-cols">
+        <div class="hmx-col">
           <div class="home-section-head">
-            <h3 class="home-col-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Bugungi darslar</h3>
+            <h3 class="home-col-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Bugun</h3>
             <a href="#" class="home-see-all" id="homeSeeAllToday">Barchasi <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
           </div>
+          <div class="hmx-stats" id="homeTodayStats"></div>
           <div id="homeTodayGroups" class="home-lesson-list"></div>
           <div id="homeTodayEmpty" class="oj-empty" style="display:none; padding:24px;">
             <div class="oj-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-cloud-sun"></use></svg></div>
             <p>Bugun hech qaysi guruhda dars yo'q.</p>
           </div>
         </div>
-
-        <div class="home-section-card">
+        <div class="hmx-col">
           <div class="home-section-head">
-            <h3 class="home-col-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Ertangi darslar</h3>
+            <h3 class="home-col-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Ertaga</h3>
             <a href="#" class="home-see-all" id="homeSeeAllTomorrow">Barchasi <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
           </div>
+          <div class="hmx-stats" id="homeTomorrowStats"></div>
           <div id="homeTomorrowGroups" class="home-lesson-list"></div>
           <div id="homeTomorrowEmpty" class="oj-empty" style="display:none; padding:24px;">
             <div class="oj-empty-icon" id="homeTomorrowEmptyIcon"><svg class="ic" aria-hidden="true"><use href="#i-cloud-sun"></use></svg></div>
@@ -1314,8 +1349,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
       </div>
 
       <!-- Uy vazifalari: guruh tablari (variant B) -->
-      <div class="today-row" style="margin-bottom:24px;grid-template-columns:1fr;">
-        <div class="home-section-card today-hw-section" style="margin-bottom:0;">
+      <div class="hmx-sec today-hw-section">
           <div class="home-section-head">
             <h3 class="home-col-title"><svg class="ic" aria-hidden="true"><use href="#i-square-pen"></use></svg> Uy vazifalari</h3>
             <span style="display:flex;align-items:center;gap:8px;">
@@ -1331,10 +1365,9 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
             <div class="oj-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg></div>
             <p>Hozircha guruhlar yo'q yoki ma'lumot kiritilmagan.</p>
           </div>
-        </div>
       </div>
 
-      <div class="home-section-card" style="margin-bottom:24px;">
+      <div class="hmx-sec">
         <div class="home-section-head" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <h3 class="home-col-title" id="homeStToggle" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;">
             <svg id="homeStChevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transition:transform .2s;"><path d="M9 6l6 6-6 6"/></svg>
@@ -1357,8 +1390,7 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
         </div>
       </div>
 
-      <div class="home-cta-wrap">
-        <button class="btn btn-primary" id="homeGoToStats">To'liq statistikani ko'rish</button>
+      <div class="hmx-sec"><div class="home-cta-wrap" style="margin-top:0;"><button class="btn btn-primary" id="homeGoToStats">To'liq statistikani ko'rish</button></div></div>
       </div>
     </section>
 
@@ -9587,39 +9619,13 @@ async function loadHomeStats(){
     }
   }
 
-  document.getElementById('homeTopStatRow').innerHTML = `
-    <button type="button" class="home-stat-card home-stat-blue" data-target="homeTodayGroups">
-      <div class="home-stat-icon"><svg class="ic" aria-hidden="true"><use href="#i-book"></use></svg></div>
-      <div class="home-stat-body">
-        <div class="home-stat-num">${todayInfo.groups.length}</div>
-        <div class="home-stat-label">Bugungi darslar</div>
-      </div>
-      <svg class="ic home-stat-go" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-    </button>
-    <button type="button" class="home-stat-card home-stat-purple" data-target="homeTodayGroups">
-      <div class="home-stat-icon"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"></use></svg></div>
-      <div class="home-stat-body">
-        <div class="home-stat-num">${todayInfo.total}</div>
-        <div class="home-stat-label">Bugun keladigan talaba</div>
-      </div>
-      <svg class="ic home-stat-go" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-    </button>
-    <button type="button" class="home-stat-card home-stat-green" data-target="homeTomorrowGroups">
-      <div class="home-stat-icon"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg></div>
-      <div class="home-stat-body">
-        <div class="home-stat-num">${tomorrowInfo.groups.length}</div>
-        <div class="home-stat-label">Ertangi darslar</div>
-      </div>
-      <svg class="ic home-stat-go" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-    </button>
-    <button type="button" class="home-stat-card home-stat-orange" data-target="homeTomorrowGroups">
-      <div class="home-stat-icon"><svg class="ic" aria-hidden="true"><use href="#i-backpack"></use></svg></div>
-      <div class="home-stat-body">
-        <div class="home-stat-num">${tomorrowInfo.total}</div>
-        <div class="home-stat-label">Ertaga keladigan talaba</div>
-      </div>
-      <svg class="ic home-stat-go" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
-    </button>`;
+  const hmxStat = (cls, icon, num, lbl, target) => `<button type="button" class="hmx-stat ${cls}" data-target="${target}"><span class="hmx-stat-ic"><svg class="ic" aria-hidden="true"><use href="#i-${icon}"></use></svg></span><span class="hmx-stat-tx"><span class="hmx-stat-num">${num}</span><span class="hmx-stat-lbl">${lbl}</span></span></button>`;
+  document.getElementById('homeTodayStats').innerHTML =
+    hmxStat('home-stat-blue', 'book', todayInfo.groups.length, 'Dars', 'homeTodayGroups') +
+    hmxStat('home-stat-purple', 'graduation-cap', todayInfo.total, 'Talaba', 'homeTodayGroups');
+  document.getElementById('homeTomorrowStats').innerHTML =
+    hmxStat('home-stat-green', 'calendar', tomorrowInfo.groups.length, 'Dars', 'homeTomorrowGroups') +
+    hmxStat('home-stat-orange', 'backpack', tomorrowInfo.total, 'Talaba', 'homeTomorrowGroups');
 
   // ----- Statistika (tanlangan oy, barcha guruhlar) -----
   homeRenderStatsOverview();
@@ -9909,11 +9915,11 @@ document.getElementById('salAttPdfBtn').addEventListener('click', salAttExportPd
 
 // "Barchasi" links jump straight into O'quv jarayoni's group list.
 // Bosh sahifa statistika kartalari: bosilganda tegishli ro'yxatga silliq o'tadi
-document.getElementById('homeTopStatRow').addEventListener('click', (e) => {
-  const card = e.target.closest('.home-stat-card[data-target]');
+document.getElementById('view-home').addEventListener('click', (e) => {
+  const card = e.target.closest('.hmx-stat[data-target]');
   if (!card) return;
   const list = document.getElementById(card.dataset.target);
-  const box = list && list.closest('.home-section-card');
+  const box = list && list.closest('.hmx-col');
   if (!box) return;
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   box.classList.remove('home-flash'); void box.offsetWidth; box.classList.add('home-flash');
