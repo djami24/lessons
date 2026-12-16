@@ -2826,70 +2826,89 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
 
     <!-- ===== O'QUV JARAYONI: Student progress ===== -->
     <section id="view-oquv-progress" hidden>
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:28px; flex-wrap:wrap;">
-        <button class="btn btn-ghost btn-sm" id="ojBackToStudents"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Talabalar</button>
-        <div class="oj-student-badge">
-          <div class="oj-student-avatar" id="ojProgressAvatar">A</div>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div style="font-weight:700; font-size:1.1rem;" id="ojProgressName">Talaba</div><button type="button" class="btn btn-ghost btn-sm" id="ojEditNameBtn" style="padding:2px 9px;font-size:.76rem;">Tahrirlash</button></div>
-            <div style="font-size:.8rem; color:var(--gray);" id="ojProgressGroup">Guruh</div>
+<style>
+#view-oquv-progress .ojp-card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;margin-bottom:24px;overflow:hidden;--ojp-track:rgba(0,0,0,.08);}
+body.dark #view-oquv-progress .ojp-card{--ojp-track:rgba(255,255,255,.1);}
+#view-oquv-progress .ojp-sec{padding:16px 20px;}
+#view-oquv-progress .ojp-sec + .ojp-sec{border-top:1px solid var(--line);}
+#view-oquv-progress .ojp-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+#view-oquv-progress .ojp-who{flex:1;min-width:190px;}
+#view-oquv-progress .ojp-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#view-oquv-progress .ojp-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:.8rem;color:var(--gray);}
+#view-oquv-progress .ojp-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}
+#view-oquv-progress .ojp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+#view-oquv-progress .ojp-kpis{display:flex;align-items:center;gap:28px;flex-wrap:wrap;}
+#view-oquv-progress .ojp-kpi{display:flex;align-items:center;gap:12px;}
+#view-oquv-progress .ojp-ring-wrap{position:relative;width:76px;height:76px;flex:none;display:grid;place-items:center;}
+#view-oquv-progress .ojp-ring{--p:0;--c:#10b981;position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1%),var(--ojp-track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));}
+#view-oquv-progress .ojp-ring-wrap .oj-stat-val{font-size:1.05rem;font-weight:700;position:relative;}
+#view-oquv-progress .ojp-kpi-name{font-size:.9rem;font-weight:700;}
+#view-oquv-progress .ojp-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:200px;}
+#view-oquv-progress .ojp-chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;padding:5px 11px;border-radius:99px;background:rgba(127,127,127,.13);white-space:nowrap;}
+#view-oquv-progress .ojp-chip b{font-weight:700;}
+#view-oquv-progress .ojp-chip-lbl{background:transparent;padding-left:0;color:var(--gray);font-weight:700;}
+#view-oquv-progress .ojp-hist-title{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:700;margin:0 0 8px;}
+#view-oquv-progress .ojp-hist-title span{font-weight:400;font-size:.78rem;color:var(--gray);}
+#view-oquv-progress .ojp-note{font-size:.76rem;color:var(--gray);margin-top:10px;line-height:1.5;}
+html body #view-oquv-progress .ojp-card .ojp-hist .table-wrap{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border-radius:0;margin:0 !important;padding:0;overflow-x:auto;}
+html body #view-oquv-progress .ojp-card table.data-table th{background:transparent !important;}
+</style>
+      <div class="ojp-card">
+        <div class="ojp-sec ojp-head">
+          <button class="btn btn-ghost btn-sm" id="ojBackToStudents"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Talabalar</button>
+          <div class="oj-student-avatar" id="ojProgressAvatar" style="width:48px;height:48px;">A</div>
+          <div class="ojp-who">
+            <div class="ojp-name"><div style="font-weight:700; font-size:1.1rem;" id="ojProgressName">Talaba</div><button type="button" class="btn btn-ghost btn-sm" id="ojEditNameBtn" style="padding:2px 9px;font-size:.76rem;">Tahrirlash</button></div>
+            <div class="ojp-meta"><span id="ojProgressGroup">Guruh</span><span>·</span><span>ID</span><code id="ojProgressIdVal" style="background:var(--surface,#f4f4f4); padding:2px 8px; border-radius:6px; font-weight:700;"></code><button type="button" class="btn btn-ghost btn-sm" id="ojCopyIdBtn" style="padding:2px 9px;font-size:.76rem;">Nusxalash</button></div>
+          </div>
+          <span class="ojp-actions"><button type="button" class="btn btn-ghost btn-sm" id="ojKundalikBtn">Kundalik chop etish</button><select class="st-select rp-month-select" title="Hisobot oyi"></select><button type="button" class="btn btn-ghost btn-sm" id="ojStudentPdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Oylik hisobot (PDF)</button></span>
+        </div>
+
+        <div class="ojp-sec">
+          <div class="ojp-bar">
+            <button type="button" class="btn btn-ghost btn-sm" id="ojMonthPrev" title="Oldingi oy">&lsaquo;</button>
+            <select id="ojMonthSelect" class="st-select" style="min-width:170px;"></select>
+            <button type="button" class="btn btn-ghost btn-sm" id="ojMonthNext" title="Keyingi oy">&rsaquo;</button>
+            <span id="ojMonthInfo" style="font-size:.82rem;color:var(--gray);"></span>
+          </div>
+          <div class="ojp-kpis" id="ojStatsRow">
+            <div class="ojp-kpi">
+              <div class="ojp-ring-wrap"><i class="ojp-ring" id="ojRingAttend" style="--c:#10b981;"></i><span class="oj-stat-val" id="ojStatAttend">-</span></div>
+              <div><div class="ojp-kpi-name">Davomat</div><div id="ojStatAttendDelta" style="font-size:.76rem;min-height:1em;"></div></div>
+            </div>
+            <div class="ojp-kpi">
+              <div class="ojp-ring-wrap"><i class="ojp-ring" id="ojRingHw" style="--c:#5b7bf5;"></i><span class="oj-stat-val" id="ojStatHw">-</span></div>
+              <div><div class="ojp-kpi-name">Uy vazifa</div><div id="ojStatHwDelta" style="font-size:.76rem;min-height:1em;"></div></div>
+            </div>
+            <div class="ojp-chips">
+              <span class="ojp-chip">Jazo <b id="ojStatAvgGrade">-</b><span id="ojStatGradeDelta" style="font-size:.72rem;"></span></span>
+              <span class="ojp-chip">Belgilangan darslar <b id="ojStatTotal">0</b></span>
+              <span class="ojp-chip ojp-chip-lbl">Oxirgi 7 kun:</span>
+              <span class="ojp-chip">Uy vazifa <b id="ojWeekStatHw">-</b></span>
+              <span class="ojp-chip">Qoldirilgan <b id="ojWeekStatMissed">0</b></span>
+              <span class="ojp-chip">Kech qolgan <b id="ojWeekStatLate">0</b></span>
+            </div>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:.8rem; color:var(--gray);">Talaba ID:</span>
-          <code id="ojProgressIdVal" style="background:var(--surface,#f4f4f4); padding:4px 9px; border-radius:6px; font-weight:700;"></code>
-          <button type="button" class="btn btn-ghost btn-sm" id="ojCopyIdBtn">Nusxalash</button>
-        </div>
-        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;"><button type="button" class="btn btn-ghost btn-sm" id="ojKundalikBtn">Kundalik chop etish</button><select class="st-select rp-month-select" title="Hisobot oyi"></select><button type="button" class="btn btn-ghost btn-sm" id="ojStudentPdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Oylik hisobot (PDF)</button></span>
-      </div>
 
-      <!-- Oy tanlagich -->
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-ghost btn-sm" id="ojMonthPrev" title="Oldingi oy">&lsaquo;</button>
-        <select id="ojMonthSelect" class="st-select" style="min-width:170px;"></select>
-        <button type="button" class="btn btn-ghost btn-sm" id="ojMonthNext" title="Keyingi oy">&rsaquo;</button>
-        <span id="ojMonthInfo" style="font-size:.82rem;color:var(--gray);"></span>
-      </div>
-      <!-- Stats row -->
-      <div class="oj-stats-row" id="ojStatsRow">
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojStatAttend">-</div>
-          <div class="oj-stat-label">Davomat</div><div id="ojStatAttendDelta" style="font-size:.72rem;min-height:1em;"></div>
-        </div>
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojStatHw">-</div>
-          <div class="oj-stat-label">Uy vazifa</div><div id="ojStatHwDelta" style="font-size:.72rem;min-height:1em;"></div>
-        </div>
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojStatAvgGrade">-</div>
-          <div class="oj-stat-label">Jazo</div><div id="ojStatGradeDelta" style="font-size:.72rem;min-height:1em;"></div>
-        </div>
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojStatTotal">0</div>
-          <div class="oj-stat-label">Belgilangan darslar</div>
+        <div class="ojp-sec ojp-hist">
+          <p class="ojp-hist-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"></use></svg> Oylar bo'yicha tarix <span>(qatorni bossangiz shu oy ochiladi)</span></p>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Oy</th><th>Darslar</th><th>Davomat</th><th>Uy vazifa</th><th>Kelmadi</th><th>Kech</th><th>Jazo</th><th>Ball</th><th></th></tr></thead><tbody id="ojMonthHistoryBody"></tbody></table></div>
+          <div class="ojp-note">Davomat = (Keldi + ½ × Kech qoldi) / belgilangan darslar. Ball = 60% davomat + 40% uy vazifa (testi bo'lsa: 40% davomat + 30% uy vazifa + 30% test o'rtachasi), so'ng jazolangan har bir kun uchun −2 ball (ko'pi bilan −20).</div>
         </div>
       </div>
-
-      <!-- Weekly / monthly stats -->
-      <p class="oj-month-stats-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Oxirgi 7 kun</p>
-      <div class="oj-stats-row oj-month-stats-row">
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojWeekStatHw">-</div>
-          <div class="oj-stat-label">Uy vazifa %</div>
-        </div>
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojWeekStatMissed">0</div>
-          <div class="oj-stat-label">Qoldirilgan dars</div>
-        </div>
-        <div class="oj-stat-card">
-          <div class="oj-stat-val" id="ojWeekStatLate">0</div>
-          <div class="oj-stat-label">Kech qolgan</div>
-        </div>
-      </div>
-
-      <p class="oj-month-stats-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"></use></svg> Oylar bo'yicha tarix <span style="font-weight:400;">(qatorni bossangiz shu oy ochiladi)</span></p>
-      <div class="table-wrap" style="margin-bottom:24px;"><table class="data-table"><thead><tr><th>Oy</th><th>Darslar</th><th>Davomat</th><th>Uy vazifa</th><th>Kelmadi</th><th>Kech</th><th>Jazo</th><th>Ball</th><th></th></tr></thead><tbody id="ojMonthHistoryBody"></tbody></table></div>
-      <div style="font-size:.78rem;color:var(--gray);margin:-16px 0 20px;">Davomat = (Keldi + ½ × Kech qoldi) / belgilangan darslar. Ball = 60% davomat + 40% uy vazifa (testi bo'lsa: 40% davomat + 30% uy vazifa + 30% test o'rtachasi), so'ng jazolangan har bir kun uchun −2 ball (ko'pi bilan −20).</div>
+      <script>
+      (function(){
+        function bind(valId, ringId){
+          var el = document.getElementById(valId), ring = document.getElementById(ringId);
+          if(!el || !ring) return;
+          function upd(){ var n = parseFloat(el.textContent); ring.style.setProperty('--p', isNaN(n) ? 0 : Math.max(0, Math.min(100, n))); }
+          upd();
+          new MutationObserver(upd).observe(el, {childList:true, characterData:true, subtree:true});
+        }
+        bind('ojStatAttend','ojRingAttend'); bind('ojStatHw','ojRingHw');
+      })();
+      </script>
       <!-- Entry form - modern design -->
       <div class="oj-form-card">
         <h3 style="margin:0 0 18px; font-size:1rem; font-weight:600;">Yangi yozuv qo'shish</h3>
@@ -20623,6 +20642,11 @@ html.admin-bg-knit body.admin-theme.dark :is(.ap-search,.ref-search,.kd-filters 
 html.admin-bg-knit body.admin-theme :is(.breadcrumb-trail){box-sizing:border-box;padding:10px 16px;border-radius:14px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);}
 html.admin-bg-knit body.admin-theme:not(.dark) .breadcrumb-trail{background:rgba(255,255,255,.95);border:1px solid rgba(255,255,255,.95);}
 html.admin-bg-knit body.admin-theme.dark .breadcrumb-trail{background:rgba(10,10,12,.96);border:1px solid rgba(255,255,255,.12);}
+/* O'quv jarayoni: talaba sahifasi (yaxlit kartochka) */
+html.admin-bg-knit body.admin-theme:not(.dark) .ojp-card{background:rgba(255,255,255,.95) !important;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-color:rgba(255,255,255,.95) !important;box-shadow:0 10px 28px -14px rgba(20,33,61,.32) !important;}
+html.admin-bg-knit body.admin-theme.dark .ojp-card{background:rgba(10,10,12,.96) !important;-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);border-color:rgba(255,255,255,.08) !important;box-shadow:0 10px 28px -14px rgba(0,0,0,.7) !important;}
+html.admin-bg-knit body.admin-theme.dark .ojp-card .ojp-sec + .ojp-sec{border-top-color:rgba(255,255,255,.08);}
+html.admin-bg-knit body.admin-theme .ojp-card code{background:rgba(127,127,127,.18) !important;}
 </style>
 <div id="adminCursorGrid" aria-hidden="true"></div>
 <div id="adminKnitBg" aria-hidden="true"></div>
