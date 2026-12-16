@@ -2850,6 +2850,8 @@ body.dark #view-oquv-progress .ojp-card{--ojp-track:rgba(255,255,255,.1);}
 #view-oquv-progress .ojp-hist-title{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:700;margin:0 0 8px;}
 #view-oquv-progress .ojp-hist-title span{font-weight:400;font-size:.78rem;color:var(--gray);}
 #view-oquv-progress .ojp-note{font-size:.76rem;color:var(--gray);margin-top:10px;line-height:1.5;}
+#view-oquv-progress .ojp-form{padding:16px 20px 20px;}
+#view-oquv-progress .ojp-form .oj-form-grid{margin-top:2px;}
 html body #view-oquv-progress .ojp-card .ojp-hist .table-wrap{background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border-radius:0;margin:0 !important;padding:0;overflow-x:auto;}
 html body #view-oquv-progress .ojp-card table.data-table th{background:transparent !important;}
 </style>
@@ -2896,21 +2898,7 @@ html body #view-oquv-progress .ojp-card table.data-table th{background:transpare
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Oy</th><th>Darslar</th><th>Davomat</th><th>Uy vazifa</th><th>Kelmadi</th><th>Kech</th><th>Jazo</th><th>Ball</th><th></th></tr></thead><tbody id="ojMonthHistoryBody"></tbody></table></div>
           <div class="ojp-note">Davomat = (Keldi + ½ × Kech qoldi) / belgilangan darslar. Ball = 60% davomat + 40% uy vazifa (testi bo'lsa: 40% davomat + 30% uy vazifa + 30% test o'rtachasi), so'ng jazolangan har bir kun uchun −2 ball (ko'pi bilan −20).</div>
         </div>
-      </div>
-      <script>
-      (function(){
-        function bind(valId, ringId){
-          var el = document.getElementById(valId), ring = document.getElementById(ringId);
-          if(!el || !ring) return;
-          function upd(){ var n = parseFloat(el.textContent); ring.style.setProperty('--p', isNaN(n) ? 0 : Math.max(0, Math.min(100, n))); }
-          upd();
-          new MutationObserver(upd).observe(el, {childList:true, characterData:true, subtree:true});
-        }
-        bind('ojStatAttend','ojRingAttend'); bind('ojStatHw','ojRingHw');
-      })();
-      </script>
-      <!-- Entry form - modern design -->
-      <div class="oj-form-card">
+        <div class="ojp-sec ojp-form">
         <h3 style="margin:0 0 18px; font-size:1rem; font-weight:600;">Yangi yozuv qo'shish</h3>
         <input type="hidden" id="ojEntryEditingId" value="">
         <div class="oj-form-grid">
@@ -2968,7 +2956,7 @@ html body #view-oquv-progress .ojp-card table.data-table th{background:transpare
       </div>
 
       <!-- Qo'shimcha ball (admin talabaga qo'lda ball qo'shadi) -->
-      <div class="oj-form-card" id="ojBonusCard">
+      <div class="ojp-sec ojp-form" id="ojBonusCard">
         <h3 style="margin:0 0 6px; font-size:1rem; font-weight:600;">Point qo'shish / ayirish</h3>
         <div style="font-size:.78rem;color:var(--gray);margin-bottom:14px;">Davomat (keldi 10 / kech 5 / kelmadi 0), uy vazifa (to'liq 10) pointga AVTOMATIK qo'shiladi: buni bu yerda kiritish shart emas. Bu bo'limda esa istagan talabaga istagan paytda qo'shimcha point qo'shasiz yoki ayirasiz (yuqori chegara yo'q). Sana qaysi oyga to'g'ri kelsa, o'sha oyda hisoblanadi. Sabab talabaning profilida ko'rinadi.</div>
         <div class="oj-form-grid">
@@ -3020,6 +3008,19 @@ html body #view-oquv-progress .ojp-card table.data-table th{background:transpare
         </div>
         <div id="ojBonusList" style="margin-top:14px;"></div>
       </div>
+      </div>
+      <script>
+      (function(){
+        function bind(valId, ringId){
+          var el = document.getElementById(valId), ring = document.getElementById(ringId);
+          if(!el || !ring) return;
+          function upd(){ var n = parseFloat(el.textContent); ring.style.setProperty('--p', isNaN(n) ? 0 : Math.max(0, Math.min(100, n))); }
+          upd();
+          new MutationObserver(upd).observe(el, {childList:true, characterData:true, subtree:true});
+        }
+        bind('ojStatAttend','ojRingAttend'); bind('ojStatHw','ojRingHw');
+      })();
+      </script>
 
       <!-- Entries timeline -->
       <div id="ojEntriesList" class="oj-entries-list"></div>
