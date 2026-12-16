@@ -22078,6 +22078,7 @@ body.admin-theme.dark .stc-card textarea{border-color:#2a2a2a;}
     const own = s.studentId === currentUid;
     V.cap.classList.add('has-eye');
     if(own){ V.eye.hidden = false; V.eyeN.textContent = '0'; V.likeN.textContent = '0'; watchViews(s.id); watchLikes(s.id); }
+    else { V.like.hidden = false; setLikeUI(false); checkMyLike(s.id, token); }   // admin ham talabaning storyiga layk bosa oladi
     
     V.cap.hidden = !s.text; V.cap.textContent = s.text || '';
     V.img.classList.remove('is-on'); V.err.hidden = true; V.spin.hidden = false;
