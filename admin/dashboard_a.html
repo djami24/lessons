@@ -2778,10 +2778,75 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
 
     <!-- ===== O'QUV JARAYONI: Students in a group ===== -->
     <section id="view-oquv-students" hidden>
-      <div class="oj-gh">
-        <div class="oj-gh-top">
-          <button class="btn btn-ghost btn-sm oj-gh-back" id="ojBackToGroups"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Guruhlar</button>
-          <div class="oj-gh-info">
+<style>
+#view-oquv-students .ojg-card{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;margin-bottom:24px;}
+#view-oquv-students .ojg-sec{padding:14px 20px;}
+#view-oquv-students .ojg-sec + .ojg-sec{border-top:1px solid var(--line);}
+#view-oquv-students .ojg-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:relative;z-index:30;}
+#view-oquv-students .ojg-info{flex:1;min-width:200px;display:flex;flex-direction:column;gap:6px;}
+#view-oquv-students .ojg-info h1{margin:0;font-size:1.3rem;line-height:1.2;}
+#view-oquv-students .ojg-menu-wrap{position:relative;}
+#view-oquv-students .ojg-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);width:270px;z-index:40;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 16px 32px rgba(0,0,0,.22);}
+body.dark #view-oquv-students .ojg-menu{background:#16161a;border-color:rgba(255,255,255,.14);box-shadow:0 16px 32px rgba(0,0,0,.6);}
+#view-oquv-students .ojg-menu-wrap.open .ojg-menu{display:block;}
+#view-oquv-students .ojg-mi{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:.82rem;font-weight:600;cursor:pointer;font-family:inherit;}
+#view-oquv-students .ojg-mi:hover{background:rgba(127,127,127,.14);}
+#view-oquv-students .ojg-mi .ic{width:15px;height:15px;flex:none;}
+#view-oquv-students .ojg-mi-sep{height:1px;background:var(--line);margin:4px 2px;}
+#view-oquv-students .ojg-mi-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;font-size:.78rem;color:var(--gray);font-weight:600;}
+#view-oquv-students .ojg-mi-sel select{max-width:150px;padding:5px 9px;font-size:.78rem;border-radius:8px;}
+#view-oquv-students .ojg-filters{padding-bottom:10px;}
+#view-oquv-students .ojg-card .oj-days-preset-row{margin:0 !important;display:flex;flex-wrap:wrap;gap:4px 16px;}
+html body #view-oquv-students .ojg-card .oj-filter-btn{background:transparent !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;padding:6px 0 !important;color:var(--gray) !important;font-weight:600;}
+html body #view-oquv-students .ojg-card .oj-filter-btn.active{color:var(--ink) !important;border-bottom-color:var(--teal,#4f6ef0) !important;}
+#view-oquv-students .ojg-hint{margin:8px 0 0;font-size:.8rem;color:var(--gray);}
+html body #view-oquv-students .ojg-card .oj-schedule-banner{border:0 !important;border-top:1px solid var(--line) !important;border-radius:0 !important;margin:0 !important;padding:10px 20px !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;font-size:.82rem;}
+#view-oquv-students .oj-students-list{gap:0;border-top:1px solid var(--line);}
+html body #view-oquv-students .ojg-card .oj-student-row{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:12px;align-items:center;background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;padding:11px 20px;}
+html body #view-oquv-students .ojg-card .oj-student-row + .oj-student-row{border-top:1px solid var(--line) !important;}
+#view-oquv-students .oj-student-row:has(.ojg-dd.open,.ojg-kebab-wrap.open){z-index:20;}
+#view-oquv-students .oj-row-identity{flex:none;min-width:0;}
+#view-oquv-students .oj-row-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:none;}
+#view-oquv-students .ojg-dd{position:relative;}
+#view-oquv-students .ojg-dd-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:128px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:rgba(127,127,127,.1);color:var(--gray);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;}
+#view-oquv-students .ojg-dd-trigger::after{content:"\25BE";font-size:.75rem;opacity:.7;}
+#view-oquv-students .ojg-dd-trigger.st-yes{color:#2e6f6e;background:rgba(46,111,110,.14);border-color:transparent;}
+#view-oquv-students .ojg-dd-trigger.st-no{color:#c0392b;background:rgba(192,57,43,.12);border-color:transparent;}
+#view-oquv-students .ojg-dd-trigger.st-late,#view-oquv-students .ojg-dd-trigger.st-partial{color:#a8630a;background:rgba(217,142,63,.18);border-color:transparent;}
+body.dark #view-oquv-students .ojg-dd-trigger.st-yes{color:#34d399;background:rgba(16,185,129,.16);}
+body.dark #view-oquv-students .ojg-dd-trigger.st-no{color:#f87171;background:rgba(239,68,68,.16);}
+body.dark #view-oquv-students .ojg-dd-trigger.st-late,body.dark #view-oquv-students .ojg-dd-trigger.st-partial{color:#fbbf24;background:rgba(245,158,11,.16);}
+html body #view-oquv-students .ojg-dd .oj-toggle-group{display:none;position:absolute;left:0;top:calc(100% + 4px);min-width:100%;z-index:25;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 14px 28px rgba(0,0,0,.22);overflow:visible;}
+body.dark #view-oquv-students .ojg-dd .oj-toggle-group{background:#16161a;border-color:rgba(255,255,255,.14);box-shadow:0 14px 28px rgba(0,0,0,.6);}
+html body #view-oquv-students .ojg-dd.open .oj-toggle-group{display:flex;}
+html body #view-oquv-students .ojg-dd .oj-toggle-btn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:8px 10px;font-size:.8rem;color:var(--ink);}
+html body #view-oquv-students .ojg-dd .oj-toggle-btn:hover{background:rgba(127,127,127,.14);}
+html body #view-oquv-students .ojg-dd .oj-toggle-btn.active-yes{background:rgba(46,111,110,.16);color:#2e6f6e;}
+html body #view-oquv-students .ojg-dd .oj-toggle-btn.active-no{background:rgba(192,57,43,.14);color:#c0392b;}
+html body #view-oquv-students .ojg-dd .oj-toggle-btn.active-late,html body #view-oquv-students .ojg-dd .oj-toggle-btn.active-partial{background:rgba(217,142,63,.2);color:#a8630a;}
+#view-oquv-students .ojg-kebab-wrap{position:relative;}
+#view-oquv-students .ojg-kebab{position:relative;width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--gray);font-size:1.15rem;line-height:1;cursor:pointer;}
+#view-oquv-students .ojg-kebab:hover{background:rgba(127,127,127,.14);}
+#view-oquv-students .oj-student-row:has([data-punish-btn].is-active) .ojg-kebab::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#e74c3c;}
+#view-oquv-students .ojg-kmenu{display:none;position:absolute;right:0;top:calc(100% + 4px);min-width:190px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;box-shadow:0 14px 28px rgba(0,0,0,.22);}
+body.dark #view-oquv-students .ojg-kmenu{background:#16161a;border-color:rgba(255,255,255,.14);box-shadow:0 14px 28px rgba(0,0,0,.6);}
+#view-oquv-students .ojg-kebab-wrap.open .ojg-kmenu{display:block;}
+html body #view-oquv-students .ojg-kmenu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:7px;padding:8px 10px;font-size:.8rem;font-weight:600;letter-spacing:0;color:var(--ink);cursor:pointer;font-family:inherit;}
+html body #view-oquv-students .ojg-kmenu button:hover{background:rgba(127,127,127,.14);}
+html body #view-oquv-students .ojg-kmenu .oj-row-move{color:#2f8fd0;}
+html body #view-oquv-students .ojg-kmenu .oj-row-out{color:#d97a2b;}
+html body #view-oquv-students .ojg-kmenu .oj-row-del{color:#e74c3c;}
+html body #view-oquv-students .ojg-kmenu .oj-punish-btn.is-active{background:rgba(192,57,43,.14);color:#e74c3c;}
+#view-oquv-students .ojg-kmenu .ic{width:14px;height:14px;}
+@media(max-width:760px){
+  html body #view-oquv-students .ojg-card .oj-student-row{grid-template-columns:minmax(0,1fr) auto;}
+  #view-oquv-students .oj-row-controls{grid-column:1/-1;order:3;}
+}
+</style>
+      <div class="ojg-card">
+        <div class="ojg-sec ojg-head">
+          <button class="btn btn-ghost btn-sm" id="ojBackToGroups"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Guruhlar</button>
+          <div class="ojg-info">
             <h1 id="ojGroupTitle">Guruh</h1>
             <div class="oj-gh-chips">
               <span class="oj-chip" id="ojGroupSub">0 talaba</span>
@@ -2789,39 +2854,87 @@ body.admin-theme.dark #view-home > .oj-header.hh-scrolled{ background:rgba(15,20
               <span class="oj-chip" id="ojGroupMonthLine"></span>
             </div>
           </div>
-        </div>
-        <div class="oj-gh-bar">
-          <div class="oj-gh-group">
-            <button class="btn btn-primary btn-sm" id="ojMarkAllPresentBtn" title="Hali belgilanmagan barcha talabalarni 'Keldi' deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Hammasi keldi</button>
-            <button class="btn btn-primary btn-sm" id="ojMarkAllHwBtn" title="Uy vazifasi hali belgilanmagan talabalarni (Kelmadi deb belgilanganlardan tashqari) UV qildi deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Hammasi UV qildi</button>
-            <button class="btn btn-amber btn-sm" id="ojNewMonthBtn" title="Yangi o'quv oyini boshlash: statistika shu sanadan boshidan hisoblanadi"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Yangi oyni boshlash</button>
-            <button class="btn btn-primary btn-sm" id="ojParentTgBtn" title="Bugungi davomatni (kelmaganlar va kech qolganlar) ota-onalar Telegram guruhiga yuborish"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> Ota-onalarga yuborish</button>
-            <button class="btn btn-primary btn-sm" id="openAddOquvStudent">+ Talaba qo'shish</button>
+          <div class="ojg-menu-wrap" id="ojActionsWrap">
+            <button type="button" class="btn btn-ghost btn-sm" id="ojActionsBtn" aria-haspopup="true" aria-expanded="false">Amallar &#9662;</button>
+            <div class="ojg-menu" id="ojActionsMenu">
+              <button type="button" class="ojg-mi" id="ojMarkAllPresentBtn" title="Hali belgilanmagan barcha talabalarni 'Keldi' deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Hammasi keldi</button>
+              <button type="button" class="ojg-mi" id="ojMarkAllHwBtn" title="Uy vazifasi hali belgilanmagan talabalarni (Kelmadi deb belgilanganlardan tashqari) UV qildi deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Hammasi UV qildi</button>
+              <div class="ojg-mi-sep"></div>
+              <button type="button" class="ojg-mi" id="ojNewMonthBtn" title="Yangi o'quv oyini boshlash: statistika shu sanadan boshidan hisoblanadi"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Yangi oyni boshlash</button>
+              <button type="button" class="ojg-mi" id="ojLeftStudentsBtn" title="Guruhdan chiqib ketgan talabalar"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"></use></svg> Chiqib ketganlar <span id="ojLeftCount"></span></button>
+              <div class="ojg-mi-sep"></div>
+              <button type="button" class="ojg-mi" id="ojParentTgBtn" title="Bugungi davomatni (kelmaganlar va kech qolganlar) ota-onalar Telegram guruhiga yuborish"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> Ota-onalarga yuborish</button>
+              <button type="button" class="ojg-mi" id="ojParentTgChatBtn" title="Shu guruh ota-onalarining Telegram guruhi (chat ID)"><svg class="ic" aria-hidden="true"><use href="#i-send"></use></svg> Telegram guruh</button>
+              <button type="button" class="ojg-mi" id="ojCopyAllIdsBtn"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> Hammasini nusxalash</button>
+              <div class="ojg-mi-sep"></div>
+              <label class="ojg-mi-sel"><span>Hisobot oyi</span><select class="st-select rp-month-select" title="Hisobot oyi"></select></label>
+              <button type="button" class="ojg-mi" id="ojGroupPdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Oylik hisobot (PDF)</button>
+            </div>
           </div>
-          <div class="oj-gh-group oj-gh-group--end">
-            <button class="btn btn-ghost btn-sm" id="ojLeftStudentsBtn" title="Guruhdan chiqib ketgan talabalar">Chiqib ketganlar <span id="ojLeftCount"></span></button>
-            <button class="btn btn-ghost btn-sm" id="ojCopyAllIdsBtn"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"></use></svg> Hammasini nusxalash</button>
-            <button class="btn btn-ghost btn-sm" id="ojParentTgChatBtn" title="Shu guruh ota-onalarining Telegram guruhi (chat ID)">Telegram guruh</button>
-            <select class="st-select rp-month-select" title="Hisobot oyi"></select>
-            <button class="btn btn-ghost btn-sm" id="ojGroupPdfBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-text"></use></svg> Oylik hisobot (PDF)</button>
+          <button class="btn btn-primary btn-sm" id="openAddOquvStudent">+ Talaba qo'shish</button>
+        </div>
+        <div id="ojScheduleBanner" class="oj-schedule-banner" hidden></div>
+        <div class="ojg-sec ojg-filters">
+          <div class="oj-days-preset-row" id="ojStudentFilterRow">
+            <button type="button" class="btn btn-ghost btn-sm oj-filter-btn active" data-oj-filter="all">Barchasi <span class="oj-filter-count" id="ojFilterCountAll">0</span></button>
+            <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="attended"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Darsga kelganlar <span class="oj-filter-count" id="ojFilterCountAttended">0</span></button>
+            <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="absent"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Darsga kelmaganlar <span class="oj-filter-count" id="ojFilterCountAbsent">0</span></button>
+            <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="hw-done"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Uy vazifa qilganlar <span class="oj-filter-count" id="ojFilterCountHwDone">0</span></button>
+            <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="hw-undone"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> Uy vazifa qilmaganlar <span class="oj-filter-count" id="ojFilterCountHwUndone">0</span></button>
           </div>
+          <p class="ojg-hint">Ro'yxatda <strong id="ojTodayLabel"></strong> uchun davomat, uy vazifa va bahoni belgilang. To'liq tarixni ko'rish yoki tahrirlash uchun talaba ismiga bosing.</p>
+        </div>
+        <div id="ojStudentsGrid" class="oj-students-list"></div>
+        <div id="ojStudentsEmpty" class="oj-empty" style="display:none;">
+          <div class="oj-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"></use></svg></div>
+          <h3>Hali talaba yo'q</h3>
+          <p>Bu guruhga talaba qo'shing.</p>
         </div>
       </div>
-      <div id="ojScheduleBanner" class="oj-schedule-banner" hidden></div>
-      <p style="color:var(--gray); font-size:.85rem; margin:-10px 0 16px;">Ro'yxatda <strong id="ojTodayLabel"></strong> uchun davomat, uy vazifa va bahoni belgilang. To'liq tarixni ko'rish yoki tahrirlash uchun talaba ismiga bosing.</p>
-      <div class="oj-days-preset-row" id="ojStudentFilterRow" style="margin-bottom:14px;">
-        <button type="button" class="btn btn-ghost btn-sm oj-filter-btn active" data-oj-filter="all">Barchasi <span class="oj-filter-count" id="ojFilterCountAll">0</span></button>
-        <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="attended"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Darsga kelganlar <span class="oj-filter-count" id="ojFilterCountAttended">0</span></button>
-        <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="absent"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Darsga kelmaganlar <span class="oj-filter-count" id="ojFilterCountAbsent">0</span></button>
-        <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="hw-done"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Uy vazifa qilganlar <span class="oj-filter-count" id="ojFilterCountHwDone">0</span></button>
-        <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="hw-undone"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> Uy vazifa qilmaganlar <span class="oj-filter-count" id="ojFilterCountHwUndone">0</span></button>
-      </div>
-      <div id="ojStudentsGrid" class="oj-students-list"></div>
-      <div id="ojStudentsEmpty" class="oj-empty" style="display:none;">
-        <div class="oj-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"></use></svg></div>
-        <h3>Hali talaba yo'q</h3>
-        <p>Bu guruhga talaba qo'shing.</p>
-      </div>
+      <script>
+      (function(){
+        function closeAll(except){
+          document.querySelectorAll('.ojg-dd.open,.ojg-kebab-wrap.open,.ojg-menu-wrap.open').forEach(function(el){ if(el !== except) el.classList.remove('open'); });
+        }
+        document.addEventListener('click', function(e){
+          document.querySelectorAll('.ojg-dd.open,.ojg-kebab-wrap.open,.ojg-menu-wrap.open').forEach(function(el){ if(!el.contains(e.target)) el.classList.remove('open'); });
+        });
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
+        var wrap = document.getElementById('ojActionsWrap'), btn = document.getElementById('ojActionsBtn');
+        if(wrap && btn){
+          btn.addEventListener('click', function(e){
+            e.stopPropagation();
+            var was = wrap.classList.contains('open'); closeAll(); if(!was) wrap.classList.add('open');
+            btn.setAttribute('aria-expanded', wrap.classList.contains('open') ? 'true' : 'false');
+          });
+          wrap.addEventListener('click', function(e){ if(e.target.closest('button.ojg-mi')){ wrap.classList.remove('open'); btn.setAttribute('aria-expanded','false'); } }, true);
+        }
+        function syncDD(dd){
+          var g = dd.querySelector('.oj-toggle-group'), t = dd.querySelector('[data-dd-trigger]');
+          if(!g || !t) return;
+          var lab = t.querySelector('.ojg-dd-label'), act = g.querySelector('.oj-toggle-btn.active-yes,.oj-toggle-btn.active-no,.oj-toggle-btn.active-late,.oj-toggle-btn.active-partial');
+          t.classList.remove('st-yes','st-no','st-late','st-partial');
+          if(act){
+            lab.textContent = act.textContent.trim();
+            ['yes','no','late','partial'].forEach(function(k){ if(act.classList.contains('active-'+k)) t.classList.add('st-'+k); });
+          } else { lab.textContent = dd.getAttribute('data-placeholder') || ''; }
+        }
+        window.ojInitRowUI = function(row){
+          row.querySelectorAll('.ojg-dd').forEach(function(dd){
+            var t = dd.querySelector('[data-dd-trigger]'), g = dd.querySelector('.oj-toggle-group');
+            t.addEventListener('click', function(e){ e.stopPropagation(); var was = dd.classList.contains('open'); closeAll(); if(!was) dd.classList.add('open'); });
+            dd.addEventListener('click', function(e){ if(e.target.closest('.oj-toggle-btn')) dd.classList.remove('open'); }, true);
+            new MutationObserver(function(){ syncDD(dd); }).observe(g, {attributes:true, attributeFilter:['class'], subtree:true});
+            syncDD(dd);
+          });
+          var kw = row.querySelector('.ojg-kebab-wrap');
+          if(kw){
+            kw.querySelector('[data-kebab]').addEventListener('click', function(e){ e.stopPropagation(); var was = kw.classList.contains('open'); closeAll(); if(!was) kw.classList.add('open'); });
+            kw.addEventListener('click', function(e){ if(e.target.closest('.ojg-kmenu button')) kw.classList.remove('open'); }, true);
+          }
+        };
+      })();
+      </script>
     </section>
 
     <!-- ===== O'QUV JARAYONI: Student progress ===== -->
@@ -12480,27 +12593,38 @@ async function loadOjStudents(groupId, groupName, days) {
           </div>
         </div>
         <div class="oj-row-controls">
-          <div class="oj-toggle-group" data-field="attended">
-            <button type="button" class="oj-toggle-btn ${attendVal === 'yes' ? 'active-yes' : ''}" data-val="yes"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Keldi</button>
-            <button type="button" class="oj-toggle-btn ${attendVal === 'late' ? 'active-late' : ''}" data-val="late"><svg class="ic" aria-hidden="true"><use href="#i-alarm"></use></svg> Kech qoldi</button>
-            <button type="button" class="oj-toggle-btn ${attendVal === 'no' ? 'active-no' : ''}" data-val="no"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Kelmadi</button>
+          <div class="ojg-dd" data-placeholder="Davomat">
+            <button type="button" class="ojg-dd-trigger" data-dd-trigger><span class="ojg-dd-label">Davomat</span></button>
+            <div class="oj-toggle-group" data-field="attended">
+              <button type="button" class="oj-toggle-btn ${attendVal === 'yes' ? 'active-yes' : ''}" data-val="yes"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Keldi</button>
+              <button type="button" class="oj-toggle-btn ${attendVal === 'late' ? 'active-late' : ''}" data-val="late"><svg class="ic" aria-hidden="true"><use href="#i-alarm"></use></svg> Kech qoldi</button>
+              <button type="button" class="oj-toggle-btn ${attendVal === 'no' ? 'active-no' : ''}" data-val="no"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Kelmadi</button>
+            </div>
           </div>
-          <div class="oj-toggle-group" data-field="homeworkDone">
-            <button type="button" class="oj-toggle-btn ${hwVal === 'yes' ? 'active-yes' : ''}" data-val="yes"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> UV qildi</button>
-            <button type="button" class="oj-toggle-btn ${hwVal === 'no' ? 'active-no' : ''}" data-val="no"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> Qilmadi</button>
-            <button type="button" class="oj-toggle-btn ${hwVal === 'partial' ? 'active-partial' : ''}" data-val="partial"><svg class="ic" aria-hidden="true"><use href="#i-diamond"></use></svg> Foiz qildi</button>
+          <div class="ojg-dd" data-placeholder="Uy vazifa">
+            <button type="button" class="ojg-dd-trigger" data-dd-trigger><span class="ojg-dd-label">Uy vazifa</span></button>
+            <div class="oj-toggle-group" data-field="homeworkDone">
+              <button type="button" class="oj-toggle-btn ${hwVal === 'yes' ? 'active-yes' : ''}" data-val="yes"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> UV qildi</button>
+              <button type="button" class="oj-toggle-btn ${hwVal === 'no' ? 'active-no' : ''}" data-val="no"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> Qilmadi</button>
+              <button type="button" class="oj-toggle-btn ${hwVal === 'partial' ? 'active-partial' : ''}" data-val="partial"><svg class="ic" aria-hidden="true"><use href="#i-diamond"></use></svg> Foiz qildi</button>
+            </div>
           </div>
           <div class="oj-hw-partial" data-hw-partial ${hwVal === 'partial' ? '' : 'hidden'}>
             <input type="number" min="0" max="100" class="oj-hw-percent" data-field="homeworkPercent" placeholder="%">
             <input type="text" class="oj-hw-missing" data-field="homeworkMissing" placeholder="Bajarmagan uy vazifasi…">
           </div>
-          <button type="button" class="oj-punish-btn${punishedVal ? ' is-active' : ''}" data-punish-btn title="Jazolandi deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Jazolandi</button>
           <input type="number" min="0" step="1" class="oj-row-grade" data-field="punishCount" placeholder="Nechta jazo" ${punishedVal ? '' : 'hidden'}>
           <span class="oj-row-save"></span>
         </div>
-        <button class="oj-row-move" title="Boshqa guruhga o'tkazish">Ko'chirish</button>
-        <button class="oj-row-out" title="Guruhdan chiqarish (Out)">Out</button>
-        <button class="oj-row-del" title="O'chirish"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>`;
+        <div class="ojg-kebab-wrap">
+          <button type="button" class="ojg-kebab" data-kebab title="Amallar" aria-label="Amallar">&#8942;</button>
+          <div class="ojg-kmenu">
+            <button type="button" class="oj-punish-btn${punishedVal ? ' is-active' : ''}" data-punish-btn title="Jazolandi deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Jazolandi</button>
+            <button type="button" class="oj-row-move" title="Boshqa guruhga o'tkazish">Ko'chirish</button>
+            <button type="button" class="oj-row-out" title="Guruhdan chiqarish (Out)">Out</button>
+            <button type="button" class="oj-row-del" title="O'chirish"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg> O'chirish</button>
+          </div>
+        </div>`;
       row.querySelector('[data-field="homeworkPercent"]').value = entry.homeworkPercent || '';
       row.querySelector('[data-field="homeworkMissing"]').value = entry.homeworkMissing || '';
       row.querySelector('[data-field="punishCount"]').value = punishCountVal;
@@ -12634,6 +12758,7 @@ async function loadOjStudents(groupId, groupName, days) {
         loadOjStudents(groupId, groupName);
       });
 
+      if (typeof ojInitRowUI === 'function') ojInitRowUI(row);
       grid.appendChild(row);
     });
     _ojActiveStudentFilter = 'all';
@@ -20648,6 +20773,9 @@ html.admin-bg-knit body.admin-theme:not(.dark) .ojp-card{background:rgba(255,255
 html.admin-bg-knit body.admin-theme.dark .ojp-card{background:rgba(10,10,12,.96) !important;-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);border-color:rgba(255,255,255,.08) !important;box-shadow:0 10px 28px -14px rgba(0,0,0,.7) !important;}
 html.admin-bg-knit body.admin-theme.dark .ojp-card .ojp-sec + .ojp-sec{border-top-color:rgba(255,255,255,.08);}
 html.admin-bg-knit body.admin-theme .ojp-card code{background:rgba(127,127,127,.18) !important;}
+/* Guruh sahifasi: yaxlit kartochka */
+html.admin-bg-knit body.admin-theme:not(.dark) .ojg-card{background:rgba(255,255,255,.95) !important;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-color:rgba(255,255,255,.95) !important;box-shadow:0 10px 28px -14px rgba(20,33,61,.32) !important;}
+html.admin-bg-knit body.admin-theme.dark .ojg-card{background:rgba(10,10,12,.96) !important;-webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);border-color:rgba(255,255,255,.08) !important;box-shadow:0 10px 28px -14px rgba(0,0,0,.7) !important;}
 </style>
 <div id="adminCursorGrid" aria-hidden="true"></div>
 <div id="adminKnitBg" aria-hidden="true"></div>
