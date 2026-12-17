@@ -71,6 +71,13 @@ body.admin-theme.dark .hs-res.pct{color:#3ddc97;}
 .oj-group-card:hover .oj-group-card-del{opacity:1;}
 .oj-group-card-edit{position:absolute;top:12px;right:38px;background:none;border:none;cursor:pointer;opacity:0;font-size:.85rem;transition:opacity .2s;}
 .oj-group-card:hover .oj-group-card-edit{opacity:1;}
+.oj-groups-grid#ojGroupsGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:start;}
+#ojGroupsGrid>.sk-cards,#ojGroupsGrid>p{grid-column:1/-1;}
+.oj-day-col{display:flex;flex-direction:column;gap:12px;min-width:0;}
+.oj-day-col h2{margin:0;padding-bottom:10px;border-bottom:2px solid var(--line);font-size:1.05rem;}
+#ojGroupsGrid .oj-group-card{flex-direction:row;align-items:center;gap:18px;padding-right:80px;}
+.oj-group-card-time{font-size:1.5rem;font-weight:800;min-width:76px;}
+@media (hover:none){#ojGroupsGrid .oj-group-card-del,#ojGroupsGrid .oj-group-card-edit{opacity:1;}}
 .oj-group-card-days{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;}
 .oj-day-chip{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(46,111,110,.12);color:var(--teal,#2e6f6e);}
 .oj-days-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
@@ -11684,17 +11691,26 @@ async function loadOjGroups() {
     grid.innerHTML = '';
     if (snap.empty) { empty.style.display = 'block'; return; }
     empty.style.display = 'none';
-    snap.docs.forEach(doc => {
+    const times = g => (String(g.time || '').match(/\d{1,2}[:.\-]\d{2}/g) || []).map(t => t.replace(/[.\-]/, ':').padStart(5, '0'));
+    const sets = [['Dushanba · Chorshanba · Juma', ['mon','wed','fri']], ['Seshanba · Payshanba · Shanba', ['tue','thu','sat']], ['Boshqa kunlar', null]];
+    const colOf = days => { const i = sets.findIndex(([, d]) => d && days.length && days.every(x => d.includes(x))); return i < 0 ? 2 : i; };
+    const cols = sets.map(([title]) => { const el = document.createElement('div'); el.className = 'oj-day-col'; el.innerHTML = `<h2>${title}</h2>`; return el; });
+    const startOf = doc => times(doc.data())[0] || '99:99';
+    [...snap.docs].sort((a, b) => startOf(a).localeCompare(startOf(b))).forEach((doc, n) => {
       const g = doc.data();
-      const daysLabel = ojDaysToLabel(g.days);
+      const color = ['#e5647a','#4f7cff','#e0a25a','#43a29f'][n % 4];
+      const col = colOf(g.days || []);
+      const [start, end] = times(g);
+      const teacher = g.teacherId && window._teachersMap && window._teachersMap[g.teacherId];
+      const meta = [end ? `${end} gacha` : '', teacher ? `Ustoz: ${escHtml(teacher.name)}` : ''].filter(Boolean).join(' · ');
       const card = document.createElement('div');
       card.className = 'oj-group-card';
       card.innerHTML = `
-        <div class="oj-group-card-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"></use></svg></div>
+        <div class="oj-group-card-time" style="color:${color}">${start || '--:--'}</div>
         <div>
           <div class="oj-group-card-name">${escHtml(g.name)}</div>
-          <div class="oj-group-card-meta">Guruh${g.time ? ` · ${escHtml(g.time)}` : ''}${g.teacherId && window._teachersMap && window._teachersMap[g.teacherId] ? ` · Ustoz: ${escHtml(window._teachersMap[g.teacherId].name)}` : ''}</div>
-          ${daysLabel ? `<div class="oj-group-card-days">${OJ_DAY_ORDER.filter(d => (g.days||[]).includes(d)).map(d => `<span class="oj-day-chip">${OJ_DAY_LABELS[d]}</span>`).join('')}</div>` : ''}
+          <div class="oj-group-card-meta">${meta}</div>
+          ${col === 2 ? `<div class="oj-group-card-days">${OJ_DAY_ORDER.filter(d => (g.days||[]).includes(d)).map(d => `<span class="oj-day-chip">${OJ_DAY_LABELS[d]}</span>`).join('')}</div>` : ''}
         </div>
         <button class="oj-group-card-edit" title="Tahrirlash" data-gid="${doc.id}"><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg></button>
         <button class="oj-group-card-del" title="O'chirish" data-gid="${doc.id}"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg></button>`;
@@ -11721,8 +11737,9 @@ async function loadOjGroups() {
         await db.collection('oquv_groups').doc(doc.id).delete();
         loadOjGroups();
       });
-      grid.appendChild(card);
+      cols[col].appendChild(card);
     });
+    cols.forEach((el, i) => { if (i < 2 || el.children.length > 1) grid.appendChild(el); });
   } catch(err) { grid.innerHTML = '<p style="color:red;">Xatolik yuz berdi.</p>'; }
 }
 
