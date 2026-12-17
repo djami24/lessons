@@ -524,8 +524,9 @@ function createChatController(cfg){
                '<button type="button" class="chat-msg-action-btn" data-act="react" title="Reaksiya">☺</button>';
         if(role === 'teacher') acts += '<button type="button" class="chat-msg-action-btn" data-act="pin" title="Qadash">📌</button>';
         if(mine && (role === 'teacher' || d.senderUid === me)){
-          acts += '<button type="button" class="chat-msg-action-btn" data-act="edit" title="Tahrirlash">✎</button>' +
-                  '<button type="button" class="chat-msg-action-btn" data-act="del" title="O‘chirish">🗑</button>';
+          acts += '<button type="button" class="chat-msg-action-btn" data-act="edit" title="Tahrirlash">✎</button>';
+          // Xabarni faqat admin (o'qituvchi) o'chira oladi; talaba o'z xabarini o'chira olmaydi
+          if(role === 'teacher') acts += '<button type="button" class="chat-msg-action-btn" data-act="del" title="O‘chirish">🗑</button>';
         }
       }
       parts.push('<div class="chat-msg-row' + (mine ? ' is-mine' : '') + '" data-msg-id="' + doc.id + '">' +
@@ -640,6 +641,7 @@ function createChatController(cfg){
       inputEl.value = d.text || '';
       inputEl.focus();
     } else if(act === 'del'){
+      if(role !== 'teacher') return; // talaba xabarni o'chira olmaydi
       if(confirm('Bu xabar o‘chirilsinmi?')){
         chatRef.collection('messages').doc(id).update({ deleted:true, text:'', edited:false, reactions:firebase.firestore.FieldValue.delete(), image:firebase.firestore.FieldValue.delete(), imgW:firebase.firestore.FieldValue.delete(), imgH:firebase.firestore.FieldValue.delete() }).catch(() => alert('O‘chirib bo‘lmadi.'));
       }
