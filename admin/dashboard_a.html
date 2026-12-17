@@ -1293,14 +1293,52 @@ body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card){--paper:#0a0a0c;--white
 #view-home .hmx-card .home-section-card{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:0;margin-bottom:0;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) :is(.home-lesson-card,.today-hw-card,.home-mini-card,.hwb-row,.st-card,.st-panel){background:transparent !important;border-color:rgba(255,255,255,.08) !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) .home-lesson-card:hover{background:rgba(255,255,255,.05) !important;}
-html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) :is(.st-kpi,.today-hw-stat,.hwb-tab:not(.active),.st-select){background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.1) !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
-html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) .hwb-tab.active{background:rgba(255,255,255,.16) !important;border-color:transparent !important;color:#fff !important;}
+html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) :is(.st-kpi,.today-hw-stat,.st-select){background:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.1) !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) :is(.home-lesson-icon,.today-hw-card-icon){background:rgba(255,255,255,.07) !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) :is(.btn-ghost,.btn-chrome){background:rgba(255,255,255,.07) !important;border-color:rgba(255,255,255,.14) !important;box-shadow:0 3px 0 rgba(255,255,255,.05) !important;color:#f4f4f5;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) .table-wrap{background:transparent !important;border-color:rgba(255,255,255,.1) !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) table.data-table th{background:transparent !important;border-bottom-color:rgba(255,255,255,.1) !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) table.data-table td{border-bottom-color:rgba(255,255,255,.07) !important;}
 html body.admin-theme.dark :is(.hmx-card,.ojp-card,.ojg-card) table.data-table tbody tr:hover td{background:rgba(255,255,255,.04) !important;}
+/* Uy vazifalari: 3-variant (tablar chiziq bilan, halqa + jadval, vazifa ro'yxati) */
+#view-home .hmx-card .hwb-tabs{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 16px;border-bottom:1px solid var(--adm-line,var(--line));}
+html body #view-home .hmx-card .hwb-tab{background:transparent !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;box-shadow:none !important;padding:6px 2px 10px !important;margin-bottom:-1px;color:var(--adm-gray,var(--gray)) !important;font-weight:600;}
+html body #view-home .hmx-card .hwb-tab:hover{color:var(--adm-ink,var(--ink)) !important;}
+html body #view-home .hmx-card .hwb-tab.active{color:var(--adm-ink,var(--ink)) !important;border-bottom-color:#4f6ef0 !important;font-weight:700;}
+#view-home .hmx-card .hwb-tab small{color:#1FAE7A;opacity:1;font-weight:600;}
+#view-home .hmx-card .hwb-body{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;}
+#view-home .hmx-card .hwb-body > div:first-child{padding-right:22px;border-right:1px solid var(--adm-line,var(--line));min-width:0;}
+#view-home .hmx-card .hwb-body > div:last-child{padding-left:22px;min-width:0;}
+#view-home .hmx-card .hwb-top{display:flex;align-items:center;gap:16px;margin-bottom:12px;}
+#view-home .hmx-card .hwb-ring-wrap{position:relative;width:64px;height:64px;flex:none;display:grid;place-items:center;}
+#view-home .hmx-card .hwb-ring-wrap b{position:relative;font-size:.9rem;font-weight:800;}
+#view-home .hmx-card .hwb-ring{--p:0;position:absolute;inset:0;border-radius:50%;background:conic-gradient(#1FAE7A calc(var(--p) * 1%),rgba(127,127,127,.2) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));}
+#view-home .hmx-card .hwb-top-t{font-size:.95rem;font-weight:700;margin-bottom:6px;}
+#view-home .hmx-card .hwb-top-t small{font-weight:500;color:var(--adm-gray,var(--gray));}
+#view-home .hmx-card .hwb-sum{margin:0;gap:4px 14px;}
+#view-home .hmx-card .hwb-sum span{background:none !important;padding:0;font-size:.8rem;}
+#view-home .hmx-card .hwb-thead,#view-home .hmx-card .hwb-row{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px;gap:10px;align-items:center;}
+#view-home .hmx-card .hwb-thead{padding:0 2px 8px;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--adm-gray,var(--gray));border-bottom:1px solid var(--adm-line,var(--line));}
+#view-home .hmx-card .hwb-row{padding:9px 2px;}
+#view-home .hmx-card .hwb-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#view-home .hmx-card .hwb-st{margin-left:0;justify-self:start;white-space:nowrap;}
+#view-home .hmx-card .hwb-body .today-assign-grid{display:block;margin:0;}
+html body #view-home .hmx-card .hwb-body .today-assign-card{background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:0 0 14px;gap:4px;}
+#view-home .hmx-card .hwb-body .today-assign-card + .today-assign-card{border-top:1px solid var(--adm-line,var(--line)) !important;padding-top:14px;}
+#view-home .hmx-card .hwb-body .today-assign-icon{display:none;}
+#view-home .hmx-card .hwb-body .today-assign-card-head{justify-content:space-between;}
+#view-home .hmx-card .hwb-body .today-assign-title{font-size:.95rem;margin:2px 0 6px;}
+#view-home .hmx-card .hwb-body .today-assign-text{max-height:none;overflow:visible;}
+#view-home .hmx-card .hwb-body .today-assign-text p{display:flex;align-items:center;gap:10px;margin:0;padding:8px 0;border-top:1px solid var(--adm-line,var(--line));font-size:.88rem;}
+#view-home .hmx-card .hwb-body .today-assign-text p::before{content:"";width:16px;height:16px;flex:none;border-radius:5px;border:1.5px solid rgba(127,127,127,.55);}
+#view-home .hmx-card .hwb-body .today-assign-footer{justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px;}
+html body #view-home .hmx-card .hwb-body .today-assign-footer > span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--adm-line,var(--line));background:rgba(127,127,127,.1);color:var(--adm-ink,var(--ink)) !important;margin:0 !important;font-size:.78rem !important;font-weight:600 !important;}
+html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{background:rgba(127,127,127,.18);}
+@media(max-width:900px){
+  #view-home .hmx-card .hwb-body{grid-template-columns:1fr;gap:18px;}
+  #view-home .hmx-card .hwb-body > div:first-child{padding-right:0;border-right:0;}
+  #view-home .hmx-card .hwb-body > div:last-child{padding-left:0;}
+}
 @media(max-width:900px){
   #view-home .hmx-cols{grid-template-columns:1fr;}
   #view-home .hmx-col + .hmx-col{border-left:0;border-top:1px solid var(--adm-line,var(--line));}
@@ -15071,23 +15109,33 @@ function todayHwRenderGroup(data, isToday){
     if(h === 'no' || h === 'partial') hwNo++;
   });
   const gid = escHtml(g.id);
+  const done = entries.filter(e => todayHwDone(e) === 'yes').length;
+  const total = entries.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const attMap = { yes: ['Keldi', 'yes'], late: ['Kech', 'partial'], no: ['Kelmadi', 'no'] };
   const rows = entries.length ? entries.map(e => {
     const a = todayHwAtt(e), h = todayHwDone(e);
-    const dot = (a === 'yes' || a === 'late') ? 'yes' : a === 'no' ? 'no' : '';
+    const at = attMap[a] ? `<span class="hwb-st ${attMap[a][1]}">${attMap[a][0]}</span>` : '<span class="hwb-st">&mdash;</span>';
     const st = h === 'yes' ? '<span class="hwb-st yes">Qildi</span>'
       : h === 'partial' ? '<span class="hwb-st partial">Qisman</span>'
       : h === 'no' ? '<span class="hwb-st no">Qilmadi</span>'
       : '<span class="hwb-st">Belgilanmagan</span>';
-    return `<div class="hwb-row"><span class="hwb-dot ${dot}"></span>${escHtml(e.studentName || 'Noma\u2019lum talaba')}${st}</div>`;
+    return `<div class="hwb-row"><span class="hwb-name">${escHtml(e.studentName || 'Noma\u2019lum talaba')}</span>${at}${st}</div>`;
   }).join('') : '<p style="color:var(--gray);font-size:.88rem;">Bu guruhda talabalar yo\u02bcq.</p>';
   const left = `
     <div>
-      <div class="hwb-label">Talabalar holati${isToday ? '' : ' (bugun dars yo\u02bcq)'}</div>
-      <div class="hwb-sum">
-        <span class="g" onclick="showTodayAttendanceList('${gid}','yes')">${came} keldi</span>
-        <span class="r" onclick="showTodayAttendanceList('${gid}','no')">${absent} kelmadi</span>
-        <span class="o" onclick="showTodayHwList('${gid}')">${hwNo} uy vazifa qilmadi</span>
+      <div class="hwb-top">
+        <div class="hwb-ring-wrap"><i class="hwb-ring" style="--p:${pct}"></i><b>${pct}%</b></div>
+        <div>
+          <div class="hwb-top-t">${done} / ${total} talaba bajardi${isToday ? '' : ' <small>(bugun dars yo\u02bcq)</small>'}</div>
+          <div class="hwb-sum">
+            <span class="g" onclick="showTodayAttendanceList('${gid}','yes')">${came} keldi</span>
+            <span class="r" onclick="showTodayAttendanceList('${gid}','no')">${absent} kelmadi</span>
+            <span class="o" onclick="showTodayHwList('${gid}')">${hwNo} uy vazifa qilmadi</span>
+          </div>
+        </div>
       </div>
+      <div class="hwb-thead"><span>Talaba</span><span>Davomat</span><span>Uy vazifa</span></div>
       ${rows}
       <span class="hwb-more today-hw-view-btn" data-group-id="${gid}">Ko'rish <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
     </div>`;
