@@ -22505,5 +22505,41 @@ body.admin-theme.dark .stc-card textarea{border-color:#2a2a2a;}
 })();
 </script>
 <!-- ===== /STORYLAR (admin) ===== -->
+<style id="pill-buttons-home-style">
+/* ===== Admin tugmalari — bosh sahifadagi pill uslubi ===== */
+html body.admin-theme{--pk-ink:#0b0b0c;--pk-paper:#fff;--pk-red:#d92d2d;--pk-tg:#229ED9;}
+html body.admin-theme.dark{--pk-ink:#f2f4f8;--pk-paper:#0d0f12;--pk-red:#ef4444;}
+html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome):not(.home-cta-wrap *){
+  --pk-bg:var(--pk-ink);--pk-fg:var(--pk-paper);--pk-bd:var(--pk-ink);
+  background:var(--pk-bg) !important;color:var(--pk-fg) !important;
+  border:2px solid var(--pk-bd) !important;border-radius:999px !important;box-shadow:none !important;
+  font-weight:800;letter-spacing:-.005em;text-shadow:none;filter:none;
+  transition:background .2s,color .2s,border-color .2s,transform .15s;
+}
+html body.admin-theme :is(.btn,.actlog-filter-btn):not(.home-cta-wrap *){min-height:42px;}
+html body.admin-theme :is(.btn-sm,.actlog-filter-btn,.btn-chrome):not(.home-cta-wrap *){min-height:36px;border-radius:999px !important;}
+/* ikkinchi daraja: oq fon, qora chiziq */
+html body.admin-theme :is(.btn-ghost,.btn-outline,.btn-outline-teal,.btn-chrome,.actlog-filter-btn):not(.active):not(.is-active):not(.home-cta-wrap *){
+  --pk-bg:var(--pk-paper);--pk-fg:var(--pk-ink);--pk-bd:var(--pk-ink);
+}
+/* o'chirish: qizil; kichigi qizil chiziqli */
+html body.admin-theme .btn-danger:not(.home-cta-wrap *){--pk-bg:var(--pk-red);--pk-fg:#fff;--pk-bd:var(--pk-red);}
+html body.admin-theme .btn-danger.btn-sm:not(.home-cta-wrap *){--pk-bg:var(--pk-paper);--pk-fg:var(--pk-red);--pk-bd:var(--pk-red);}
+/* Telegram */
+html body.admin-theme .btn-tg:not(.home-cta-wrap *){--pk-bg:var(--pk-tg);--pk-fg:#fff;--pk-bd:var(--pk-tg);}
+/* hover: ranglar almashadi (bosh sahifadagi kabi) */
+html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome):not(.home-cta-wrap *):not([disabled]):hover{
+  background:var(--pk-fg) !important;color:var(--pk-bg) !important;border-color:var(--pk-bd) !important;filter:none;
+}
+html body.admin-theme .btn-danger:not(.btn-sm):not(.home-cta-wrap *):not([disabled]):hover{background:var(--pk-paper) !important;color:var(--pk-red) !important;}
+html body.admin-theme .btn-tg:not(.home-cta-wrap *):not([disabled]):hover{background:var(--pk-paper) !important;color:var(--pk-tg) !important;}
+html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome):not(.home-cta-wrap *):active{transform:scale(.98);box-shadow:none !important;}
+html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome):not(.home-cta-wrap *):focus-visible{outline:3px solid #2e6fed;outline-offset:3px;}
+/* o'chirilgan holat */
+html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome)[disabled]{
+  background:transparent !important;color:#8b94b4 !important;border:2px solid #c3c9da !important;box-shadow:none !important;opacity:.7;
+}
+html body.admin-theme.dark :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome)[disabled]{border-color:#3a4562 !important;color:#8d98c2 !important;}
+</style>
 </body>
 </html>
