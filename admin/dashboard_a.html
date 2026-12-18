@@ -2521,11 +2521,8 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
 
     <!-- ===== KUNDALIK ===== -->
     <section id="view-kundalik" hidden>
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-        <div>
-          <h1 style="margin:0 0 4px;"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Kundalik: Uy vazifalari</h1>
-          <p style="margin:0; color:var(--gray); font-size:14px;">Guruh papkasini oching, sana bo'yicha uy vazifalari qo'shing. Ro'yxat "Guruhlar" bo'limidagi guruhlar bilan avtomatik bir xil: yangi guruhni shu yerdan ham qo'shishingiz mumkin.</p>
-        </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+        <h1 style="margin:0;"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Kundalik: Uy vazifalari</h1>
         <button class="btn btn-primary btn-sm" id="openAddKundalikGroup">+ Yangi guruh</button>
       </div>
 
@@ -2539,9 +2536,7 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
           <button class="btn btn-ghost btn-sm" id="kundalikBackToGroups"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Guruhlar</button>
           <h2 style="margin:0;" id="kundalikActiveGroupName">Guruh</h2>
-        </div>
-        <div style="margin-bottom:16px;">
-          <button class="btn btn-amber btn-sm" id="openAddHw">+ Yangi uy vazifasi</button>
+          <button class="btn btn-amber btn-sm" id="openAddHw" style="margin-left:auto;">+ Yangi uy vazifasi</button>
         </div>
         <div class="table-wrap">
           <table class="data-table" id="kundalikHwTable">
@@ -22513,11 +22508,11 @@ html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome):no
   --pk-bg:var(--pk-ink);--pk-fg:var(--pk-paper);--pk-bd:var(--pk-ink);
   background:var(--pk-bg) !important;color:var(--pk-fg) !important;
   border:2px solid var(--pk-bd) !important;border-radius:999px !important;box-shadow:none !important;
-  font-weight:800;letter-spacing:-.005em;text-shadow:none;filter:none;
+  font-weight:700;letter-spacing:-.005em;text-shadow:none;filter:none;
   transition:background .2s,color .2s,border-color .2s,transform .15s;
 }
-html body.admin-theme :is(.btn,.actlog-filter-btn):not(.home-cta-wrap *){min-height:42px;}
-html body.admin-theme :is(.btn-sm,.actlog-filter-btn,.btn-chrome):not(.home-cta-wrap *){min-height:36px;border-radius:999px !important;}
+html body.admin-theme :is(.btn,.actlog-filter-btn):not(.home-cta-wrap *){min-height:30px;padding:.2em .95em;font-size:.8rem;font-weight:700;gap:.45em;}
+html body.admin-theme :is(.btn-sm,.actlog-filter-btn,.btn-chrome):not(.home-cta-wrap *){min-height:30px;border-radius:999px !important;}
 /* ikkinchi daraja: oq fon, qora chiziq */
 html body.admin-theme :is(.btn-ghost,.btn-outline,.btn-outline-teal,.btn-chrome,.actlog-filter-btn):not(.active):not(.is-active):not(.home-cta-wrap *){
   --pk-bg:var(--pk-paper);--pk-fg:var(--pk-ink);--pk-bd:var(--pk-ink);
