@@ -11988,7 +11988,7 @@ async function stCardToImage(card, btn){
   try {
     const canvas = await html2canvas(card, {
       scale: 2, useCORS: true, backgroundColor: stCardBg(card),
-      ignoreElements: el => el.classList && (el.classList.contains('st-actions') || el.classList.contains('st-shot-btn'))
+      ignoreElements: el => el.classList && (el.classList.contains('st-actions') || el.classList.contains('st-shot-btn') || el.classList.contains('st-story-btn'))
     });
     const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
     if (!blob) throw new Error('toBlob');
@@ -12004,6 +12004,66 @@ async function stCardToImage(card, btn){
     showToast('Rasmga olib bo\'lmadi', true);
   } finally { btn.disabled = false; btn.innerHTML = old; }
 }
+// ---------- Statistika: har bir blokni (Rasm yonidagi tugma) story qilib qo'yish ----------
+async function stCardStoryImage(card){
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  const shot = await html2canvas(card, {
+    scale: 2, useCORS: true, backgroundColor: stCardBg(card),
+    ignoreElements: el => el.classList && (el.classList.contains('st-actions') || el.classList.contains('st-shot-btn') || el.classList.contains('st-story-btn'))
+  });
+  const W = 1080, H = 1920, F = 'Inter, "Segoe UI", Roboto, Arial, sans-serif';
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#172554'); bg.addColorStop(0.55, '#3b4fd8'); bg.addColorStop(1, '#7c4dff');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  [[170, 320, 560, 0.30], [930, 1050, 640, 0.20], [260, 1720, 560, 0.26]].forEach(g => {
+    const r = x.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]); r.addColorStop(0, 'rgba(255,255,255,' + g[3] + ')'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = r; x.fillRect(0, 0, W, H);
+  });
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '800 34px ' + F; const bw = x.measureText('DJAMI LESSONS').width + 88;
+  rr(W / 2 - bw / 2, 190 - 33, bw, 66, 33); x.fillStyle = 'rgba(255,255,255,0.16)'; x.fill();
+  x.fillStyle = '#fff'; x.fillText('DJAMI LESSONS', W / 2, 192);
+  // kartochka: kengligi 960 gacha, balandligi 1380 dan oshmasin, 9:16 maydon o'rtasida
+  const sc = Math.min(960 / shot.width, 1380 / shot.height), cw = shot.width * sc, ch = shot.height * sc;
+  const cx = (W - cw) / 2, cy = 290 + (1380 - ch) / 2;
+  x.save(); x.shadowColor = 'rgba(0,0,0,0.35)'; x.shadowBlur = 50; x.shadowOffsetY = 18;
+  rr(cx, cy, cw, ch, 44); x.fillStyle = '#000'; x.fill(); x.restore();
+  x.save(); rr(cx, cy, cw, ch, 44); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(shot, cx, cy, cw, ch); x.restore();
+  const d = new Date(), p2 = n => (n < 10 ? '0' : '') + n;
+  x.fillStyle = 'rgba(255,255,255,0.8)'; x.font = '700 30px ' + F;
+  x.fillText('Djami Lessons · ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear(), W / 2, 1795);
+  const o = document.createElement('canvas'); o.width = 720; o.height = 1280;
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(cv, 0, 0, 720, 1280);
+  let q = 0.88, out = o.toDataURL('image/jpeg', q);
+  while (out.length > 190000 && q > 0.45) { q -= 0.08; out = o.toDataURL('image/jpeg', q); }
+  return out;
+}
+async function stCardStory(card, btn){
+  if (window.IS_TEACHER) { showToast('Faqat admin story qo\'ya oladi', true); return; }
+  if (typeof html2canvas !== 'function') { showToast('Rasm kutubxonasi yuklanmadi: sahifani yangilang', true); return; }
+  if (typeof window.admPostStory !== 'function') { showToast('Story tizimi hali tayyor emas. Sahifani yangilab qayta urinib ko\'ring', true); return; }
+  const h = card.querySelector('.st-h'), hc = h ? h.cloneNode(true) : null;
+  if (hc) hc.querySelectorAll('small').forEach(s => s.remove());
+  const title = (hc ? hc.textContent : 'Statistika').trim() || 'Statistika';
+  const neg = !!card.querySelector('#stRisk') || /Pasayganlar/i.test(title);
+  const msg = neg
+    ? '«' + title + '» blokida e\'tibor talab qiladigan yoki pasaygan o\'quvchilarning ismlari va natijalari bor.\nStory barcha talabalarga 24 soat ko\'rinadi. Baribir storyga qo\'yilsinmi?'
+    : '«' + title + '» bloki storyga qo\'yilsinmi?\nStory 24 soat ko\'rinadi.';
+  if (!confirm(msg)) return;
+  const old = btn.innerHTML; btn.disabled = true; btn.textContent = 'Joylanmoqda…';
+  try {
+    const img = await stCardStoryImage(card);
+    const sel = document.getElementById('statsGroupFilter');
+    const g = sel && sel.value ? ' · ' + sel.options[sel.selectedIndex].text : '';
+    await window.admPostStory(img, ('Statistika · ' + title + g).slice(0, 150));
+    showToast('Storyga qo\'yildi');
+  } catch (e) {
+    console.warn('Story xatosi:', e);
+    showToast(e && e.message === 'limit' ? 'Bir vaqtda 10 tadan ortiq story bo\'lmaydi. Eskisini o\'chiring.' : 'Storyga qo\'yib bo\'lmadi. Firestore qoidalari yangilanganini tekshiring.', true);
+  } finally { btn.disabled = false; btn.innerHTML = old; }
+}
 function stInjectShotButtons(){
   document.querySelectorAll('#view-stats .st-grid > .home-section-card').forEach(card => {
     let btn = card.querySelector('.st-shot-btn');
@@ -12015,6 +12075,15 @@ function stInjectShotButtons(){
       card.insertBefore(btn, card.firstChild);
     }
     if (!btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', () => stCardToImage(card, btn)); }
+    if (!card.querySelector('.st-story-btn')) {   // Rasm yonida: Storyga qo'yish
+      const sb = document.createElement('button');
+      sb.type = 'button'; sb.className = 'btn btn-ghost btn-sm st-story-btn';
+      sb.title = "Bu blokni storyga qo'yish (24 soat ko'rinadi)";
+      sb.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg> Storyga qo\'yish';
+      if (btn.parentElement && btn.parentElement.classList.contains('st-actions')) btn.parentElement.insertBefore(sb, btn);
+      else { sb.style.float = 'right'; sb.style.marginRight = '6px'; btn.after(sb); }
+      sb.addEventListener('click', () => stCardStory(card, sb));
+    }
   });
 }
 // Hammasi bitta rasmda (skrinshotga o'xshash): 4 ta blok birga
@@ -12028,7 +12097,7 @@ document.getElementById('statsShotAllBtn').addEventListener('click', async (e) =
     const hEl = area.querySelector('.st-h'); const titleColor = hEl ? getComputedStyle(hEl).color : '#111';
     const canvas = await html2canvas(area, {
       scale: 2, useCORS: true, backgroundColor: bg,
-      ignoreElements: el => el.classList && (el.classList.contains('st-actions') || el.classList.contains('st-shot-btn')),
+      ignoreElements: el => el.classList && (el.classList.contains('st-actions') || el.classList.contains('st-shot-btn') || el.classList.contains('st-story-btn')),
       onclone: doc => {
         const a = doc.getElementById('stShotArea'); if (!a) return;
         a.style.padding = '18px'; a.style.background = bg;
