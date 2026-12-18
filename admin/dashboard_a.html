@@ -2521,9 +2521,12 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
 
     <!-- ===== KUNDALIK ===== -->
     <section id="view-kundalik" hidden>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
-        <h1 style="margin:0;"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Kundalik: Uy vazifalari</h1>
-        <button class="btn btn-primary btn-sm" id="openAddKundalikGroup">+ Yangi guruh</button>
+      <div id="kundalikHead">
+        <nav class="kd-bc" aria-label="Yo'l"><span class="kd-bc-cur">Kundalik</span><svg class="kd-bc-sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><b class="kd-bc-cur">Guruhlar</b></nav>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <h1 style="margin:0;"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Kundalik: Uy vazifalari</h1>
+          <button class="btn btn-primary btn-sm" id="openAddKundalikGroup">+ Yangi guruh</button>
+        </div>
       </div>
 
       <!-- Group list -->
@@ -2533,10 +2536,15 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
 
       <!-- Homework list for a group -->
       <div id="kundalikHwView" style="display:none;">
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
-          <button class="btn btn-ghost btn-sm" id="kundalikBackToGroups"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"></use></svg> Guruhlar</button>
-          <h2 style="margin:0;" id="kundalikActiveGroupName">Guruh</h2>
-          <button class="btn btn-amber btn-sm" id="openAddHw" style="margin-left:auto;">+ Yangi uy vazifasi</button>
+        <nav class="kd-bc" aria-label="Yo'l">
+          <a href="#" class="kd-bc-link" data-kd-bc="groups">Kundalik</a><svg class="kd-bc-sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <a href="#" class="kd-bc-link" data-kd-bc="groups">Guruhlar</a><svg class="kd-bc-sep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <b class="kd-bc-cur" id="kundalikBcGroup">Guruh</b>
+        </nav>
+        <button class="btn btn-ghost btn-sm" id="kundalikBackToGroups" style="display:none;" tabindex="-1" aria-hidden="true">Guruhlar</button>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <h2 style="margin:0;"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> <span id="kundalikActiveGroupName">Guruh</span> · Uy vazifalari</h2>
+          <button class="btn btn-amber btn-sm" id="openAddHw">+ Yangi uy vazifasi</button>
         </div>
         <div class="table-wrap">
           <table class="data-table" id="kundalikHwTable">
@@ -9349,6 +9357,7 @@ async function loadKundalikGroups() {
   const listEl = document.getElementById('kundalikGroupsList');
   document.getElementById('kundalikGroupsView').style.display = '';
   document.getElementById('kundalikHwView').style.display = 'none';
+  document.getElementById('kundalikHead').style.display = '';
   listEl.innerHTML = '<div class="sk-rows" role="status" aria-label="Yuklanmoqda"><i></i><i></i><i></i><i></i></div>';
   try {
     const snap = await ojGroupsSnap();
@@ -9393,11 +9402,17 @@ function editKundalikGroup(groupId) {
 function openKundalikGroup(groupId, groupName) {
   _kundalikActiveGroup = groupId;
   document.getElementById('kundalikActiveGroupName').textContent = groupName;
+  document.getElementById('kundalikBcGroup').textContent = groupName;
+  document.getElementById('kundalikHead').style.display = 'none';
   document.getElementById('kundalikGroupsView').style.display = 'none';
   document.getElementById('kundalikHwView').style.display = '';
   loadKundalikHw(groupId);
 }
 
+document.querySelectorAll('[data-kd-bc="groups"]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('kundalikBackToGroups').click();
+}));
 document.getElementById('kundalikBackToGroups').addEventListener('click', () => {
   _kundalikActiveGroup = null;
   loadKundalikGroups();
@@ -22570,6 +22585,18 @@ body.admin-theme.dark .kd-menu{border-color:rgba(255,255,255,.16);box-shadow:0 1
   font:inherit;font-weight:700;font-size:.8rem;color:inherit;cursor:pointer;text-align:left;}
 .kd-menu button:hover{background:rgba(127,135,160,.16);}
 .kd-menu .kd-red{color:var(--pk-red,#d92d2d);}
+</style>
+<style id="breadcrumb-style">
+.kd-bc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;font-weight:500;margin:0 0 12px;}
+.kd-bc a{color:#7a8199;text-decoration:none;border-radius:6px;padding:2px 4px;margin:-2px -4px;cursor:pointer;}
+.kd-bc a:hover{color:#141a33;background:rgba(127,135,160,.14);text-decoration:underline;text-underline-offset:3px;}
+.kd-bc a:focus-visible{outline:2px solid #2e6fed;outline-offset:2px;}
+.kd-bc .kd-bc-cur{color:#7a8199;font-weight:500;}
+.kd-bc b.kd-bc-cur{color:inherit;font-weight:800;}
+.kd-bc-sep{width:14px;height:14px;color:#9aa1b8;flex:none;}
+body.admin-theme.dark .kd-bc a,body.admin-theme.dark .kd-bc .kd-bc-cur{color:#8a90a3;}
+body.admin-theme.dark .kd-bc a:hover{color:#fff;}
+body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
 </style>
 </body>
 </html>
