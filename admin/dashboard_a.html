@@ -9335,6 +9335,16 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
 
 let _kundalikActiveGroup = null;
 
+function closeKdMenus(){ document.querySelectorAll('.kd-actions.kd-open').forEach(function(el){ el.classList.remove('kd-open'); }); }
+function toggleKdMenu(ev, btn){
+  ev.stopPropagation();
+  var box = btn.closest('.kd-actions'), was = box.classList.contains('kd-open');
+  closeKdMenus();
+  if(!was) box.classList.add('kd-open');
+}
+document.addEventListener('click', closeKdMenus);
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeKdMenus(); });
+
 async function loadKundalikGroups() {
   const listEl = document.getElementById('kundalikGroupsList');
   document.getElementById('kundalikGroupsView').style.display = '';
@@ -9348,9 +9358,17 @@ async function loadKundalikGroups() {
     }
     window._kundalikGroupsCache = {};
     snap.docs.forEach(d => { window._kundalikGroupsCache[d.id] = d.data(); });
-    listEl.innerHTML = '<table class="data-table"><thead><tr><th>Guruh nomi</th><th>Amallar</th></tr></thead><tbody>' +
-      snap.docs.map(d => '<tr><td><strong>' + escapeHtml(d.data().name || d.id) + '</strong></td><td style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-amber btn-sm" onclick="openKundalikGroup(\'' + d.id + '\',\'' + escapeHtml(d.data().name||d.id) + '\')"><svg class="ic" aria-hidden="true"><use href="#i-folder-open"></use></svg> Ochish</button><button class="btn btn-ghost btn-sm" onclick="editKundalikGroup(\'' + d.id + '\')"><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> Tahrirlash</button><button class="btn btn-danger btn-sm" onclick="deleteKundalikGroup(\'' + d.id + '\',\'' + escapeHtml(d.data().name||d.id) + '\')"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg> O\'chirish</button></td></tr>').join('') +
-      '</tbody></table>';
+    listEl.innerHTML = '<div class="kd-cards">' +
+      snap.docs.map(d => {
+        const gid = d.id, gname = escapeHtml(d.data().name || d.id);
+        return '<div class="kd-card"><span class="kd-name">' + gname + '</span><div class="kd-actions">' +
+          '<button class="btn btn-amber btn-sm" onclick="openKundalikGroup(\'' + gid + '\',\'' + gname + '\')"><svg class="ic" aria-hidden="true"><use href="#i-folder-open"></use></svg> Ochish</button>' +
+          '<button class="btn btn-ghost btn-sm kd-dots" aria-label="Boshqa amallar" aria-haspopup="true" onclick="toggleKdMenu(event,this)"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>' +
+          '<div class="kd-menu" role="menu">' +
+            '<button type="button" role="menuitem" onclick="closeKdMenus();editKundalikGroup(\'' + gid + '\')"><svg class="ic" aria-hidden="true"><use href="#i-pencil"></use></svg> Tahrirlash</button>' +
+            '<button type="button" role="menuitem" class="kd-red" onclick="closeKdMenus();deleteKundalikGroup(\'' + gid + '\',\'' + gname + '\')"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg> O\'chirish</button>' +
+          '</div></div></div>';
+      }).join('') + '</div>';
   } catch (err) {
     listEl.innerHTML = '<p style="color:var(--error);font-size:14px;">Yuklab bo\u02bclmadi.</p>';
     console.error(err);
@@ -22535,6 +22553,23 @@ html body.admin-theme :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome)[di
   background:transparent !important;color:#8b94b4 !important;border:2px solid #c3c9da !important;box-shadow:none !important;opacity:.7;
 }
 html body.admin-theme.dark :is(.btn,.actlog-filter-btn,.chat-send-btn,.btn-chrome)[disabled]{border-color:#3a4562 !important;color:#8d98c2 !important;}
+</style>
+<style id="kundalik-cards-style">
+#kundalikGroupsView .table-wrap{overflow:visible !important;}
+.kd-cards{display:flex;flex-direction:column;gap:8px;}
+.kd-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 16px;border:1px solid #e4e7f1;border-radius:14px;background:#fafbfe;}
+body.admin-theme.dark .kd-card{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04);}
+.kd-name{font-weight:700;font-size:.95rem;}
+.kd-actions{position:relative;display:flex;align-items:center;gap:8px;}
+html body.admin-theme .btn.kd-dots{width:30px;min-width:30px;padding:0 !important;}
+.kd-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:150px;flex-direction:column;padding:5px;
+  background:var(--pk-paper,#fff);color:var(--pk-ink,#0b0b0c);border:1px solid #dfe3ef;border-radius:12px;box-shadow:0 10px 24px -8px rgba(20,26,51,.3);}
+body.admin-theme.dark .kd-menu{border-color:rgba(255,255,255,.16);box-shadow:0 10px 24px -8px rgba(0,0,0,.7);}
+.kd-actions.kd-open .kd-menu{display:flex;}
+.kd-menu button{display:flex;align-items:center;gap:.5em;background:transparent;border:0;border-radius:8px;padding:.6em .8em;
+  font:inherit;font-weight:700;font-size:.8rem;color:inherit;cursor:pointer;text-align:left;}
+.kd-menu button:hover{background:rgba(127,135,160,.16);}
+.kd-menu .kd-red{color:var(--pk-red,#d92d2d);}
 </style>
 </body>
 </html>
