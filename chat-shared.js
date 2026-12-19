@@ -288,7 +288,7 @@ function chatIco(n){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="tr
   .chat-toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .chat-tb-btn{background:none;border:0;cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px}
   .chat-tb-btn:hover{background:rgba(127,127,127,.15)}
-  .chat-tb-btn svg,.chat-msg-action-btn svg,.chat-pinned svg,.chat-msg-pending svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+  .chat-tb-btn svg,.chat-msg-action-btn svg,.chat-pinned svg,.chat-msg-pending svg,.chat-hours svg,.chat-msg-ticks svg,.chat-back-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
   .chat-search-input{width:100%;box-sizing:border-box;margin:6px 0;padding:6px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit;font:inherit}
   .chat-pinned{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.12);cursor:pointer}
   .chat-pinned span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -818,8 +818,8 @@ function createChatController(cfg){
   function updateHours(){
     if(!cfg.workHours){ hoursEl.hidden = true; return; }
     const pad = n => String(n).padStart(2, '0');
-    hoursEl.textContent = '🕘 O‘qituvchi odatda ' + pad(CHAT_WORK_HOURS.from) + ':00–' + pad(CHAT_WORK_HOURS.to) + ':00 oralig‘ida javob beradi' +
-      (chatInWorkHours() ? '' : '. Hozir ish vaqtidan tashqari — javob ertaroq kelmasligi mumkin.');
+    hoursEl.innerHTML = chatIco('clock') + ' <span>O‘qituvchi odatda ' + pad(CHAT_WORK_HOURS.from) + ':00–' + pad(CHAT_WORK_HOURS.to) + ':00 oralig‘ida javob beradi' +
+      (chatInWorkHours() ? '' : '. Hozir ish vaqtidan tashqari — javob ertaroq kelmasligi mumkin.') + '</span>';
   }
 
   return {
@@ -851,7 +851,7 @@ function createChatController(cfg){
     if(!back || !header || header.querySelector('.chat-back-btn')) return;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chat-back-btn'; b.title = 'Orqaga'; b.setAttribute('aria-label', 'Orqaga');
-    b.textContent = '←';
+    b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';
     b.addEventListener('click', () => back.click());
     header.insertBefore(b, header.firstChild);
   }
