@@ -267,6 +267,18 @@ const CHAT_REACTIONS = ['👍','❤️','😂','😮','🙏'];
 const CHAT_QUICK_EMOJIS = ['😊','😂','😍','😘','💋','❤️','👍','👏','🙏','🔥','💪','🎉','✅','😉','🤗','🥰'];
 const CHAT_QUICK_DEFAULT = ['Salom! 👋', 'Rahmat, qabul qilindi ✅', 'Uy vazifasini yuboring, iltimos', 'Dars o‘z vaqtida boshlanadi'];
 
+// Chat ikonkalari (SVG) — sprite shart emas, talaba va admin sahifasida ishlaydi
+const CHAT_ICO = {
+  reply:'<path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>',
+  smile:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+  pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'
+};
+function chatIco(n){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + CHAT_ICO[n] + '</svg>'; }
+
 (function injectChatCss(){
   if(document.getElementById('chatSharedCss')) return;
   const st = document.createElement('style');
@@ -276,6 +288,7 @@ const CHAT_QUICK_DEFAULT = ['Salom! 👋', 'Rahmat, qabul qilindi ✅', 'Uy vazi
   .chat-toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .chat-tb-btn{background:none;border:0;cursor:pointer;font-size:15px;padding:2px 6px;border-radius:6px}
   .chat-tb-btn:hover{background:rgba(127,127,127,.15)}
+  .chat-tb-btn svg,.chat-msg-action-btn svg,.chat-pinned svg,.chat-msg-pending svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
   .chat-search-input{width:100%;box-sizing:border-box;margin:6px 0;padding:6px 10px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:transparent;color:inherit;font:inherit}
   .chat-pinned{display:flex;align-items:center;gap:6px;margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.12);cursor:pointer}
   .chat-pinned span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -449,7 +462,7 @@ function createChatController(cfg){
   const host = listEl.parentNode;
   const bar = document.createElement('div');
   bar.className = 'chat-toolbar';
-  bar.innerHTML = '<div class="chat-toolbar-row"><span class="chat-hours"></span><button type="button" class="chat-tb-btn" title="Chatdan qidirish">🔍</button></div>' +
+  bar.innerHTML = '<div class="chat-toolbar-row"><span class="chat-hours"></span><button type="button" class="chat-tb-btn" title="Chatdan qidirish">' + chatIco('search') + '</button></div>' +
     '<input type="search" class="chat-search-input" placeholder="Chatdan qidirish..." hidden><div class="chat-pinned" hidden></div>';
   host.insertBefore(bar, listEl);
   const searchBtn = bar.querySelector('.chat-tb-btn');
@@ -508,7 +521,7 @@ function createChatController(cfg){
       const mine = d.senderRole === role;
       const time = dt ? dt.toLocaleTimeString('uz-UZ', { hour:'2-digit', minute:'2-digit' }) : '';
       const pending = doc.metadata.hasPendingWrites;
-      const tick = mine ? (pending ? '<span class="chat-msg-pending">🕓</span>' : cfg.tickHtml(d.read === true)) : '';
+      const tick = mine ? (pending ? '<span class="chat-msg-pending">' + chatIco('clock') + '</span>' : cfg.tickHtml(d.read === true)) : '';
       const quote = d.replyTo
         ? '<div class="chat-msg-quote"' + (d.replyTo.id ? ' data-jump="' + chatEsc(d.replyTo.id) + '"' : '') + '><span class="chat-msg-quote-name">' +
           chatEsc(d.replyTo.senderRole === role ? 'Siz' : otherName()) + '</span>' + chatEsc(d.replyTo.text || '') + '</div>'
@@ -520,13 +533,13 @@ function createChatController(cfg){
       const rx = d.reactions ? Object.keys(d.reactions).filter(k => d.reactions[k]).map(k => '<span class="chat-react-chip" title="' + (k === role ? 'Siz' : otherName()) + '">' + chatEsc(d.reactions[k]) + '</span>').join('') : '';
       let acts = '';
       if(!d.deleted && !pending){
-        acts = '<button type="button" class="chat-msg-action-btn" data-act="reply" title="Javob berish">↩</button>' +
-               '<button type="button" class="chat-msg-action-btn" data-act="react" title="Reaksiya">☺</button>';
-        if(role === 'teacher') acts += '<button type="button" class="chat-msg-action-btn" data-act="pin" title="Qadash">📌</button>';
+        acts = '<button type="button" class="chat-msg-action-btn" data-act="reply" title="Javob berish">' + chatIco('reply') + '</button>' +
+               '<button type="button" class="chat-msg-action-btn" data-act="react" title="Reaksiya">' + chatIco('smile') + '</button>';
+        if(role === 'teacher') acts += '<button type="button" class="chat-msg-action-btn" data-act="pin" title="Qadash">' + chatIco('pin') + '</button>';
         if(mine && (role === 'teacher' || d.senderUid === me)){
-          acts += '<button type="button" class="chat-msg-action-btn" data-act="edit" title="Tahrirlash">✎</button>';
+          acts += '<button type="button" class="chat-msg-action-btn" data-act="edit" title="Tahrirlash">' + chatIco('edit') + '</button>';
           // Xabarni faqat admin (o'qituvchi) o'chira oladi; talaba o'z xabarini o'chira olmaydi
-          if(role === 'teacher') acts += '<button type="button" class="chat-msg-action-btn" data-act="del" title="O‘chirish">🗑</button>';
+          if(role === 'teacher') acts += '<button type="button" class="chat-msg-action-btn" data-act="del" title="O‘chirish">' + chatIco('trash') + '</button>';
         }
       }
       parts.push('<div class="chat-msg-row' + (mine ? ' is-mine' : '') + '" data-msg-id="' + doc.id + '">' +
@@ -674,7 +687,7 @@ function createChatController(cfg){
   function renderPinned(){
     if(!pinned){ pinEl.hidden = true; return; }
     pinEl.hidden = false;
-    pinEl.innerHTML = '<span>📌 ' + chatEsc(pinned.text || '') + '</span>' + (role === 'teacher' ? '<button type="button" title="Qadashni olib tashlash">✕</button>' : '');
+    pinEl.innerHTML = '<span>' + chatIco('pin') + ' ' + chatEsc(pinned.text || '') + '</span>' + (role === 'teacher' ? '<button type="button" title="Qadashni olib tashlash">✕</button>' : '');
   }
 
   // ----- Rasm biriktirish -----
