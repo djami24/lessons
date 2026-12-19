@@ -1093,14 +1093,16 @@ body #view-chats .msgr-hd-btn:hover{color:#e0455a;background:transparent !import
 body #view-chats .chat-back-btn{display:none;background:transparent;color:var(--m-blue);margin-left:-8px}
 body #view-chats .msgr-hd-btn[hidden]{display:none}
 
-body #view-chats .chat-toolbar{flex:none;padding:6px 20px 0;background:var(--m-paper);color:var(--m-gray)}
+body #view-chats .chat-toolbar{flex:none;padding:0;background:var(--m-paper);color:var(--m-gray)}
+body #view-chats .chat-toolbar-row,body #view-chats .chat-tb-btn,body #view-chats .chat-search-input{display:none !important}
 body #view-chats .chat-tb-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--m-gray);background:transparent}
 body #view-chats .chat-search-input{background:var(--m-paper3);border:0;border-radius:99px;color:var(--m-ink);padding:8px 14px}
 
 body #view-chats .chat-messages{flex:1;min-height:0;overflow-y:auto;display:flex !important;flex-direction:column;gap:4px;padding:14px 20px 10px !important;background:var(--m-bg) !important;scrollbar-width:thin}
-body #view-chats .chat-date-sep{align-self:center;margin:10px 0 6px !important;text-align:center}
+body #view-chats .chat-messages > *{flex-shrink:0 !important}
+body #view-chats .chat-date-sep{flex:none;align-self:center;margin:10px 0 6px !important;text-align:center}
 body #view-chats .chat-date-sep span{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--m-paper) !important;color:var(--m-gray) !important;font-size:12.5px;font-weight:600}
-body #view-chats .chat-msg-row{display:flex !important;align-items:flex-end;gap:8px;align-self:flex-start;max-width:min(70%,720px);margin:0 0 6px !important;padding:0 !important;min-height:0 !important;background:transparent !important}
+body #view-chats .chat-msg-row{display:flex !important;align-items:flex-end;gap:8px;align-self:flex-start;max-width:min(70%,720px);margin:0 0 6px !important;padding:0 !important;flex:none !important;background:transparent !important}
 body #view-chats .chat-msg-row.is-mine{align-self:flex-end}
 body #view-chats .chat-msg{display:flex;flex-direction:column;min-width:0;max-width:100%;background:transparent !important;box-shadow:none !important;padding:0 !important;border:0 !important}
 body #view-chats .chat-msg-row.is-mine .chat-msg{align-items:flex-end}
