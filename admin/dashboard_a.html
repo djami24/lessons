@@ -13068,7 +13068,31 @@ async function loadOjStudents(groupId, groupName, days) {
             const newVal = wasActive ? '' : btn.dataset.val;
             if (!wasActive) btn.classList.add(newVal === 'yes' ? 'active-yes' : newVal === 'no' ? 'active-no' : newVal === 'late' ? 'active-late' : 'active-partial');
             if (field === 'attended') row.dataset.attend = newVal;
-            if (field === 'homeworkDone') row.dataset.hw = newVal;
+            if (field === 'homeworkDone') { row.dataset.hw = newVal; row._hwAuto = false; }
+            // "Kelmadi" bosilsa uy vazifa avtomatik "Qilmadi" bo'ladi (xato bosilsa, qaytarilganda ortga qaytadi)
+            const hwGroup = row.querySelector('.oj-toggle-group[data-field="homeworkDone"]');
+            const setHwUi = (val) => {
+              if (!hwGroup) return;
+              hwGroup.querySelectorAll('.oj-toggle-btn').forEach(b => b.classList.remove('active-yes', 'active-no', 'active-late', 'active-partial'));
+              if (val) { const hb = hwGroup.querySelector('.oj-toggle-btn[data-val="' + val + '"]'); if (hb) hb.classList.add(val === 'yes' ? 'active-yes' : val === 'no' ? 'active-no' : 'active-partial'); }
+              row.dataset.hw = val;
+              hwPartialBox.hidden = true;
+            };
+            if (field === 'attended' && newVal === 'no' && hwGroup) {
+              const hwChanged = row.dataset.hw !== 'no';
+              setHwUi('no');
+              if (hwChanged) { row._hwAuto = true; if (typeof showToast === 'function') showToast("Uy vazifa ham 'Qilmadi' deb belgilandi"); }
+              ojQuickSave({ attended: 'no', homeworkDone: 'no', homeworkPercent: '', homeworkMissing: '' });
+              applyOjStudentFilter(_ojActiveStudentFilter);
+              return;
+            }
+            if (field === 'attended' && newVal !== 'no' && row._hwAuto && row.dataset.hw === 'no' && hwGroup) {
+              row._hwAuto = false;
+              setHwUi('');
+              ojQuickSave({ attended: newVal, homeworkDone: '', homeworkPercent: '', homeworkMissing: '' });
+              applyOjStudentFilter(_ojActiveStudentFilter);
+              return;
+            }
             if (field === 'homeworkDone') {
               if (newVal === 'partial') {
                 hwPartialBox.hidden = false;
@@ -13327,6 +13351,14 @@ function toggleOjHwExtras(val) {
   document.getElementById('ojHwMissingWrap').style.display = show ? '' : 'none';
 }
 document.getElementById('ojHomeworkInput').addEventListener('change', (e) => toggleOjHwExtras(e.target.value));
+// Davomat "Kelmadi" tanlansa, uy vazifa avtomatik "Qilmadi" bo'ladi
+document.getElementById('ojAttendedInput').addEventListener('change', (e) => {
+  if (e.target.value === 'no') {
+    const hw = document.getElementById('ojHomeworkInput');
+    hw.value = 'no';
+    toggleOjHwExtras('no');
+  }
+});
 
 function toggleOjPunishExtras(val) {
   document.getElementById('ojPunishCountWrap').style.display = val === 'yes' ? '' : 'none';
