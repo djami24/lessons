@@ -1161,6 +1161,17 @@ body #view-chats .chat-emoji-panel{background:var(--m-paper) !important;border:1
   body #view-chats .chat-item-del{opacity:.6}
 }
 
+/* ===== Telefon: menyu kartochkalari — hammasi bir xil balandlik va shrift ===== */
+@media (max-width:900px){
+  body.admin-theme .admin-sidebar .admin-nav li[data-sec] > a{
+    box-sizing:border-box !important; height:3.25em !important; min-height:0 !important;
+    display:flex !important; align-items:center !important; margin-block:4px !important;
+    padding-top:.3em !important; padding-bottom:.3em !important;
+    font-size:.78rem !important; line-height:1.15 !important; overflow:hidden;
+  }
+  body.admin-theme .admin-sidebar .admin-nav li[data-sec] > a .nav-label{min-width:0;font-size:inherit !important;line-height:inherit !important}
+}
+
 /* ===== Telefon: "Chatlar" — "Aloqa" bo'limida, boshqa menyu elementlari kabi ===== */
 @media (max-width:900px){
   body.admin-theme .admin-nav li:has(> #navChats){
@@ -1170,9 +1181,9 @@ body #view-chats .chat-emoji-panel{background:var(--m-paper) !important;border:1
   body.admin-theme .admin-sidebar .admin-nav a#navChats{
     position:relative !important; inset:auto !important; transform:none !important; box-shadow:none !important;
     display:flex !important; align-items:center !important; justify-content:flex-start !important; text-align:left !important;
-    gap:.65em !important; width:auto !important; height:auto !important; margin:4px 0 !important; padding:.72em .75em .72em .7em !important;
+    gap:.65em !important; width:auto !important; height:3.25em !important; margin:4px 0 !important; padding:.3em .75em .3em .7em !important; box-sizing:border-box !important;
     background:#f7f8fc !important; border:1px solid #e3e7f0 !important; border-left:3px solid #cdd4e4 !important; border-radius:0 !important;
-    color:#3f4860 !important; font-size:.95rem !important; font-weight:500 !important; line-height:1.3 !important;
+    color:#3f4860 !important; font-size:.78rem !important; font-weight:inherit; line-height:1.15 !important;
   }
   body.admin-theme.dark .admin-sidebar .admin-nav a#navChats{background:#1e2538 !important;border-color:#2a3248 !important;border-left-color:#3a4562 !important;color:#c3cada !important}
   body.admin-theme .admin-sidebar .admin-nav a#navChats.active{background:rgba(47,111,237,.08) !important;border-left-color:#2F6FED !important;color:#2F6FED !important;font-weight:700 !important}
