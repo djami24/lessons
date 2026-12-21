@@ -1122,7 +1122,10 @@ body #view-chats .chat-msg-action-btn:hover{color:var(--m-blue)}
 body #view-chats .chat-pinned{background:var(--m-paper3);color:var(--m-ink)}
 
 body #view-chats .chat-quick{background:var(--m-paper);padding:8px 16px 0 !important;max-height:none}
-body #view-chats .chat-quick .chat-quick-emoji{display:none !important}
+body #view-chats .chat-quick{display:flex;gap:2px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;padding:8px 14px 2px !important;background:var(--m-paper);scrollbar-width:none}
+body #view-chats .chat-quick::-webkit-scrollbar{display:none}
+body #view-chats .chat-quick button.chat-quick-emoji{flex:none;width:36px;height:36px;padding:0 !important;border:0 !important;border-radius:50% !important;background:transparent !important;font-size:21px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+body #view-chats .chat-quick button.chat-quick-emoji:hover{background:var(--m-paper3) !important}
 body #view-chats .chat-quick button{background:var(--m-paper3);border:0;color:var(--m-ink)}
 body #view-chats .chat-reply-preview{background:var(--m-paper) !important;border-top:1px solid var(--m-line) !important;color:var(--m-ink)}
 body #view-chats .chat-reply-preview-bar{background:var(--m-blue) !important}
