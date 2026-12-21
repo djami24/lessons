@@ -1161,20 +1161,24 @@ body #view-chats .chat-emoji-panel{background:var(--m-paper) !important;border:1
   body #view-chats .chat-item-del{opacity:.6}
 }
 
-/* ===== Telefon: "Chatlar" — "Aloqa" bo'limidagi oddiy menyu elementi ===== */
+/* ===== Telefon: "Chatlar" — "Aloqa" bo'limida, boshqa menyu elementlari kabi ===== */
 @media (max-width:900px){
   body.admin-theme .admin-nav li:has(> #navChats){
     position:static !important; inset:auto !important; transform:none !important;
     width:auto !important; height:auto !important; margin:0 !important; padding:0 !important; z-index:auto !important;
   }
-  body.admin-theme #navChats{
-    position:relative !important; inset:auto !important; transform:none !important;
-    width:auto !important; height:auto !important; margin:0 !important; border-radius:0 !important;
-    background:none; box-shadow:none !important; color:inherit;
+  body.admin-theme .admin-sidebar .admin-nav a#navChats{
+    position:relative !important; inset:auto !important; transform:none !important; box-shadow:none !important;
+    display:flex !important; align-items:center !important; justify-content:flex-start !important; text-align:left !important;
+    gap:.65em !important; width:auto !important; height:auto !important; margin:4px 0 !important; padding:.72em .75em .72em .7em !important;
+    background:#f7f8fc !important; border:1px solid #e3e7f0 !important; border-left:3px solid #cdd4e4 !important; border-radius:0 !important;
+    color:#3f4860 !important; font-size:.95rem !important; font-weight:500 !important; line-height:1.3 !important;
   }
-  body.admin-theme #navChats .nav-label{display:inline !important}
-  body.admin-theme #navChats svg{width:17px !important;height:17px !important;stroke:currentColor !important;color:inherit !important}
-  body.admin-theme #navChats #navChatsBadge{position:static !important;margin-left:auto;border:0}
+  body.admin-theme.dark .admin-sidebar .admin-nav a#navChats{background:#1e2538 !important;border-color:#2a3248 !important;border-left-color:#3a4562 !important;color:#c3cada !important}
+  body.admin-theme .admin-sidebar .admin-nav a#navChats.active{background:rgba(47,111,237,.08) !important;border-left-color:#2F6FED !important;color:#2F6FED !important;font-weight:700 !important}
+  body.admin-theme .admin-nav a#navChats .nav-label{display:inline !important;font-size:inherit !important}
+  body.admin-theme .admin-nav a#navChats svg{width:17px !important;height:17px !important;flex:none;stroke:currentColor !important;color:inherit !important}
+  body.admin-theme .admin-nav a#navChats #navChatsBadge{position:static !important;margin-left:auto;border:0}
 }
 
 /* ===== Telefon: "Djami Lessons" + tungi rejim tugmasi — bitta ixcham qator ===== */
@@ -1182,13 +1186,14 @@ body #view-chats .chat-emoji-panel{background:var(--m-paper) !important;border:1
   body.admin-theme .admin-sidebar{padding-top:0 !important}
   body.admin-theme .admin-sidebar .sb-head{
     display:flex !important; align-items:center; justify-content:space-between; gap:10px;
-    padding:8px 14px 8px 16px !important; margin:0 !important; min-height:0 !important; height:auto !important;
+    width:100% !important; max-width:none !important; align-self:stretch !important; box-sizing:border-box !important;
+    padding:8px 4px 8px 4px !important; margin:0 !important; min-height:0 !important; height:auto !important;
     border-bottom:1px solid #eef1f7;
   }
   body.admin-theme.dark .admin-sidebar .sb-head{border-bottom-color:#2a3248}
   body.admin-theme .admin-sidebar .sb-head .brand{
     flex:1; min-width:0; margin:0 !important; padding:0 !important; min-height:0 !important; height:auto !important;
-    border-bottom:0 !important; align-items:center; line-height:1.2;
+    border-bottom:0 !important; align-items:center; justify-content:flex-start !important; text-align:left !important; line-height:1.2;
   }
   body.admin-theme .admin-sidebar .sb-head .theme-btn{
     position:static !important; top:auto !important; right:auto !important; margin:0 !important;
