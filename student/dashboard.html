@@ -5242,10 +5242,12 @@ function openBallInfo(tab){
   const hide = id => { const o = $(id); if(o){ o.classList.remove('open'); o.setAttribute('aria-hidden', 'true'); } };
   document.addEventListener('click', e => {
     if(e.target.closest('#ptsCardSlot')){
-      const tab = e.target.closest('.pts-top-btn') ? 'top' : e.target.closest('.pts-more') ? 'rules' : 'mine';
+      // to‘liq ekranda faqat tugmalar boshqa oynaga o‘tkazadi
+      if(!e.target.closest('.pts-top-btn, .pts-more')) return;
+      const tab = e.target.closest('.pts-top-btn') ? 'top' : 'rules';
       hide('ptsCardOverlay'); openBallInfo(tab); return;
     }
-    if(e.target === $('ptsCardOverlay') || e.target === $('ptsCardHost')){ hide('ptsCardOverlay'); return; }
+    if(e.target === $('ptsCardOverlay') || e.target === $('ptsCardHost') || e.target.closest('#ptsCardClose')){ hide('ptsCardOverlay'); return; }
     const tb = e.target.closest('.pts-tabs [data-ptab]');
     if(tb){ ballSwitchTab(tb.dataset.ptab); return; }
     if(e.target.closest('#hwPointsBadge')){ openBallInfo(e.target.closest('.pts-top-btn') ? 'top' : e.target.closest('.pts-more') ? 'rules' : 'mine'); return; }
@@ -9040,9 +9042,10 @@ document.getElementById('themeToggle').addEventListener('click',function(){
 </div>
 <!-- Point kartochkasi oynasi (pastki bardagi "Point" tugmasi) -->
 <div class="hwi-overlay" id="ptsCardOverlay" aria-hidden="true">
-  <div id="ptsCardHost" style="width:100%;max-width:360px;position:relative;">
+  <div id="ptsCardHost" >
+    <button type="button" id="ptsCardClose" aria-label="Yopish">&times;</button>
     <div id="ptsCardSlot"></div>
-    <div style="text-align:center;margin-top:12px;font-size:12px;font-weight:600;color:rgba(255,255,255,.85);">Batafsil ko'rish uchun kartochkani bosing</div>
+    
   </div>
 </div>
 <!-- Umumiy ball: tafsilot oynasi -->
@@ -11752,6 +11755,31 @@ window.fireProfileConfetti = function(){
 };
 })();
 </script>
+<style>
+/* Point oynasi: butun sahifada */
+#ptsCardOverlay{ padding:0; }
+#ptsCardHost{ position:relative; width:100%; height:100%; overflow-y:auto; overscroll-behavior:contain; }
+#ptsCardSlot{ min-height:100%; display:flex; }
+#ptsCardSlot > .pts-card{ flex:1 !important; flex-direction:column; min-height:100%; margin:0; border:0; border-radius:0; box-sizing:border-box; cursor:default; transform:none;
+  padding:calc(env(safe-area-inset-top,0px) + 60px) max(16px, calc((100% - 520px) / 2)) calc(env(safe-area-inset-bottom,0px) + 20px); }
+#ptsCardSlot > .pts-card > *{ flex-shrink:0; }
+#ptsCardClose{ position:absolute; z-index:5; top:calc(env(safe-area-inset-top,0px) + 10px); right:12px; width:44px; height:44px; border:0; border-radius:50%; background:#14213d; color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+/* Point oynasi: hammasi bitta tungi dizaynda */
+#ptsCardSlot > .pts-card{ background:linear-gradient(180deg,#050b24 0%,#070f2b 100%) !important; color:#fff !important; text-align:center; }
+#ptsCardSlot .pts-glow{ display:none; }
+#ptsCardSlot .pts-head, #ptsCardSlot .pts-main{ justify-content:center; }
+#ptsCardSlot .pts-title, #ptsCardSlot .pts-unit, #ptsCardSlot .pts-sub{ color:#b9c8ee !important; }
+#ptsCardSlot .pts-num{ background:none !important; -webkit-text-fill-color:#ffd35a !important; color:#ffd35a !important; }
+#ptsCardSlot .pts-rankline:not([hidden]){ background:#132355 !important; border:1px solid #4766ab !important; color:#fff !important; }
+#ptsCardSlot .pts-rankline *{ color:#fff !important; -webkit-text-fill-color:#fff !important; background:none !important; }
+#ptsCardSlot .lvl-map{ background:transparent; border-radius:0; }
+#ptsCardSlot .lvl-map svg{ border-radius:18px; }
+#ptsCardSlot .lvl-map button{ width:100%; margin:0; }
+#ptsCardSlot .pts-actions{ justify-content:center; margin-top:10px; }
+#ptsCardSlot .pts-actions > *{ display:flex; align-items:center; gap:6px; flex:1; justify-content:center; min-height:46px; background:#132355 !important; border:1px solid #4766ab !important; color:#fff !important; }
+#ptsCardSlot .pts-actions > * *{ color:#fff !important; }
+#ptsCardClose{ background:#22336b !important; }
+</style>
 <!-- ===== Darajalar xaritasi ===== -->
 <style>
 .lvl-map{position:relative;z-index:2;width:100%;margin-top:12px;border-radius:18px;overflow:hidden;background:#070f2b;color:#fff;text-align:center}
