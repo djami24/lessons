@@ -10713,7 +10713,11 @@ body.dark .stc-chip{border-color:#2a2a2a;}
       const rg = x.createRadialGradient(cx, cy, 20, cx, cy, 330); rg.addColorStop(0, 'rgba(255,255,255,0.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
       x.fillStyle = rg; x.fillRect(cx - 340, cy - 340, 680, 680);
       const sg = x.createLinearGradient(cx, cy - 200, cx, cy + 190); sg.addColorStop(0, '#fffbe0'); sg.addColorStop(1, '#FFC933');
-      x.save(); x.shadowColor = T.a; x.shadowBlur = 60; starPath(x, cx, cy + 6, 200, 88); x.fillStyle = sg; x.fill(); x.restore();
+      const bd = typeof LVL_IMGS !== 'undefined' ? await loadImg(LVL_IMGS[lvlOf(D.total)]) : null;
+      x.save(); x.shadowColor = T.a; x.shadowBlur = 60;
+      if(bd){ const k = Math.min(370 / bd.width, 345 / bd.height); x.drawImage(bd, cx - bd.width * k / 2, 1070 - bd.height * k / 2, bd.width * k, bd.height * k); }
+      else { starPath(x, cx, cy + 6, 200, 88); x.fillStyle = sg; x.fill(); }
+      x.restore();
       const num = fmtNum(D.total);
       fitFont(x, num, 900, 250, 800, F, 120); x.fillStyle = '#fff'; x.fillText(num, W / 2, 1475);
       x.font = '700 52px ' + F; x.fillStyle = 'rgba(255,255,255,0.8)'; x.fillText('point to‘pladim shu oy', W / 2, 1545);
@@ -10836,7 +10840,7 @@ body.dark .stc-chip{border-color:#2a2a2a;}
     C.post.disabled = true; C.post.textContent = 'Joylanmoqda…'; C.err.textContent = '';
     try{
       const ph = await smallAvatar(me.ph);
-      const img = await withBadge(pickedData);
+      const img = cardKind === 'points' ? pickedData : await withBadge(pickedData); // pointlar kartochkasida belgi o‘rtada bor
       const id = db.collection('stories').doc().id, ts = firebase.firestore.FieldValue.serverTimestamp();
       const b = db.batch();
       b.set(db.collection('story_images').doc(id), { studentId: uid, image: img, createdAt: ts });
