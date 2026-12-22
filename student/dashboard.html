@@ -11830,6 +11830,14 @@ window.fireProfileConfetti = function(){
 /* Point oynasi: pastdagi tugmalar va yozuv yo'q */
 #ptsCardSlot .pts-actions, #ptsCardSlot .lvl-map button, #ptsCardSlot .lvl-next{ display:none !important; }
 </style>
+<style>
+/* Xarita bo'sh joyni to'liq egallaydi (bo'yi cheklanmaydi) */
+#ptsCardSlot .lvl-map{ flex:1 0 380px !important; position:relative; }
+#ptsCardSlot .lvl-map svg{ position:absolute; inset:0; width:100%; height:100% !important; max-height:none !important; }
+@media (max-width:900px){
+  #ptsCardSlot .lvl-map{ width:auto; margin-left:-16px; margin-right:-16px; align-self:stretch; }
+}
+</style>
 <div id="lvlModal" role="dialog" aria-modal="true" hidden><div></div></div>
 <script>
 var LVLS = [
@@ -11886,7 +11894,7 @@ function lvlRender(){
     var me = LVLS[cur], bx = me.x + (me.x < 195 ? 85 : -85), by = me.y - 30;
     s += '<g transform="translate('+bx+','+by+')" aria-hidden="true"><path d="M-13 21-6 40M13 21 6 40" stroke="#fff" stroke-width="1.5"/><ellipse rx="22" ry="26" fill="#e5383b"/><ellipse rx="8" ry="26" fill="#ffd35a"/><rect x="-8" y="38" width="16" height="12" rx="2" fill="#8a4b1f"/></g>';
     var next = LVLS[cur + 1];
-    box.innerHTML = '<svg viewBox="0 0 390 500">' + s + '</svg><div class="lvl-next">'
+    box.innerHTML = '<svg viewBox="0 25 390 465">' + s + '</svg><div class="lvl-next">'
       + (next ? next.n + ' darajasigacha <b>' + (next.min - total) + ' point</b> qoldi' : '<b>Siz eng yuqori darajadasiz!</b>')
       + '</div><button type="button" data-lvl="all">Barcha talabalar</button>';
   });
