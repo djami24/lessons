@@ -182,33 +182,45 @@
   GB.sparkline = function(series, opts){
     opts = opts || {};
     if(!series || series.length < 2) return '';
-    const W = 320, H = 72, pad = 14;
+    const W = 320, H = 100, padL = 16, padR = 30, padT = 24, padB = 10;
+    const C = '#7c4dff', n = series.length;
     const scores = series.map(p => p.score);
     const mn = Math.min.apply(null, scores), mx = Math.max.apply(null, scores);
     // chiziq bir xil bo'lsa ham o'rtada turadi, chetga yopishmaydi
     const span = Math.max(mx - mn, 20), mid = (mn + mx) / 2;
-    const lo = mid - span / 2 - span * 0.25, hi = mid + span / 2 + span * 0.25;
-    const x = i => pad + (W - 2 * pad) * (i / (series.length - 1));
-    const y = v => pad + (H - 2 * pad) * (1 - (v - lo) / (hi - lo));
-    const pts = series.map((p, i) => [x(i), y(p.score)]);
-    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-    const area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + ' Z';
+    const lo = mid - span / 2 - span * 0.1, hi = mid + span / 2 + span * 0.1;
+    const x = i => padL + (W - padL - padR) * (i / (n - 1));
+    const y = v => padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo));
+    const f = v => v.toFixed(1);
+    const pts = series.map(p => p.score).map((v, i) => [x(i), y(v)]);
+    // silliq egri chiziq
+    let line = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+    for(let i = 1; i < n; i++){
+      const k = (pts[i][0] - pts[i - 1][0]) / 2;
+      line += ' C' + f(pts[i - 1][0] + k) + ' ' + f(pts[i - 1][1]) + ' ' + f(pts[i][0] - k) + ' ' + f(pts[i][1]) + ' ' + f(pts[i][0]) + ' ' + f(pts[i][1]);
+    }
+    const end = pts[n - 1];
+    const area = line + ' L' + f(end[0]) + ' ' + H + ' L' + f(pts[0][0]) + ' ' + H + ' Z';
     const gid = 'gbg' + Math.random().toString(36).slice(2, 8);
     let th = '';
     if(lo < GB.RETAKE_BELOW && GB.RETAKE_BELOW < hi){
-      const ty = y(GB.RETAKE_BELOW).toFixed(1);
-      th = '<line x1="' + pad + '" x2="' + (W - pad) + '" y1="' + ty + '" y2="' + ty + '" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="3 4"/>';
+      const ty = f(y(GB.RETAKE_BELOW));
+      th = '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + ty + '" y2="' + ty + '" stroke="' + C + '" stroke-opacity=".35" stroke-dasharray="3 4"/>';
     }
+    // oxiridagi strelka
+    const arrow = '<path d="' + line + ' L' + f(end[0] + 12) + ' ' + f(end[1]) + '" fill="none" stroke="' + C + '" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="M' + f(end[0] + 25) + ' ' + f(end[1]) + ' l-14 -8 v16 z" fill="' + C + '" stroke="' + C + '" stroke-width="2" stroke-linejoin="round"/>';
     const dots = pts.map((p, i) => {
-      const last = i === pts.length - 1;
-      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (last ? 4.5 : 3) + '" fill="' + (last ? 'currentColor' : 'var(--gb-panel, #fff)') + '" stroke="currentColor" stroke-width="2"><title>' + GB.esc(series[i].unit) + ': ' + series[i].score + '</title></circle>';
+      const tip = '<title>' + GB.esc(series[i].unit) + ': ' + series[i].score + '</title>';
+      // unitlar ko'p bo'lsa yozuvlar ustma-ust tushmasligi uchun faqat birinchi va oxirgi ball
+      const label = (n <= 9 || i === 0 || i === n - 1) ? '<text x="' + f(p[0]) + '" y="' + f(p[1] - 10) + '" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--gb-ink,#111827)">' + series[i].score + '</text>' : '';
+      const dot = i === n - 1 ? '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="6" fill="transparent">' + tip + '</circle>'
+        : '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="' + (n <= 9 ? 4 : 3) + '" fill="var(--gb-panel, #fff)" stroke="' + C + '" stroke-width="2">' + tip + '</circle>';
+      return dot + label;
     }).join('');
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ballar dinamikasi grafigi">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
-      '<path d="' + area + '" fill="url(#' + gid + ')"/>' +
-      th +
-      '<path d="' + line + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-      dots + '</svg>';
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C + '" stop-opacity=".24"/><stop offset="1" stop-color="' + C + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#' + gid + ')"/>' + th + arrow + dots + '</svg>';
   };
 
   /* ---------- umumiy CSS ---------- */
@@ -224,8 +236,8 @@
       '.gb-delta.down{background:rgba(224,69,90,.16);color:#e0455a}',
       '.gb-delta.flat{background:rgba(125,136,160,.18);color:var(--gb-dim,#6b7484)}',
       '.gb-spark{color:var(--gb-accent,#2f5fd8);margin:10px 0 4px}',
-      '.gb-spark svg{display:block;width:100%;height:auto;max-height:84px}',
-      '.gb-spark.big svg{max-height:110px}',
+      '.gb-spark svg{display:block;width:100%;height:auto;max-height:110px}',
+      '.gb-spark.big svg{max-height:140px}',
       '.gb-spark.big{background:var(--gb-panel,#fff);border:1px solid var(--gb-line,#e2e5ec);border-radius:14px;padding:10px 12px;margin:0 0 4px}',
       '.gb-spark-cap{font-size:11px;color:var(--gb-dim,#6b7484);margin:0 0 8px}',
       '.gb-avgline{font-size:13px;font-weight:700;color:var(--gb-ink,#1c212e);margin:6px 0 8px}',
