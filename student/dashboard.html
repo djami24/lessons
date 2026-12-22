@@ -11808,6 +11808,14 @@ var LVLS = [
   {n:'Master',   min:501, r:'501–700',  x:250, y:215, c:'#c28a10'},
   {n:'Champion', min:701, r:'701–1000', x:285, y:70,  c:'#d9480f'}
 ];
+// Daraja belgilari: nihol, chaqmoq, olov, toj, kubok
+var LVL_ICONS = [
+  '<path d="M0 14V0" stroke="#fff" stroke-width="3"/><path d="M0 1C-2-9-9-11-14-10C-13-2-7 2 0 1ZM0-3C1-11 8-15 14-13C13-5 7-1 0-3Z"/>',
+  '<path d="M3-15-10 3H-1L-4 15 10-4H1Z"/>',
+  '<path d="M2-16C4-7 13-4 11 5C10 17-10 17-11 5C-12-2-7-6-5-9C-4-4-2-3 0-2C3-6 3-11 2-16Z"/>',
+  '<path d="M-14 10-15-9-7-2 0-13 7-2 15-9 14 10Z"/>',
+  '<path d="M-9-13H9V-4C9 3 4 6 2 6V10H7V14H-7V10H-2V6C-4 6-9 3-9-4Z"/><path d="M-9-10H-14Q-14-1-7 0M9-10H14Q14-1 7 0" fill="none" stroke="#fff" stroke-width="2.5"/>'
+];
 function lvlOf(p){ for(var i = LVLS.length - 1; i > 0; i--) if(p >= LVLS[i].min) return i; return 0; }
 // Barcha talabalar: admin yuborgan ro'yxat + o'zimning jonli pointim
 function lvlRows(){
@@ -11827,20 +11835,18 @@ function lvlRender(){
   var total = c.total, cur = lvlOf(total), rows = lvlRows();
   document.querySelectorAll('.lvl-map').forEach(function(box){
     var id = 'lv' + (++lvlSeq);
-    var road = 'M55 455C190 470 350 420 290 375S70 350 100 300S300 275 270 225S150 170 215 140S285 110 285 80';
-    var s = '<defs><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b24"/><stop offset="1" stop-color="#1b3a7a"/></linearGradient></defs>'
+    var road = 'M52 420Q220 440 315 365T80 285Q150 190 250 215T285 70';
+    var s = '<defs><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f5e"/><stop offset=".55" stop-color="#7a5bb5"/><stop offset="1" stop-color="#ffb38a"/></linearGradient></defs>'
       + '<rect width="390" height="500" fill="url(#'+id+'s)"/>'
-      + [[20,30],[75,70],[140,25],[190,85],[345,40],[370,120],[35,150],[120,120],[230,30]].map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.2" fill="#fff" opacity=".6"/>'; }).join('')
-      + '<path d="M0 300 60 215 100 260 160 180 215 250 285 80 340 190 390 150V500H0z" fill="#27457f"/>'
-      + '<path d="M285 80 255 153 272 143 280 165 291 138 303 158 312 135z" fill="#e8eeff" opacity=".9"/>'
-      + '<path d="M0 390 80 285 150 350 235 270 320 370 390 315V500H0z" fill="#111f47"/>'
-      + '<path d="'+road+'" fill="none" stroke="#7fa8ff" stroke-width="20" opacity=".2" stroke-linecap="round"/><path d="'+road+'" fill="none" stroke="#cfe0ff" stroke-width="7" stroke-linecap="round"/>';
+      + [[20,30],[75,70],[140,25],[190,85],[345,40],[370,120],[35,150],[120,120],[230,30]].map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.2" fill="#fff" opacity=".8"/>'; }).join('')
+      + '<path d="'+road+'" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>';
     LVLS.forEach(function(l, i){
       var x = l.x, y = l.y, n = rows.filter(function(r){ return lvlOf(r.points) === i; }).length;
       s += '<g data-lvl="'+i+'" role="button" tabindex="0" aria-label="'+l.n+': '+n+' ta talaba">'
+        + [[-45,42,18],[-20,34,24],[15,36,26],[44,43,17]].map(function(c){ return '<circle cx="'+(x+c[0])+'" cy="'+(y+c[1])+'" r="'+c[2]+'" fill="#fff" opacity=".75"/>'; }).join('')
         + (i === cur ? '<circle cx="'+x+'" cy="'+y+'" r="44" fill="#ffd35a" opacity=".28"/>' : '')
-        + '<path d="M'+x+' '+(y-28)+'l24 14v28l-24 14-24-14v-28z" fill="'+l.c+'" stroke="#fff" stroke-width="1.5"/>'
-        + '<text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="22" fill="#fff">★</text>'
+        + '<circle cx="'+x+'" cy="'+y+'" r="26" fill="'+l.c+'" stroke="#fff" stroke-width="3"/>'
+        + '<g transform="translate('+x+','+y+')" fill="#fff">'+LVL_ICONS[i]+'</g>'
         + '<rect x="'+(x-46)+'" y="'+(y+25)+'" width="92" height="36" rx="11" fill="#070f2b" stroke="'+(i === cur ? '#ffd35a' : '#4766ab')+'"/>'
         + '<text x="'+x+'" y="'+(y+41)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">'+l.n+'</text>'
         + '<text x="'+x+'" y="'+(y+55)+'" text-anchor="middle" font-size="10" fill="#b9c8ee">'+l.r+'</text>'
@@ -11848,6 +11854,8 @@ function lvlRender(){
         + (i === cur ? '<rect x="'+(x-44)+'" y="'+(y-58)+'" width="88" height="21" rx="7" fill="#ffd35a"/><text x="'+x+'" y="'+(y-44)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#1a1400">Siz shu yerda</text>' : '')
         + '</g>';
     });
+    var me = LVLS[cur], bx = me.x + (me.x < 195 ? 85 : -85), by = me.y - 30;
+    s += '<g transform="translate('+bx+','+by+')" aria-hidden="true"><path d="M-13 21-6 40M13 21 6 40" stroke="#fff" stroke-width="1.5"/><ellipse rx="22" ry="26" fill="#e5383b"/><ellipse rx="8" ry="26" fill="#ffd35a"/><rect x="-8" y="38" width="16" height="12" rx="2" fill="#8a4b1f"/></g>';
     var next = LVLS[cur + 1];
     box.innerHTML = '<svg viewBox="0 0 390 500">' + s + '</svg><div class="lvl-next">'
       + (next ? next.n + ' darajasigacha <b>' + (next.min - total) + ' point</b> qoldi' : '<b>Siz eng yuqori darajadasiz!</b>')
