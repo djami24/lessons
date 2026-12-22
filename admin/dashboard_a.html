@@ -22822,5 +22822,89 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<!-- Navbar qidiruvi -->
+<style>
+.nav-q{ padding:.6em .75em 0; }
+.nav-q[hidden]{ display:none; }
+.nav-q input{ width:100%; box-sizing:border-box; padding:.55em .8em; border:1px solid #e3e7f0; border-radius:9px; font:inherit; font-size:.88rem; }
+.nav-q p{ margin:.6em 0 0; font-size:.82rem; opacity:.65; }
+.admin-sidebar .admin-nav .nq-hide{ display:none !important; }
+.admin-sidebar .admin-nav .nq-open > .admin-nav-sub{ max-height:600px !important; }
+@media (max-width:900px){ #navSearchBtn{ right:calc(1.2em + 40px); } }
+</style>
+<script>
+(function () {
+  var theme = document.getElementById('themeToggle'), nav = document.querySelector('.admin-sidebar .admin-nav');
+  if (!theme || !nav) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'theme-btn'; btn.id = 'navSearchBtn';
+  btn.title = 'Qidirish'; btn.setAttribute('aria-label', 'Menyudan qidirish');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  theme.before(btn);
+  var box = document.createElement('div');
+  box.className = 'nav-q'; box.hidden = true;
+  box.innerHTML = '<input type="search" placeholder="Menyudan qidirish…" aria-label="Menyudan qidirish" autocomplete="off"><p hidden>Hech narsa topilmadi</p>';
+  nav.before(box);
+  var input = box.querySelector('input'), empty = box.querySelector('p'), collapsed = null;
+
+  function norm(s) { return s.toLowerCase().replace(/[‘’ʻʼ`']/g, '').trim(); }
+  function text(a) { var l = a && a.querySelector('.nav-label'); return norm((l || a || {}).textContent || ''); }
+  function shown(el) { return getComputedStyle(el).display !== 'none'; }
+
+  function reset() {
+    nav.querySelectorAll('.nq-hide, .nq-open').forEach(function (el) { el.classList.remove('nq-hide', 'nq-open'); });
+    if (collapsed) { collapsed.forEach(function (c) { nav.classList.add(c); }); collapsed = null; }
+    empty.hidden = true;
+  }
+  function filter() {
+    var q = norm(input.value);
+    reset();
+    if (!q) return;
+    // yopiq bo‘limlarni qidiruv paytida vaqtincha ochamiz
+    collapsed = Array.prototype.filter.call(nav.classList, function (c) { return c.indexOf('sec-hide-') === 0; });
+    collapsed.forEach(function (c) { nav.classList.remove(c); });
+    var found = {}, total = 0;
+    Array.prototype.forEach.call(nav.children, function (li) {
+      if (li.classList.contains('nav-section')) return;
+      var own = text(li.querySelector('a')).indexOf(q) > -1, child = false;
+      li.querySelectorAll('.admin-nav-sub li').forEach(function (s) {
+        var hit = own || text(s.querySelector('a')).indexOf(q) > -1;
+        s.classList.toggle('nq-hide', !hit);
+        if (hit && shown(s)) child = true;
+      });
+      if (child) li.classList.add('nq-open');
+      // ruxsat bo‘yicha yashirilgan bandlar yashirinligicha qoladi
+      if ((own || child) && shown(li)) { found[li.dataset.sec] = true; total++; }
+      else li.classList.add('nq-hide');
+    });
+    nav.querySelectorAll('.nav-section').forEach(function (h) {
+      h.classList.toggle('nq-hide', !found[h.dataset.secHead]);
+    });
+    empty.hidden = total > 0;
+  }
+  function close() { input.value = ''; reset(); box.hidden = true; }
+
+  btn.addEventListener('click', function () {
+    if (!box.hidden) return close();
+    var shell = document.getElementById('appShell'), toggle = document.getElementById('sbToggle');
+    if (shell && toggle && shell.classList.contains('sb-collapsed')) toggle.click();
+    box.hidden = false; input.focus();
+  });
+  input.addEventListener('input', filter);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') close();
+    if (e.key === 'Enter' && input.value.trim()) {
+      var q = norm(input.value);
+      var links = Array.prototype.filter.call(nav.querySelectorAll('li:not(.nq-hide) > a'), function (a) { return a.offsetParent; });
+      var first = links.filter(function (a) { return text(a).indexOf(q) > -1; })[0] || links[0];
+      if (first) first.click();
+    }
+  });
+  nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    if (a && !a.classList.contains('admin-nav-parent') && !box.hidden) close();
+  });
+})();
+</script>
 </body>
 </html>
