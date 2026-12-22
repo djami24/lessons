@@ -10505,7 +10505,8 @@ body.dark .stc-chip{border-color:#2a2a2a;}
     V.cap.classList.add('has-eye');
     if(own){ V.eye.hidden = false; V.eyeN.textContent = '0'; V.likeN.textContent = '0'; watchViews(s.id); watchLikes(s.id); }
     else { V.like.hidden = false; setLikeUI(false); checkMyLike(s.id, token); }
-    V.cap.hidden = !s.text; V.cap.textContent = s.text || '';
+    const capText = /^\s*Statistika\s*\u00b7/.test(s.text || '') ? '' : (s.text || ''); // statistika storyida pastki yozuv chiqmaydi
+    V.cap.hidden = !capText; V.cap.textContent = capText;
     V.img.classList.remove('is-on'); V.err.hidden = true; V.spin.hidden = false;
     loaded = false; elapsed = 0; last = performance.now();
     const firstSeen = !seen[s.id]; seen[s.id] = 1;
