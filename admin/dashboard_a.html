@@ -22727,5 +22727,85 @@ body.admin-theme.dark .kd-bc a,body.admin-theme.dark .kd-bc .kd-bc-cur{color:#8a
 body.admin-theme.dark .kd-bc a:hover{color:#fff;}
 body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
 </style>
+<script id="msgrNeutralBlack">
+/* Tungi rejimda to'q ko'k (slate/navy) fon va chegaralarni neytral qoraga almashtiradi */
+(function(){
+  var touched = new Set(), saved = new WeakMap(), timer = 0, pending = [];
+  var SIDES = ['background-color','border-top-color','border-right-color','border-bottom-color','border-left-color'];
+  var WIDTH = { 'border-top-color':'borderTopWidth','border-right-color':'borderRightWidth','border-bottom-color':'borderBottomWidth','border-left-color':'borderLeftWidth' };
+  function isDark(){ var c = document.body && document.body.classList; return !!(c && c.contains('admin-theme') && c.contains('dark')); }
+  function parse(c){
+    var m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s\/]+([\d.]+))?/.exec(c || '');
+    return m ? [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]] : null;
+  }
+  function navy(r, g, b){ return Math.max(r, g, b) <= 0x80 && b - r >= 6 && b >= g; }
+  function conv(c){
+    var p = parse(c); if(!p || p[3] < 0.02) return null;
+    var r = p[0], g = p[1], b = p[2], a = p[3];
+    if(navy(r, g, b)){ var l = Math.round((0.299*r + 0.587*g + 0.114*b) * 0.55); return 'rgba(' + l + ',' + l + ',' + l + ',' + a + ')'; }
+    if(b - r >= 60 && a <= 0.5 && Math.max(r, g) <= 140) return 'rgba(255,255,255,' + (Math.round(a * 38) / 100) + ')';
+    return null;
+  }
+  function apply(el){
+    if(el.nodeType !== 1) return;
+    var tag = el.tagName;
+    if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'META') return;
+    if(el.closest && el.closest('svg') && tag !== 'svg') return;
+    var cs = getComputedStyle(el);
+    for(var i = 0; i < SIDES.length; i++){
+      var prop = SIDES[i];
+      if(WIDTH[prop] && parseFloat(cs[WIDTH[prop]]) === 0) continue;
+      var next = conv(cs.getPropertyValue(prop));
+      if(!next) continue;
+      var rec = saved.get(el); if(!rec){ rec = {}; saved.set(el, rec); }
+      if(!(prop in rec)) rec[prop] = [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)];
+      el.style.setProperty(prop, next, 'important');
+      touched.add(el);
+    }
+  }
+  function walk(root){
+    if(root.nodeType !== 1 && root.nodeType !== 9) return;
+    if(root.nodeType === 1) apply(root);
+    var all = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    for(var i = 0; i < all.length; i++) apply(all[i]);
+  }
+  function restore(){
+    touched.forEach(function(el){
+      var rec = saved.get(el); if(!rec) return;
+      Object.keys(rec).forEach(function(p){
+        el.style.removeProperty(p);
+        if(rec[p][0]) el.style.setProperty(p, rec[p][0], rec[p][1]);
+      });
+      saved.delete(el);
+    });
+    touched.clear();
+  }
+  function run(full){
+    if(!isDark()){ restore(); pending = []; return; }
+    if(full || !pending.length){ walk(document.body); pending = []; return; }
+    var list = pending; pending = [];
+    list.forEach(function(n){ if(n.isConnected) walk(n); });
+  }
+  function schedule(full){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ run(full); }, full ? 60 : 120);
+  }
+  function init(){
+    run(true);
+    setTimeout(function(){ run(true); }, 700);
+    new MutationObserver(function(muts){
+      for(var i = 0; i < muts.length; i++){
+        var m = muts[i];
+        if(m.type === 'attributes' && m.target === document.body){ schedule(true); return; }
+        if(m.type === 'childList'){ for(var j = 0; j < m.addedNodes.length; j++){ if(m.addedNodes[j].nodeType === 1) pending.push(m.addedNodes[j]); } }
+      }
+      if(pending.length) schedule(false);
+    }).observe(document.body, { attributes:true, attributeFilter:['class'], childList:true, subtree:true });
+    // bo'lim (view) almashganda va hover/active holatlari o'zgarganda ham tekshiramiz
+    document.addEventListener('click', function(){ schedule(true); }, true);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
 </html>
