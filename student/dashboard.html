@@ -3125,7 +3125,7 @@ async function mktLoad(){
   if(!box || !currentUid) return;
   box.innerHTML = '<p class="mkt-muted">Yuklanmoqda…</p>';
   let open = false;
-  try{ const cfg = await db.collection('market_settings').doc('config').get(); open = !!(cfg.exists && cfg.data().open); } catch(e){ open = false; }
+  try{ const cfg = await db.collection('market_settings').doc('config').get(); open = !!(cfg.exists && cfg.data().open && !cfg.data().hidden); } catch(e){ open = false; }
   if(!open){ box.innerHTML = mktSoonHtml(); return; }
   box.innerHTML = '<p class="mkt-muted">Market yuklanmoqda…</p>';
   try{
@@ -8686,6 +8686,7 @@ async function rmToggleSave(mockId) {
   body.dark #sbnPoints{color:#b79bff;}
   body.ind-mode #sbnPoints{display:none;}
   body.ind-mode #sbnMarket{display:none !important;}
+  body.mkt-hidden #sbnMarket{display:none !important;}
   .student-bottom-nav .sbn-coin{width:24px;height:24px;display:block;margin:0 auto;object-fit:contain;}
   body.has-student-bottom-nav .admin-main{padding-bottom:84px;}
   body.dark .student-bottom-nav{background:#0d0d0d;border-top-color:#1f1f1f;box-shadow:0 -4px 14px rgba(0,0,0,.35);}
@@ -8770,6 +8771,24 @@ document.getElementById('themeToggle').addEventListener('click',function(){
   function setBottomActive(key){
     Object.keys(items).forEach(k => items[k].classList.toggle('active', k === key));
   }
+
+  // Admin marketni yashirsa, market ikonkasi talabada ko'rinmaydi (real vaqtda)
+  function applyMarketHidden(hidden){
+    document.body.classList.toggle('mkt-hidden', !!hidden);
+    const mv = document.getElementById('view-market');
+    if(hidden && mv && !mv.hidden){ const h = document.getElementById('navHome'); if(h) h.click(); }
+  }
+  let _mktCfgUnsub = null;
+  function watchMarketConfig(){
+    if(_mktCfgUnsub || typeof db === 'undefined') return;
+    try{
+      _mktCfgUnsub = db.collection('market_settings').doc('config').onSnapshot(
+        snap => applyMarketHidden(!!(snap.exists && snap.data().hidden)),
+        () => { _mktCfgUnsub = null; }
+      );
+    } catch(e){ _mktCfgUnsub = null; }
+  }
+  if(typeof auth !== 'undefined') auth.onAuthStateChanged(u => { if(u) watchMarketConfig(); else { if(_mktCfgUnsub){ _mktCfgUnsub(); _mktCfgUnsub = null; } applyMarketHidden(false); } });
 
   // Tugmalar mavjud yon menyu havolalarini bosadi — shunda hamma logika (yuklash, holat) o'zgarishsiz qoladi
   items.home.addEventListener('click', () => { document.getElementById('navHome').click(); });
