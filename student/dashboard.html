@@ -1542,6 +1542,7 @@ body #view-chat .chat-textarea{font-family:inherit !important;resize:none}
           </div>
           <div class="pts-sub" id="hwPointsSub"></div>
           <div class="pts-rankline" id="hwPointsRank" hidden></div>
+          <div class="lvl-map"></div>
           <div class="pts-actions">
             <div class="pts-more pts-top-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg> Top Pointers</div>
             <div class="pts-more">Qoidalar <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
@@ -5102,6 +5103,7 @@ function tpBoard(){
   return { rows, mine, tp };
 }
 function tpUpdateRank(){
+  lvlRender();
   const el = document.getElementById('hwPointsRank'); if(!el) return;
   const b = tpBoard();
   if(!b || !b.mine){ el.hidden = true; return; }
@@ -5157,7 +5159,7 @@ function openPtsCard(){
   const clone = src.cloneNode(true);
   clone.removeAttribute('id'); clone.removeAttribute('hidden');
   clone.style.cssText = 'display:flex;flex:none;width:100%;';
-  slot.innerHTML = ''; slot.appendChild(clone);
+  slot.innerHTML = ''; slot.appendChild(clone); lvlRender();
   ov.classList.add('open'); ov.setAttribute('aria-hidden', 'false');
 }
 function ballSwitchTab(t){
@@ -11749,6 +11751,110 @@ window.fireProfileConfetti = function(){
   }catch(e){ console.warn('Konfetti ishlamadi:', e); }
 };
 })();
+</script>
+<!-- ===== Darajalar xaritasi ===== -->
+<style>
+.lvl-map{position:relative;z-index:2;width:100%;margin-top:12px;border-radius:18px;overflow:hidden;background:#070f2b;color:#fff;text-align:center}
+.lvl-map:empty{display:none}
+.lvl-map svg{display:block;width:100%;height:auto}
+.lvl-map [data-lvl]{cursor:pointer}
+.lvl-map .lvl-next{padding:4px 12px 10px;font-size:13px}
+.lvl-map button{margin:0 12px 12px;padding:10px 16px;border:1px solid #4766ab;border-radius:12px;background:#132355;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#lvlModal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65)}
+#lvlModal[hidden]{display:none}
+#lvlModal>div{width:min(420px,100%);max-height:80vh;overflow:auto;background:#0e1838;color:#fff;border-radius:18px;padding:16px}
+#lvlModal header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+#lvlModal header button{width:40px;height:40px;border:0;border-radius:10px;background:#22336b;color:#fff;font-size:20px;cursor:pointer}
+#lvlModal li{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid #27376c;list-style:none}
+#lvlModal li span{flex:1;min-width:0}
+#lvlModal li small{display:block;opacity:.7}
+#lvlModal li.me{background:#3a3112;border-radius:10px}
+#lvlModal ul{margin:10px 0 0;padding:0}
+</style>
+<div id="lvlModal" role="dialog" aria-modal="true" hidden><div></div></div>
+<script>
+var LVLS = [
+  {n:'Beginner', min:0,   r:'0–200',    x:52,  y:420, c:'#b8652f'},
+  {n:'Pro',      min:201, r:'201–300',  x:315, y:365, c:'#7f8ca6'},
+  {n:'Legend',   min:301, r:'301–500',  x:80,  y:285, c:'#7b46d6'},
+  {n:'Master',   min:501, r:'501–700',  x:250, y:215, c:'#c28a10'},
+  {n:'Champion', min:701, r:'701–1000', x:285, y:70,  c:'#d9480f'}
+];
+function lvlOf(p){ for(var i = LVLS.length - 1; i > 0; i--) if(p >= LVLS[i].min) return i; return 0; }
+// Barcha talabalar: admin yuborgan ro'yxat + o'zimning jonli pointim
+function lvlRows(){
+  var tp = state._tp, c = state._ballCtx, code = state.student && state.student.oquvProgressCode;
+  var me = code ? tpHash(String(code).trim().toLowerCase()) : null;
+  var rows = ((tp && tp.top) || []).map(function(x){ return {name:String(x.name || '—'), group:String(x.group || ''), points:Number(x.points) || 0, me:!!me && x.h === me}; });
+  if(c && c.total != null){
+    var mine = rows.find(function(r){ return r.me; });
+    if(mine) mine.points = c.total;
+    else rows.push({name:tpPublicName(state.student && state.student.name), group:'', points:c.total, me:true});
+  }
+  return rows.sort(function(a, b){ return b.points - a.points; });
+}
+var lvlSeq = 0;
+function lvlRender(){
+  var c = state._ballCtx; if(!c || c.total == null) return;
+  var total = c.total, cur = lvlOf(total), rows = lvlRows();
+  document.querySelectorAll('.lvl-map').forEach(function(box){
+    var id = 'lv' + (++lvlSeq);
+    var road = 'M55 455C190 470 350 420 290 375S70 350 100 300S300 275 270 225S150 170 215 140S285 110 285 80';
+    var s = '<defs><linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b24"/><stop offset="1" stop-color="#1b3a7a"/></linearGradient></defs>'
+      + '<rect width="390" height="500" fill="url(#'+id+'s)"/>'
+      + [[20,30],[75,70],[140,25],[190,85],[345,40],[370,120],[35,150],[120,120],[230,30]].map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.2" fill="#fff" opacity=".6"/>'; }).join('')
+      + '<path d="M0 300 60 215 100 260 160 180 215 250 285 80 340 190 390 150V500H0z" fill="#27457f"/>'
+      + '<path d="M285 80 255 153 272 143 280 165 291 138 303 158 312 135z" fill="#e8eeff" opacity=".9"/>'
+      + '<path d="M0 390 80 285 150 350 235 270 320 370 390 315V500H0z" fill="#111f47"/>'
+      + '<path d="'+road+'" fill="none" stroke="#7fa8ff" stroke-width="20" opacity=".2" stroke-linecap="round"/><path d="'+road+'" fill="none" stroke="#cfe0ff" stroke-width="7" stroke-linecap="round"/>';
+    LVLS.forEach(function(l, i){
+      var x = l.x, y = l.y, n = rows.filter(function(r){ return lvlOf(r.points) === i; }).length;
+      s += '<g data-lvl="'+i+'" role="button" tabindex="0" aria-label="'+l.n+': '+n+' ta talaba">'
+        + (i === cur ? '<circle cx="'+x+'" cy="'+y+'" r="44" fill="#ffd35a" opacity=".28"/>' : '')
+        + '<path d="M'+x+' '+(y-28)+'l24 14v28l-24 14-24-14v-28z" fill="'+l.c+'" stroke="#fff" stroke-width="1.5"/>'
+        + '<text x="'+x+'" y="'+(y+7)+'" text-anchor="middle" font-size="22" fill="#fff">★</text>'
+        + '<rect x="'+(x-46)+'" y="'+(y+25)+'" width="92" height="36" rx="11" fill="#070f2b" stroke="'+(i === cur ? '#ffd35a' : '#4766ab')+'"/>'
+        + '<text x="'+x+'" y="'+(y+41)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">'+l.n+'</text>'
+        + '<text x="'+x+'" y="'+(y+55)+'" text-anchor="middle" font-size="10" fill="#b9c8ee">'+l.r+'</text>'
+        + '<circle cx="'+(x+25)+'" cy="'+(y-20)+'" r="12" fill="#2457c5" stroke="#fff"/><text x="'+(x+25)+'" y="'+(y-16)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+n+'</text>'
+        + (i === cur ? '<rect x="'+(x-44)+'" y="'+(y-58)+'" width="88" height="21" rx="7" fill="#ffd35a"/><text x="'+x+'" y="'+(y-44)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#1a1400">Siz shu yerda</text>' : '')
+        + '</g>';
+    });
+    var next = LVLS[cur + 1];
+    box.innerHTML = '<svg viewBox="0 0 390 500">' + s + '</svg><div class="lvl-next">'
+      + (next ? next.n + ' darajasigacha <b>' + (next.min - total) + ' point</b> qoldi' : '<b>Siz eng yuqori darajadasiz!</b>')
+      + '</div><button type="button" data-lvl="all">Barcha talabalar</button>';
+  });
+}
+function lvlOpen(k){
+  var rows = lvlRows(), all = k === 'all';
+  var list = all ? rows : rows.filter(function(r){ return lvlOf(r.points) === +k; });
+  var m = document.getElementById('lvlModal'), t = state._tp && state._tp.updatedAtMs;
+  m.firstChild.innerHTML = '<header><div>' + (all ? 'Barcha talabalar' : LVLS[k].n + ' (' + LVLS[k].r + ')') + ' · ' + list.length + ' ta</div><button type="button" aria-label="Yopish">×</button></header>'
+    + (t ? '<small>Ro‘yxat yangilangan: ' + new Date(t).toLocaleString('uz-UZ') + '</small>' : '<small>Umumiy ro‘yxat hali tayyor emas.</small>')
+    + '<ul>' + (list.map(function(r, i){
+      return '<li' + (r.me ? ' class="me"' : '') + '>' + (i + 1) + '<span>' + _esc(r.name) + (r.me ? ' (siz)' : '') + '<small>' + _esc([LVLS[lvlOf(r.points)].n, r.group].filter(Boolean).join(' · ')) + '</small></span><b>' + r.points + '</b></li>';
+    }).join('') || '<li>Bu darajada hali hech kim yo‘q.</li>') + '</ul>';
+  m.hidden = false;
+  m.querySelector('button').focus();
+}
+// capture: point kartochkasining o'z bosilishi ishlab ketmasligi uchun
+['click','keydown'].forEach(function(type){
+  window.addEventListener(type, function(e){
+    var m = document.getElementById('lvlModal');
+    if(type === 'keydown' && e.key === 'Escape'){ m.hidden = true; return; }
+    var inMap = e.target.closest && e.target.closest('.lvl-map');
+    if(type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if(inMap){
+      e.stopPropagation();
+      var el = e.target.closest('[data-lvl]');
+      if(el){ e.preventDefault(); lvlOpen(el.getAttribute('data-lvl')); }
+    } else if(m.contains(e.target)){
+      e.stopPropagation();
+      if(type === 'click' && (e.target === m || e.target.closest('button'))) m.hidden = true;
+    }
+  }, true);
+});
 </script>
 </body>
 </html>
