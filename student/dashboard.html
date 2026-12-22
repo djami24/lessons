@@ -10812,6 +10812,21 @@ body.dark .stc-chip{border-color:#2a2a2a;}
     refreshChips();
   }
   function closeComposer(){ if(!C) return; C.el.hidden = true; document.body.style.overflow = ''; }
+  // Story rasmiga muallifning point darajasi belgisini (o'ng tepaga) bosib qo'yadi
+  function withBadge(src){
+    const c0 = typeof state !== 'undefined' && state._ballCtx;
+    if(!c0 || c0.total == null || typeof LVL_IMGS === 'undefined') return Promise.resolve(src);
+    const load = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; });
+    return Promise.all([load(src), load(LVL_IMGS[lvlOf(c0.total)])]).then(([im, bd]) => {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const w = Math.round(Math.min(c.width, c.height) * 0.24), h = Math.round(w * bd.height / bd.width);
+      x.drawImage(bd, c.width - w - Math.round(c.width * 0.04), Math.round(c.height * 0.11), w, h);
+      let q = 0.86, out = c.toDataURL('image/jpeg', q);
+      while(out.length > 190000 && q > 0.4){ q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+      return out;
+    }).catch(() => src);
+  }
   async function postStory(){
     const me = meObj(), uid = currentUid;
     if(!me || !uid) return;
@@ -10821,9 +10836,10 @@ body.dark .stc-chip{border-color:#2a2a2a;}
     C.post.disabled = true; C.post.textContent = 'Joylanmoqda…'; C.err.textContent = '';
     try{
       const ph = await smallAvatar(me.ph);
+      const img = await withBadge(pickedData);
       const id = db.collection('stories').doc().id, ts = firebase.firestore.FieldValue.serverTimestamp();
       const b = db.batch();
-      b.set(db.collection('story_images').doc(id), { studentId: uid, image: pickedData, createdAt: ts });
+      b.set(db.collection('story_images').doc(id), { studentId: uid, image: img, createdAt: ts });
       b.set(db.collection('stories').doc(id), { studentId: uid, name: String(me.name).slice(0, 80), av: ph ? '' : me.av, ph: ph, text: C.ta.value.trim().slice(0, 150), createdAt: ts });
       await b.commit();
       closeComposer();
