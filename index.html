@@ -548,7 +548,7 @@ body.home-body :is(.btn,.btn-primary,.btn-outline-teal,.hm-tg,.hm-nav-login,.tsl
 
   <section class="hm-hero">
     <div class="hm-hero-copy">
-      <div class="hm-live" id="hmLive" hidden><span class="hm-live-label">Saytga tashriflar</span><span class="hm-live-n"><i class="hm-live-dot" aria-hidden="true"></i><b id="hmLiveN">0</b></span></div>
+      <div class="hm-live" id="hmLive" title="Saytga tashriflar" aria-label="Saytga tashriflar" role="group" hidden><span class="hm-live-n"><i class="hm-live-dot" aria-hidden="true"></i><b id="hmLiveN">0</b></span></div>
       <h1 class="hm-title" data-site-hero-title>Djami Lessons platformasi</h1>
       <p class="hm-lead" data-site-hero-lead>General English va CEFR kurslari bo‘yicha sifatli darslar, testlar va amaliy mashqlar.</p>
       <div class="hm-cta">
@@ -1976,6 +1976,9 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
 }
 
 html, body.home-body { overflow-x: clip; }
+body.home-body .hm-live { padding: 0; border: 0; background: transparent; }
+body.home-body .hm-live[hidden] { display: none; }
+html[data-theme="dark"] body.home-body .hm-live { border: 0; background: transparent; }
 .snow-cap, .snow-cap > * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
 @media (max-width: 520px) {
   .hm-cta > .snow-cap, .hm-card-actions > .snow-cap { flex: 1 1 100%; }
@@ -2390,7 +2393,7 @@ function snowCap(host, options) {
     };
 }
 
-  document.querySelectorAll('.hm-pill, .hm-tg, .btn-primary, .btn-outline-teal').forEach(function (btn, n) {
+  document.querySelectorAll('.hm-pill, .hm-tg, .btn-primary, .btn-outline-teal, .hm-live').forEach(function (btn, n) {
     const host = document.createElement('span');
     host.className = 'snow-cap';
     btn.before(host);
