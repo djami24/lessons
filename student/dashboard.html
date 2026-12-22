@@ -939,6 +939,23 @@ body.dark .teacher-photo{ color:#8fb0ff; }
   }
   body.dark #progressView > div:nth-child(2) > div[style*="grid"] > div{ background:rgba(255,255,255,.06) !important; border-color:rgba(255,255,255,.08); box-shadow:none; }
   #progressChangeIdBtn{ text-decoration:underline; text-underline-offset:2px; }
+
+/* ===== Tungi rejim: O'quv jarayoni kartochkasi va bildirishnoma — o'qiladigan matn ===== */
+body.dark{--pv-ok:#4ade80;--pv-bad:#ff7b72;--pv-warn:#fbbf24}
+body.dark #progressView, body.dark #progressIdForm{background:rgba(10,10,12,.92) !important;border-color:rgba(255,255,255,.1) !important}
+body.dark #progressView .pv-title{color:#f4f5f9 !important}
+body.dark #progressView .pv-name{color:#8fb0ff !important}
+body.dark #progressView #progressDate{color:#b8bdca !important}
+body.dark #progressView > div:nth-child(2) > div[style*="grid"] > div > div:first-child{color:#c5c9d4 !important}
+body.dark #progressView #progressNoteVal,body.dark #progressView #progressMissingWrap > div:first-child{color:#d5d8e0 !important}
+body.dark #progressChangeIdBtn{color:#a9b0c0 !important}
+body.dark #progressIdForm p{color:#b8bdca !important}
+body.dark #notifPopupContainer > div{background:#101013 !important;border-color:#26262b !important;box-shadow:0 8px 32px rgba(0,0,0,.55) !important}
+body.dark #notifPopupContainer > div [style*="#1e293b"]{color:#f1f3f9 !important}
+body.dark #notifPopupContainer > div [style*="#64748b"]{color:#b9bfcc !important}
+body.dark #notifPopupContainer > div [style*="#94a3b8"]{color:#9aa1b2 !important}
+body.dark #notifPopupContainer > div [style*="#eff6ff"]{background:#1a1a20 !important}
+body.dark #notifPopupContainer > div a{color:#8fb0ff !important}
   #latestHwBox{ padding:14px 16px 14px 18px !important; }
   #latestHwBox > div:first-child{ margin-bottom:8px !important; padding-bottom:10px; border-bottom:1px solid var(--gray-100); }
   #latestHwBox #latestHwDate{ font-weight:700; letter-spacing:.04em; }
@@ -4582,15 +4599,15 @@ async function renderProgressBox(){
       // Entries store attended/homeworkDone as the string 'yes'/'no' (or
       // '' when unset) rather than booleans — normalize both just in case.
       const attended = (d.attended === true || d.attended === 'yes') ? 'yes' : (d.attended === false || d.attended === 'no') ? 'no' : (d.attended === 'late' ? 'late' : '');
-      if(attended === 'yes'){ attendedEl.textContent = ' Keldi'; attendedEl.style.color = '#1e7e34'; }
-      else if(attended === 'late'){ attendedEl.innerHTML = '<svg class="lhw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5" fill="#F59E0B"/><path d="M12 8.5V13l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 4l3 2M20 4l-3 2" stroke="#B45309" stroke-width="2"/></svg> Kech qoldi'; attendedEl.style.color = '#a15c00'; }
-      else if(attended === 'no'){ attendedEl.textContent = ' Kelmadi'; attendedEl.style.color = '#c0392b'; }
+      if(attended === 'yes'){ attendedEl.textContent = ' Keldi'; attendedEl.style.color = 'var(--pv-ok,#1e7e34)'; }
+      else if(attended === 'late'){ attendedEl.innerHTML = '<svg class="lhw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5" fill="#F59E0B"/><path d="M12 8.5V13l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 4l3 2M20 4l-3 2" stroke="#B45309" stroke-width="2"/></svg> Kech qoldi'; attendedEl.style.color = 'var(--pv-warn,#a15c00)'; }
+      else if(attended === 'no'){ attendedEl.textContent = ' Kelmadi'; attendedEl.style.color = 'var(--pv-bad,#c0392b)'; }
       else { attendedEl.textContent = '—'; attendedEl.style.color = ''; }
 
       const hwDone = (d.homeworkDone === true || d.homeworkDone === 'yes') ? 'yes' : (d.homeworkDone === false || d.homeworkDone === 'no') ? 'no' : (d.homeworkDone === 'partial' ? 'partial' : '');
-      if(hwDone === 'yes'){ hwEl.textContent = ' Qildi'; hwEl.style.color = '#1e7e34'; }
-      else if(hwDone === 'no'){ hwEl.textContent = ' Qilmadi'; hwEl.style.color = '#a15c00'; }
-      else if(hwDone === 'partial'){ hwEl.textContent = ` ${d.homeworkPercent || 0}% bajardi`; hwEl.style.color = '#a15c00'; }
+      if(hwDone === 'yes'){ hwEl.textContent = ' Qildi'; hwEl.style.color = 'var(--pv-ok,#1e7e34)'; }
+      else if(hwDone === 'no'){ hwEl.textContent = ' Qilmadi'; hwEl.style.color = 'var(--pv-warn,#a15c00)'; }
+      else if(hwDone === 'partial'){ hwEl.textContent = ` ${d.homeworkPercent || 0}% bajardi`; hwEl.style.color = 'var(--pv-warn,#a15c00)'; }
       else { hwEl.textContent = '—'; hwEl.style.color = ''; }
 
 
@@ -4604,7 +4621,7 @@ async function renderProgressBox(){
         const items = String(d.homeworkMissing).split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
         items.forEach(item => {
           const row = document.createElement('div');
-          row.style.color = '#c0392b';
+          row.style.color = 'var(--pv-bad,#c0392b)';
           row.style.fontWeight = '600';
           row.textContent = ' ' + item;
           missingList.appendChild(row);
