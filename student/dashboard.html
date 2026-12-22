@@ -11817,6 +11817,19 @@ window.fireProfileConfetti = function(){
   body:has(#ptsCardOverlay.open) #sbnPoints{ background:rgba(124,58,237,.12); }
 }
 </style>
+<style>
+/* Level map tepada; pastda faqat point, darslar soni va o'rin */
+#ptsCardSlot .lvl-map{ order:-1; margin-top:0; }
+#ptsCardSlot .pts-head, #ptsCardSlot .pts-unit, #ptsCardSlot .pts-delta, #ptsCardSlot .lvl-next{ display:none !important; }
+#ptsCardSlot > .pts-card{ background:linear-gradient(180deg,#070d2a 0%,#1b1f5e 30%,#7a5bb5 62%,#1b1f5e 100%) !important; }
+@media (max-width:900px){
+  #ptsCardSlot > .pts-card{ padding-top:calc(env(safe-area-inset-top,0px) + 16px); }
+}
+</style>
+<style>
+/* Point oynasi: pastdagi tugmalar va yozuv yo'q */
+#ptsCardSlot .pts-actions, #ptsCardSlot .lvl-map button, #ptsCardSlot .lvl-next{ display:none !important; }
+</style>
 <div id="lvlModal" role="dialog" aria-modal="true" hidden><div></div></div>
 <script>
 var LVLS = [
@@ -11864,6 +11877,9 @@ function lvlRender(){
         + (i === cur ? '<circle cx="'+x+'" cy="'+y+'" r="44" fill="#ffd35a" opacity=".28"/>' : '')
         + '<circle cx="'+x+'" cy="'+y+'" r="26" fill="'+l.c+'" stroke="#fff" stroke-width="3"/>'
         + '<g transform="translate('+x+','+y+')" fill="#fff">'+LVL_ICONS[i]+'</g>'
+        + '<rect x="'+(x-46)+'" y="'+(y+25)+'" width="92" height="36" rx="11" fill="#070f2b" stroke="'+(i === cur ? '#ffd35a' : '#4766ab')+'"/>'
+        + '<text x="'+x+'" y="'+(y+41)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">'+l.n+'</text>'
+        + '<text x="'+x+'" y="'+(y+55)+'" text-anchor="middle" font-size="10" fill="#b9c8ee">'+l.r+'</text>'
         + '<circle cx="'+(x+25)+'" cy="'+(y-20)+'" r="12" fill="#2457c5" stroke="#fff"/><text x="'+(x+25)+'" y="'+(y-16)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+n+'</text>'
         + '</g>';
     });
