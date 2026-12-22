@@ -4243,7 +4243,10 @@ html body #view-oquv-progress .ojp-card table.data-table th{background:transpare
       <div class="home-section-card mka-box mka-status">
         <div class="mka-row" style="border:0;padding:0;">
           <div><h3 style="margin:0 0 4px;">Market holati</h3><span id="mktStatusTxt" class="mka-note" style="margin:0;"></span></div>
-          <button class="btn btn-primary mka-btn" id="mktToggleOpen" type="button" data-open="false">Marketni ochish</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-ghost mka-btn" id="mktToggleHidden" type="button" data-hidden="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg> <span>Marketni yashirish</span></button>
+            <button class="btn btn-primary mka-btn" id="mktToggleOpen" type="button" data-open="false">Marketni ochish</button>
+          </div>
         </div>
       </div>
       <div class="mka-top">
@@ -20389,6 +20392,7 @@ document.getElementById('callerDeleteAllDoneBtn').addEventListener('click', func
 try{
   let _mktAItems = [], _mktAOrders = [], _mktAGrants = [], _mktAStudents = [];
   let _mktAOpen = false;
+  let _mktAHidden = false;
   const MKT_AST = { cart: 'Savatda', bought: 'Sotib olindi', delivered: 'Berildi', cancelled: 'Bekor qilindi' };
   function tsOf(x){ const t = x && x.createdAt; return t && t.toMillis ? t.toMillis() : 0; }
   function dateOf(x){ const t = x && x.createdAt; return t && t.toDate ? t.toDate().toLocaleDateString('uz-UZ') : ''; }
@@ -20412,7 +20416,7 @@ try{
       _mktAStudents = s.docs.map(d => ({ id: d.id, name: d.data().name || d.data().email || d.id }))
         .sort((a, b) => String(a.name).localeCompare(String(b.name)));
     } catch(e){ _mktAStudents = []; }
-    try{ const cfg = await db.collection('market_settings').doc('config').get(); _mktAOpen = !!(cfg.exists && cfg.data().open); } catch(e){ _mktAOpen = false; }
+    try{ const cfg = await db.collection('market_settings').doc('config').get(); _mktAOpen = !!(cfg.exists && cfg.data().open); _mktAHidden = !!(cfg.exists && cfg.data().hidden); } catch(e){ _mktAOpen = false; _mktAHidden = false; }
     render();
   }
 
@@ -20422,7 +20426,13 @@ try{
     if(!itemsEl || !ordersEl) return;
     const tg = document.getElementById('mktToggleOpen'), tst = document.getElementById('mktStatusTxt');
     if(tg){ tg.textContent = _mktAOpen ? 'Marketni yopish' : 'Marketni ochish'; tg.dataset.open = String(_mktAOpen); }
-    if(tst){ tst.textContent = _mktAOpen ? 'Ochiq: talabalar marketdan xarid qila oladi.' : 'Yopiq: talabalar "Tez kunda" sahifasini ko‘radi.'; }
+    if(tst){
+      tst.textContent = _mktAHidden
+        ? 'Yashirin: talabalarda market ikonkasi ko‘rinmaydi.'
+        : (_mktAOpen ? 'Ochiq: talabalar marketdan xarid qila oladi.' : 'Yopiq: talabalar "Tez kunda" sahifasini ko‘radi (ikonka ko‘rinadi).');
+    }
+    const th = document.getElementById('mktToggleHidden');
+    if(th){ th.dataset.hidden = String(_mktAHidden); const sp = th.querySelector('span'); if(sp) sp.textContent = _mktAHidden ? 'Marketni ko‘rsatish' : 'Marketni yashirish'; }
     itemsEl.innerHTML = _mktAItems.length
       ? '<div class="mka-grid">' + _mktAItems.map(x => {
           const on = x.active !== false;
@@ -20502,6 +20512,10 @@ try{
   });
 
   view.addEventListener('click', async e => {
+    if(e.target.closest('#mktToggleHidden')){
+      await db.collection('market_settings').doc('config').set({ hidden: !_mktAHidden, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+      load(); return;
+    }
     if(e.target.closest('#mktToggleOpen')){
       await db.collection('market_settings').doc('config').set({ open: !_mktAOpen, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
       load(); return;
