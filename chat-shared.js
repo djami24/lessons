@@ -264,7 +264,7 @@ function initChatEmojiPicker(opts){
 // Ish vaqti (Toshkent vaqti bilan). Talaba chatida eslatma sifatida ko'rinadi.
 const CHAT_WORK_HOURS = { from: 9, to: 21 };
 const CHAT_REACTIONS = ['👍','❤️','😂','😮','🙏'];
-const CHAT_QUICK_EMOJIS = ['😊','😂','😍','😘','💋','❤️','👍','👏','🙏','🔥','💪','🎉','✅','😉','🤗','🥰'];
+const CHAT_QUICK_EMOJIS = ['😊','😂','😍','😘','😚','💋','❤️','👍','👏','🙏','🔥','💪','🎉','✅','😉','🤗','🥰'];
 const CHAT_QUICK_DEFAULT = ['Salom! 👋', 'Rahmat, qabul qilindi ✅', 'Uy vazifasini yuboring, iltimos', 'Dars o‘z vaqtida boshlanadi'];
 
 // Chat ikonkalari (SVG) — sprite shart emas, talaba va admin sahifasida ishlaydi
@@ -886,6 +886,7 @@ function createChatController(cfg){
     const draw = () => {
       btn.innerHTML = '<span class="cpt-track"><span class="cpt-knob"></span></span><span class="cpt-label"></span>';
       btn.querySelector('.cpt-label').textContent = hidden ? 'Onlayn: yashirin' : 'Onlayn: ko‘rinadi';
+      btn.title = hidden ? 'Onlayn: yashirin' : 'Onlayn: ko‘rinadi'; btn.setAttribute('aria-label', btn.title);
       btn.classList.toggle('is-off', hidden);
       btn.setAttribute('aria-checked', hidden ? 'false' : 'true');
       btn.title = hidden ? 'Talabalar sizning onlayn holatingizni ko‘rmaydi. Bosib yoqing.' : 'Talabalar sizni onlayn ko‘radi. Bosib yashiring.';
