@@ -22830,6 +22830,10 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
 .nav-q p{ margin:.6em 0 0; font-size:.82rem; opacity:.65; }
 .admin-sidebar .admin-nav .nq-hide{ display:none !important; }
 .admin-sidebar .admin-nav .nq-open > .admin-nav-sub{ max-height:600px !important; }
+.nav-q-res{ max-height:45vh; overflow:auto; }
+.nav-q-res button{ display:block; width:100%; text-align:left; margin-top:4px; padding:.5em .7em; border:1px solid #e3e7f0; border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:.85rem; cursor:pointer; }
+.nav-q-res button:hover{ border-color:#2F6FED; }
+.nav-q-res small{ display:block; opacity:.6; }
 @media (max-width:900px){ #navSearchBtn{ right:calc(1.2em + 40px); } }
 </style>
 <script>
@@ -22838,14 +22842,64 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   if (!theme || !nav) return;
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'theme-btn'; btn.id = 'navSearchBtn';
-  btn.title = 'Qidirish'; btn.setAttribute('aria-label', 'Menyudan qidirish');
+  btn.title = 'Qidirish (Alt+Q)'; btn.setAttribute('aria-label', 'Menyudan qidirish');
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   theme.before(btn);
   var box = document.createElement('div');
   box.className = 'nav-q'; box.hidden = true;
-  box.innerHTML = '<input type="search" placeholder="Menyudan qidirish…" aria-label="Menyudan qidirish" autocomplete="off"><p hidden>Hech narsa topilmadi</p>';
+  box.innerHTML = '<input type="search" placeholder="Menyu, talaba, guruh…" aria-label="Qidirish" autocomplete="off"><div class="nav-q-res"></div><p hidden>Hech narsa topilmadi</p>';
   nav.before(box);
   var input = box.querySelector('input'), empty = box.querySelector('p'), collapsed = null;
+  var res = box.querySelector('.nav-q-res'), data = null, loading = false, loadedAt = 0, menuTotal = 0;
+
+  // talabalar va guruhlarni qidiruv ochilganda yuklaymiz (2 daqiqa eslab turiladi)
+  async function load() {
+    if (loading || (data && Date.now() - loadedAt < 120000)) return;
+    loading = true;
+    try {
+      var got = await Promise.all([
+        homeFetchGroupsWithStudents().catch(function () { return null; }),
+        db.collection('students').get().then(function (s) { return s.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); }).catch(function () { return null; })
+      ]);
+      if (got[0] || got[1]) { data = { groups: got[0] || [], accounts: got[1] || [] }; loadedAt = Date.now(); }
+    } finally { loading = false; }
+    if (!box.hidden) people();
+  }
+  function setGroup(g) {
+    _ojActiveGroupId = g.id; _ojActiveGroupName = g.name || ''; _ojActiveGroupDays = g.days || [];
+    try { ojLoadPeriods(g.id); } catch (e) {}
+  }
+  function add(title, note, open) {
+    var b = document.createElement('button'), n = document.createElement('small');
+    b.type = 'button'; b.textContent = title; n.textContent = note; b.appendChild(n);
+    b.addEventListener('click', function () { close(); open(); });
+    res.appendChild(b);
+  }
+  function people() {
+    var q = norm(input.value);
+    res.textContent = '';
+    if (q && data) {
+      data.groups.forEach(function (g) {
+        if (norm(g.name || '').indexOf(q) > -1) add(g.name, 'Guruh · ' + g.students.length + ' talaba', function () {
+          setGroup(g); switchView('oquv-students'); loadOjStudents(g.id, g.name);
+        });
+      });
+      data.groups.forEach(function (g) {
+        g.students.forEach(function (s) {
+          if (norm(s.name || '').indexOf(q) > -1) add(s.name, 'Talaba · ' + g.name, function () { setGroup(g); openOjProgress(s.id, s.name); });
+        });
+      });
+      data.accounts.forEach(function (s) {
+        if (norm(s.name || '').indexOf(q) > -1) add(s.name, 'Akkaunt · ' + (s.email || ''), function () {
+          if (!state.students.some(function (x) { return x.id === s.id; })) state.students.push(s);
+          openStudentDetail(s);
+        });
+      });
+      while (res.children.length > 30) res.lastChild.remove();
+    }
+    empty.textContent = q && !data && loading ? 'Talabalar yuklanmoqda…' : 'Hech narsa topilmadi';
+    empty.hidden = !q || res.children.length > 0 || (menuTotal > 0 && !loading);
+  }
 
   function norm(s) { return s.toLowerCase().replace(/[‘’ʻʼ`']/g, '').trim(); }
   function text(a) { var l = a && a.querySelector('.nav-label'); return norm((l || a || {}).textContent || ''); }
@@ -22859,7 +22913,8 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   function filter() {
     var q = norm(input.value);
     reset();
-    if (!q) return;
+    menuTotal = 0;
+    if (!q) return people();
     // yopiq bo‘limlarni qidiruv paytida vaqtincha ochamiz
     collapsed = Array.prototype.filter.call(nav.classList, function (c) { return c.indexOf('sec-hide-') === 0; });
     collapsed.forEach(function (c) { nav.classList.remove(c); });
@@ -22880,15 +22935,22 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
     nav.querySelectorAll('.nav-section').forEach(function (h) {
       h.classList.toggle('nq-hide', !found[h.dataset.secHead]);
     });
-    empty.hidden = total > 0;
+    menuTotal = total;
+    load();
+    people();
   }
-  function close() { input.value = ''; reset(); box.hidden = true; }
+  function close() { input.value = ''; reset(); res.textContent = ''; box.hidden = true; }
 
   btn.addEventListener('click', function () {
     if (!box.hidden) return close();
     var shell = document.getElementById('appShell'), toggle = document.getElementById('sbToggle');
     if (shell && toggle && shell.classList.contains('sb-collapsed')) toggle.click();
-    box.hidden = false; input.focus();
+    box.hidden = false; input.focus(); load();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!e.altKey || e.ctrlKey || e.code !== 'KeyQ') return;
+    e.preventDefault();
+    if (box.hidden) btn.click(); else input.focus();
   });
   input.addEventListener('input', filter);
   input.addEventListener('keydown', function (e) {
@@ -22898,6 +22960,7 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
       var links = Array.prototype.filter.call(nav.querySelectorAll('li:not(.nq-hide) > a'), function (a) { return a.offsetParent; });
       var first = links.filter(function (a) { return text(a).indexOf(q) > -1; })[0] || links[0];
       if (first) first.click();
+      else if (res.firstChild) res.firstChild.click();
     }
   });
   nav.addEventListener('click', function (e) {
