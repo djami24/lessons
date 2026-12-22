@@ -11885,7 +11885,9 @@ function lvlRender(){
       if(LVL_IMGS[i]){
         s += '<g data-lvl="'+i+'" role="button" tabindex="0" aria-label="'+l.n+' ('+l.r+'): '+n+' ta talaba">'
           + '<image href="'+LVL_IMGS[i]+'" x="'+Math.max(0, Math.min(266, x-62))+'" y="'+(y-62)+'" width="124" height="121"/>'
-          + '<circle cx="'+(x+50)+'" cy="'+(y-40)+'" r="12" fill="#2457c5" stroke="#fff"/><text x="'+(x+50)+'" y="'+(y-36)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+n+'</text></g>';
+          + '<circle cx="'+(x+50)+'" cy="'+(y-40)+'" r="12" fill="#2457c5" stroke="#fff"/><text x="'+(x+50)+'" y="'+(y-36)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+n+'</text>'
+          + (i === cur ? '<g transform="translate('+(Math.max(0, Math.min(266, x-62))+62)+','+(y+61)+')"><rect x="-59" width="118" height="20" rx="10" fill="#ffd35a" stroke="#fff" stroke-width="1.5"/><text y="14" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1b1f5e">Siz shu yerdasiz</text></g>' : '')
+          + '</g>';
         return;
       }
       s += '<g data-lvl="'+i+'" role="button" tabindex="0" aria-label="'+l.n+': '+n+' ta talaba">'
@@ -11902,7 +11904,7 @@ function lvlRender(){
     var me = LVLS[cur], bx = me.x + (cur === 0 ? 100 : cur === 1 ? -100 : me.x < 195 ? 85 : -85), by = me.y - 30;
     s += '<g transform="translate('+bx+','+by+')" aria-hidden="true"><path d="M-13 21-6 40M13 21 6 40" stroke="#fff" stroke-width="1.5"/><ellipse rx="22" ry="26" fill="#e5383b"/><ellipse rx="8" ry="26" fill="#ffd35a"/><rect x="-8" y="38" width="16" height="12" rx="2" fill="#8a4b1f"/></g>';
     var next = LVLS[cur + 1];
-    box.innerHTML = '<svg viewBox="0 5 390 485">' + s + '</svg><div class="lvl-next">'
+    box.innerHTML = '<svg viewBox="0 5 390 500">' + s + '</svg><div class="lvl-next">'
       + (next ? next.n + ' darajasigacha <b>' + (next.min - total) + ' point</b> qoldi' : '<b>Siz eng yuqori darajadasiz!</b>')
       + '</div><button type="button" data-lvl="all">Barcha talabalar</button>';
   });
