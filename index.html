@@ -1975,7 +1975,8 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   pointer-events: none;
 }
 
-body.home-body { overflow-x: clip; }
+html, body.home-body { overflow-x: clip; }
+.snow-cap, .snow-cap > * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
 @media (max-width: 520px) {
   .hm-cta > .snow-cap, .hm-card-actions > .snow-cap { flex: 1 1 100%; }
   .hm-cta > .snow-cap > *, .hm-card-actions > .snow-cap > * { flex: 1 1 auto; }
