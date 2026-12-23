@@ -112,14 +112,26 @@ const box = document.createElement('section');
 box.id = 'view-grammar-task'; box.hidden = true;
 ref.before(box);
 document.head.insertAdjacentHTML('beforeend', `<style>
-#view-grammar-task{max-width:760px}
-.gt-btn{font:inherit;cursor:pointer;padding:10px 18px;border-radius:8px;border:1px solid #8886;background:transparent;color:inherit;margin:6px 6px 6px 0}
-.gt-main{background:#2563eb;border-color:#2563eb;color:#fff}
-.gt-q{padding:9px 0;border-bottom:1px solid #8883;line-height:2.1}
-.gt-q input{font:inherit;font-size:16px;width:5.5em;text-align:center;background:transparent;color:inherit;border:0;border-bottom:2px solid #888}
-.gt-q input.ok{border-color:#16a34a;color:#16a34a}.gt-q input.bad{border-color:#dc2626;color:#dc2626}
-.gt-fix{color:#16a34a;font-size:.85em;margin-left:4px}
-.gt-score{font-size:1.3rem;font-weight:700;margin:12px 0}
+#view-grammar-task{max-width:760px;box-sizing:border-box;padding:14px 12px;border-radius:16px;background:#F3F5F9;color:#0F172A}
+#view-grammar-task h2,#view-grammar-task h3,#view-grammar-task p{margin:8px 0;color:inherit !important}
+#view-grammar-task h2{font-size:24px;font-weight:800}
+.gt-btn{font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#0F172A;margin:4px 6px 4px 0}
+.gt-main{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+.gt-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;margin:0 0 8px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;font-size:16px;line-height:1.4}
+.gt-n{color:#1D4ED8}
+#view-grammar-task .gt-q input{box-sizing:border-box;width:68px;height:32px;margin:0;padding:0 4px;font-family:inherit;font-size:16px;font-weight:700;text-align:center;background:#F8FAFC;color:#0F172A;border:2px solid #64748B;border-radius:8px}
+#view-grammar-task .gt-q input:focus{outline:none;border-color:#1D4ED8;background:#EFF6FF}
+#view-grammar-task .gt-q input.ok{border-color:#15803D;background:#F0FDF4;color:#15803D}
+#view-grammar-task .gt-q input.bad{border-color:#B91C1C;background:#FEF2F2;color:#B91C1C}
+.gt-fix{color:#15803D;font-weight:700;font-size:.9em}
+.gt-score{font-size:1.2rem;font-weight:700;margin:12px 0}
+body.dark #view-grammar-task{background:#0d0d0d;color:#f1f1f1}
+body.dark .gt-q,body.dark .gt-btn:not(.gt-main){background:#171717;border-color:#2a2a2a;color:#f1f1f1}
+body.dark .gt-n{color:#7da2ff}
+body.dark #view-grammar-task .gt-q input{background:#0d0d0d;color:#f1f1f1;border-color:#777}
+body.dark #view-grammar-task .gt-q input.ok{border-color:#4ade80;color:#4ade80}
+body.dark #view-grammar-task .gt-q input.bad{border-color:#f87171;color:#f87171}
+body.dark .gt-fix{color:#4ade80}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase();
@@ -132,8 +144,8 @@ const summary = g => `${g.score} / ${KEY.length} to‘g‘ri (${g.pct}%), baho: 
 const when = t => t && t.toDate ? t.toDate().toLocaleString('uz-UZ') : '';
 function sheet(){
   let n = 0;
-  return Q.map((q,i) => `<div class="gt-q">${i+1}. ` + q.split('_').map((p,j,a) =>
-    esc(p) + (j < a.length-1 ? `<input data-i="${n++}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` : '')).join('') + '</div>').join('');
+  return Q.map((q,i) => `<div class="gt-q"><b class="gt-n">${i+1}.</b>` + q.split('_').map((p,j,a) =>
+    (p.trim() ? `<span>${esc(p.trim())}</span>` : '') + (j < a.length-1 ? `<input data-i="${n++}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` : '')).join('') + '</div>').join('');
 }
 function mark(ans){
   box.querySelectorAll('input').forEach(el => {
