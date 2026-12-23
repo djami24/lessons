@@ -102,7 +102,9 @@ The bus _ late this morning.
 We _ very excited about the trip.`.split('\n');
 const KEY = ('srsrsrsrrs srsrsrsrsr ssrsrrsrsr rsrsrsrrsr srsrrsrsrs srsrsrrsrs srrsrsrsrr rsssrsrsrs ' +
   'sr ss sr rs sr rs rs sr sr sr ssrsrrsrsr').replace(/ /g,'').split('').map(c => c === 's' ? 'was' : 'were');
-const TOPIC = 'was-were', TITLE = 'Was / Were';
+// Standart mavzu. Admin uni tahrirlasa, grammarTopics/was-were hujjati ustun turadi.
+let k = 0;
+const BASE = { id: 'was-were', title: 'Was / Were', items: Q.map(q => q.replace(/_/g, () => `(${KEY[k++]})`)) };
 const isAdmin = !!document.getElementById('navIndividuals');
 const navId = isAdmin ? 'navGrammarAdmin' : 'navGrammar';
 const nav = document.getElementById(navId);
@@ -124,6 +126,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #view-grammar-task .gt-q input.ok{border-color:#15803D;background:#F0FDF4;color:#15803D}
 #view-grammar-task .gt-q input.bad{border-color:#B91C1C;background:#FEF2F2;color:#B91C1C}
 .gt-fix{color:#15803D;font-weight:700;font-size:.9em}
+.gt-card{padding:12px;margin:10px 0;background:#fff;border:1px solid #E2E8F0;border-radius:12px}
+.gt-card div{font-size:14px;margin:4px 0;opacity:.75}
+.gt-del{color:#B91C1C}
+#view-grammar-task label{display:block;font-weight:700;font-size:14px;margin:10px 0}
+#view-grammar-task .gt-field{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:10px;font-family:inherit;font-size:16px;font-weight:400;line-height:1.7;background:#fff;color:#0F172A;border:2px solid #64748B;border-radius:10px}
+body.dark .gt-card{background:#171717;border-color:#2a2a2a}
+body.dark .gt-del{color:#f87171}
+body.dark #view-grammar-task .gt-field{background:#0d0d0d;color:#f1f1f1;border-color:#777}
 .gt-score{font-size:1.2rem;font-weight:700;margin:12px 0}
 body.dark #view-grammar-task{background:#0d0d0d;color:#f1f1f1}
 body.dark .gt-q,body.dark .gt-btn:not(.gt-main){background:#171717;border-color:#2a2a2a;color:#f1f1f1}
@@ -134,25 +144,41 @@ body.dark #view-grammar-task .gt-q input.bad{border-color:#f87171;color:#f87171}
 body.dark .gt-fix{color:#4ade80}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const clean = v => String(v || '').trim().toLowerCase();
-function grade(ans){
-  const score = KEY.filter((k,i) => clean(ans[i]) === k).length;
-  const pct = Math.floor(score * 100 / KEY.length);
-  return { score, pct, baho: pct >= 86 ? 5 : pct >= 71 ? 4 : pct >= 56 ? 3 : 2 };
+const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
+const GAP = /\(([^()]*)\)/; // qavs ichi: to'g'ri javob (bir nechtasi "/" bilan)
+const keys = items => items.flatMap(line => line.split(GAP).filter((p,i) => i % 2));
+function grade(ans, items){
+  const key = keys(items);
+  const score = key.filter((a,i) => a.split('/').map(clean).includes(clean(ans[i]))).length;
+  const pct = key.length ? Math.floor(score * 100 / key.length) : 0;
+  return { score, total: key.length, pct, baho: pct >= 86 ? 5 : pct >= 71 ? 4 : pct >= 56 ? 3 : 2 };
 }
-const summary = g => `${g.score} / ${KEY.length} to‘g‘ri (${g.pct}%), baho: ${g.baho}`;
+const graded = r => grade(r.answers || [], r.items || BASE.items);
+const summary = g => `${g.score} / ${g.total} to‘g‘ri (${g.pct}%), baho: ${g.baho}`;
 const when = t => t && t.toDate ? t.toDate().toLocaleString('uz-UZ') : '';
-function sheet(){
+function sheet(items){
   let n = 0;
-  return Q.map((q,i) => `<div class="gt-q"><b class="gt-n">${i+1}.</b>` + q.split('_').map((p,j,a) =>
-    (p.trim() ? `<span>${esc(p.trim())}</span>` : '') + (j < a.length-1 ? `<input data-i="${n++}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` : '')).join('') + '</div>').join('');
+  // hamma katak bir xil kenglikda: javob uzunligi sezilmasin
+  const len = Math.max(0, ...keys(items).map(a => a.split('/')[0].length));
+  const width = Math.min(240, Math.max(68, len * 10 + 20));
+  return items.map((q,i) => `<div class="gt-q"><b class="gt-n">${i+1}.</b>` + q.split(GAP).map((p,j) =>
+    j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">`
+          : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join('') + '</div>').join('');
 }
-function mark(ans){
-  box.querySelectorAll('input').forEach(el => {
-    const i = +el.dataset.i, ok = clean(ans[i]) === KEY[i];
+function mark(ans, items){
+  const key = keys(items);
+  box.querySelectorAll('input[data-i]').forEach(el => {
+    const i = +el.dataset.i, ok = key[i].split('/').map(clean).includes(clean(ans[i]));
     el.value = ans[i] || ''; el.readOnly = true; el.className = ok ? 'ok' : 'bad';
-    if(!ok) el.insertAdjacentHTML('afterend', `<span class="gt-fix">${KEY[i]}</span>`);
+    if(!ok) el.insertAdjacentHTML('afterend', `<span class="gt-fix">${esc(key[i])}</span>`);
   });
+}
+async function loadTopics(){
+  const snap = await db.collection('grammarTopics').get();
+  const all = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+  if(!all.some(t => t.id === BASE.id)) all.push(BASE);
+  return all.filter(t => !t.deleted).sort((a,b) =>
+    (a.id === BASE.id ? -1 : b.id === BASE.id ? 1 : (a.createdAt || 0) - (b.createdAt || 0)));
 }
 function btn(text, fn, main){
   const b = document.createElement('button');
@@ -162,68 +188,123 @@ function btn(text, fn, main){
 
 /* ---------- Talaba ---------- */
 async function studentHome(){
-  box.innerHTML = '<h2>Grammar Task</h2><p>Mavzuni tanlang.</p>';
-  box.append(btn(`${TITLE} (${Q.length} ta mashq)`, exercise, true));
+  box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
+  let topics;
+  try{ topics = await loadTopics(); }catch(e){ topics = [BASE]; }
+  box.querySelector('p').textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu yo‘q.';
+  topics.forEach(t => { const b = btn(`${t.title} (${keys(t.items).length} ta mashq)`, () => exercise(t), true); b.style.cssText = 'display:block;width:100%'; box.append(b); });
   const list = document.createElement('div'); box.append(list);
   try{
     const snap = await db.collection('grammarSubs').where('studentId','==',currentUid).get();
     const rows = snap.docs.map(d => d.data()).sort((a,b) => (b.at?.seconds||0) - (a.at?.seconds||0));
-    list.innerHTML = rows.length ? '<h3>Natijalarim</h3>' + rows.map(r => `<div class="gt-q">${when(r.at)}: ${summary(grade(r.answers||[]))}</div>`).join('') : '';
+    list.innerHTML = rows.length ? '<h3>Natijalarim</h3>' + rows.map(r => `<div class="gt-q">${esc(r.title || BASE.title)}, ${when(r.at)}: ${summary(graded(r))}</div>`).join('') : '';
   }catch(e){ list.textContent = 'Natijalar yuklanmadi. Sahifani yangilang.'; }
 }
-function exercise(){
-  const draftKey = 'gt_' + TOPIC + '_' + currentUid;
-  box.innerHTML = `<h2>${TITLE}</h2><p>Bo‘sh joylarga <b>was</b> yoki <b>were</b> yozing.</p>`;
+function exercise(topic){
+  const items = topic.items;
+  const draftKey = 'gt_' + topic.id + '_' + (topic.updatedAt || 0) + '_' + currentUid;
+  box.innerHTML = `<h2>${esc(topic.title)}</h2><p>Bo‘sh joylarga to‘g‘ri so‘zni yozing.</p>`;
   box.insertBefore(btn('Orqaga', studentHome), box.firstChild);
-  box.insertAdjacentHTML('beforeend', sheet());
-  const inputs = [...box.querySelectorAll('input')];
+  box.insertAdjacentHTML('beforeend', sheet(items));
+  const inputs = [...box.querySelectorAll('input[data-i]')];
   let draft = []; try{ draft = JSON.parse(localStorage.getItem(draftKey)) || []; }catch(e){}
   inputs.forEach((el,i) => { el.value = draft[i] || ''; el.oninput = () => { try{ localStorage.setItem(draftKey, JSON.stringify(inputs.map(x => x.value))); }catch(e){} }; });
   const out = document.createElement('div'); out.className = 'gt-score'; out.setAttribute('role','status');
   const check = btn('Tekshirish', async b => {
-    const ans = inputs.map(x => clean(x.value).slice(0,10));
+    const ans = inputs.map(x => clean(x.value).slice(0,40));
     const empty = ans.findIndex(a => !a);
     if(empty >= 0){ out.textContent = `${ans.filter(a => !a).length} ta bo‘sh joy qoldi.`; inputs[empty].focus(); return; }
     b.disabled = true; out.textContent = 'Saqlanmoqda…';
-    const g = grade(ans), s = state.student || {};
-    try{
-      await db.collection('grammarSubs').add({
-        studentId: currentUid,
-        studentName: (s.name || [s.firstName, s.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80),
-        topic: TOPIC, answers: ans, score: g.score,
-        at: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    }catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi. Internetni tekshirib, qayta bosing.'; return; }
+    const g = grade(ans, items), s = state.student || {};
+    const data = {
+      studentId: currentUid,
+      studentName: (s.name || [s.firstName, s.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80),
+      topic: topic.id, title: topic.title, answers: ans, score: g.score,
+      at: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    if(topic !== BASE) data.items = items; // keyin mavzu o'zgarsa ham eski natija buzilmaydi
+    try{ await db.collection('grammarSubs').add(data); }
+    catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi. Internetni tekshiring yoki sahifani yangilang.'; return; }
     try{ localStorage.removeItem(draftKey); }catch(e){}
-    mark(ans); out.textContent = summary(g); b.remove();
-    box.append(btn('Qayta ishlash', exercise));
+    mark(ans, items); out.textContent = summary(g); b.remove();
+    box.append(btn('Qayta ishlash', () => exercise(topic)));
   }, true);
   box.append(out, check);
   window.scrollTo(0,0);
 }
 
 /* ---------- Admin ---------- */
+function confirmBtn(text, fn){
+  let sure = false;
+  const b = btn(text, async () => {
+    if(!sure){ sure = true; b.textContent = 'Rostdan o‘chirilsinmi?'; return; }
+    try{ await fn(); }catch(e){ b.textContent = 'O‘chmadi, qayta bosing'; }
+  });
+  b.classList.add('gt-del');
+  return b;
+}
 async function adminHome(){
-  box.innerHTML = `<h2>Grammar Task: ${TITLE}</h2><p>Yuklanmoqda…</p>`;
+  box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
+  let topics;
+  try{ topics = await loadTopics(); }
+  catch(e){ box.querySelector('p').textContent = 'Yuklanmadi. Firestore rules Publish qilinganini tekshiring. ' + e.message; return; }
+  box.querySelector('p').remove();
+  box.append(btn('+ Yangi mavzu', () => editor(), true));
+  topics.forEach(t => {
+    const card = document.createElement('div'); card.className = 'gt-card';
+    card.innerHTML = `<b>${esc(t.title)}</b><div>${t.items.length} ta gap</div>`;
+    card.append(btn('Natijalar', () => results(t)), btn('Tahrirlash', () => editor(t)), confirmBtn('O‘chirish', async () => {
+      const ref = db.collection('grammarTopics').doc(t.id);
+      await (t.id === BASE.id ? ref.set({ title: BASE.title, items: BASE.items, gaps: keys(BASE.items).length, deleted: true }) : ref.delete());
+      adminHome();
+    }));
+    box.append(card);
+  });
+}
+function editor(topic){
+  box.innerHTML = `<h2>${topic ? 'Mavzuni tahrirlash' : 'Yangi mavzu'}</h2>
+    <label>Mavzu nomi<input class="gt-field" id="gtTitle" maxlength="80"></label>
+    <label>Gaplar (har biri alohida qatorda)<textarea class="gt-field" id="gtItems" rows="12" placeholder="I (am) a student."></textarea></label>
+    <p>To‘g‘ri javobni qavs ichiga yozing. Bir nechta javob to‘g‘ri bo‘lsa: (isn't/is not).</p>
+    <div class="gt-score" role="status"></div>`;
+  box.prepend(btn('Orqaga', adminHome));
+  const title = box.querySelector('#gtTitle'), area = box.querySelector('#gtItems'), out = box.querySelector('.gt-score');
+  if(topic){ title.value = topic.title; area.value = topic.items.join('\n'); }
+  box.append(btn('Saqlash', async b => {
+    const name = title.value.trim(), items = area.value.split('\n').map(x => x.trim()).filter(Boolean);
+    const bad = items.findIndex(line => { const a = keys([line]); return !a.length || a.some(x => x.split('/').some(y => !y.trim() || y.trim().length > 40)); });
+    if(!name){ out.textContent = 'Mavzu nomini yozing.'; return; }
+    if(!items.length){ out.textContent = 'Kamida bitta gap yozing.'; return; }
+    if(bad >= 0){ out.textContent = `${bad+1}-gapda qavs ichidagi javob yo‘q yoki juda uzun.`; return; }
+    const gaps = keys(items).length;
+    if(gaps > 300){ out.textContent = 'Bitta mavzuda 300 tagacha bo‘sh joy bo‘lsin.'; return; }
+    b.disabled = true; out.textContent = 'Saqlanmoqda…';
+    const col = db.collection('grammarTopics'), ref = topic ? col.doc(topic.id) : col.doc();
+    try{ await ref.set({ title: name, items, gaps, createdAt: topic?.createdAt || Date.now(), updatedAt: Date.now() }); adminHome(); }
+    catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi: ' + e.message; }
+  }, true));
+  window.scrollTo(0,0);
+}
+async function results(topic){
+  box.innerHTML = `<h2>${esc(topic.title)}: natijalar</h2><p>Yuklanmoqda…</p>`;
+  box.prepend(btn('Orqaga', adminHome));
   try{
-    const snap = await db.collection('grammarSubs').orderBy('at','desc').limit(300).get();
-    box.querySelector('p').textContent = snap.empty ? 'Hali hech kim topshirmagan.' : 'Xatolarni ko‘rish uchun natijani bosing.';
-    snap.docs.forEach(doc => {
+    const snap = await db.collection('grammarSubs').where('topic','==',topic.id).get();
+    const docs = snap.docs.slice().sort((a,b) => (b.data().at?.seconds||0) - (a.data().at?.seconds||0));
+    box.querySelector('p').textContent = docs.length ? 'Xatolarni ko‘rish uchun natijani bosing.' : 'Hali hech kim topshirmagan.';
+    docs.forEach(doc => {
       const r = doc.data();
-      const b = btn(`${r.studentName}: ${summary(grade(r.answers||[]))}, ${when(r.at)}`, () => adminOne(doc.ref, r));
+      const b = btn(`${r.studentName}: ${summary(graded(r))}, ${when(r.at)}`, () => adminOne(doc.ref, r, topic));
       b.style.cssText = 'display:block;width:100%;text-align:left';
       box.append(b);
     });
   }catch(e){ box.querySelector('p').textContent = 'Yuklanmadi: ' + e.message; }
 }
-function adminOne(docRef, r){
-  box.innerHTML = `<h2>${esc(r.studentName)}</h2><div class="gt-score">${summary(grade(r.answers||[]))}</div>` + sheet();
-  mark(r.answers || []);
-  let sure = false;
-  box.prepend(btn('Orqaga', adminHome), btn('O‘chirish', async b => {
-    if(!sure){ sure = true; b.textContent = 'Rostdan o‘chirilsinmi?'; return; }
-    try{ await docRef.delete(); adminHome(); }catch(e){ b.textContent = 'O‘chmadi, qayta bosing'; }
-  }));
+function adminOne(docRef, r, topic){
+  const items = r.items || BASE.items;
+  box.innerHTML = `<h2>${esc(r.studentName)}</h2><div class="gt-score">${summary(graded(r))}</div>` + sheet(items);
+  mark(r.answers || [], items);
+  box.prepend(btn('Orqaga', () => results(topic)), confirmBtn('O‘chirish', async () => { await docRef.delete(); results(topic); }));
   window.scrollTo(0,0);
 }
 
