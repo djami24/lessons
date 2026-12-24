@@ -165,6 +165,12 @@ body.dark #view-grammar-task{--gt-bg:#000;--gt-fg:#fff;background:transparent}
 #view-grammar-task .gt-btn.gt-del{color:#B91C1C}
 body.dark #view-grammar-task .gt-btn.gt-del{color:#f87171}
 #view-grammar-task .gt-row .gt-dots,#view-grammar-task .gt-menu .gt-btn{border-color:transparent;background:transparent}
+#view-grammar-task .gt-head.gt-back{justify-content:flex-start;gap:12px}
+#view-grammar-task .gt-table{border:1px solid #D4D4D4;border-radius:10px;overflow:hidden}
+body.dark #view-grammar-task .gt-table,body.dark #view-grammar-task .gt-table .gt-tr{border-color:#333}
+#view-grammar-task .gt-table .gt-tr{display:grid;grid-template-columns:1fr 110px 60px 50px 160px;gap:8px;align-items:center;width:100%;box-sizing:border-box;margin:0;padding:8px 14px;font-size:13px;text-align:left;border:0;border-top:1px solid #D4D4D4;border-radius:0}
+#view-grammar-task .gt-table .gt-th{border-top:0;font-size:12px;opacity:.65}
+@media (max-width:600px){#view-grammar-task .gt-table .gt-th{display:none}#view-grammar-task .gt-table .gt-tr{display:flex;flex-wrap:wrap}#view-grammar-task .gt-table .gt-tr b:first-child{width:100%}}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -376,18 +382,23 @@ async function assign(topic){
   count(); draw();
 }
 async function results(topic){
-  box.innerHTML = `<h2>${esc(topic.title)}: natijalar</h2><p>Yuklanmoqda…</p>`;
-  box.prepend(btn('Orqaga', adminHome));
+  box.innerHTML = `<div class="gt-head gt-back"><h2>${esc(topic.title)}: natijalar</h2></div><p>Yuklanmoqda…</p>`;
+  box.firstChild.prepend(btn('← Orqaga', adminHome));
   try{
     const snap = await db.collection('grammarSubs').where('topic','==',topic.id).get();
     const docs = snap.docs.slice().sort((a,b) => (b.data().at?.seconds||0) - (a.data().at?.seconds||0));
     box.querySelector('p').textContent = docs.length ? 'Xatolarni ko‘rish uchun natijani bosing.' : 'Hali hech kim topshirmagan.';
+    if(!docs.length) return;
+    const table = document.createElement('div'); table.className = 'gt-table';
+    table.innerHTML = '<div class="gt-tr gt-th"><span>Talaba</span><span>To‘g‘ri</span><span>Foiz</span><span>Baho</span><span>Sana</span></div>';
     docs.forEach(doc => {
-      const r = doc.data();
-      const b = btn(`${r.studentName}: ${summary(graded(r))}, ${when(r.at)}`, () => adminOne(doc.ref, r, topic));
-      b.style.cssText = 'display:block;width:100%;text-align:left';
-      box.append(b);
+      const r = doc.data(), g = graded(r);
+      const b = btn('', () => adminOne(doc.ref, r, topic));
+      b.classList.add('gt-tr');
+      b.innerHTML = `<b>${esc(r.studentName)}</b><span>${g.score} / ${g.total}</span><span>${g.pct}%</span><b>${g.baho}</b><span>${when(r.at)}</span>`;
+      table.append(b);
     });
+    box.append(table);
   }catch(e){ box.querySelector('p').textContent = 'Yuklanmadi: ' + e.message; }
 }
 function adminOne(docRef, r, topic){
