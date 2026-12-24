@@ -124,6 +124,12 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 body.dark .gt-remind>div{background:#000;color:#fff}
 body.dark .gt-remind .gt-btn{background:#000;border-color:#fff;color:#fff}
 body.dark .gt-remind .gt-btn.gt-main{background:#fff;color:#000}
+.gt-homecard{display:flex;align-items:center;gap:12px;box-sizing:border-box;margin:0 0 12px;padding:14px 16px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:#fff;color:#000}
+.gt-homecard>div{flex:1;min-width:0}
+.gt-homecard small{display:block;margin-top:3px;font-size:12px;opacity:.75}
+.gt-homecard .gt-btn{flex:none;margin:0;background:#000;border-color:#000;color:#fff}
+body.dark .gt-homecard{background:#000;color:#fff}
+body.dark .gt-homecard .gt-btn{background:#fff;border-color:#fff;color:#000}
 #view-grammar-task{max-width:760px;box-sizing:border-box;padding:14px 12px;border-radius:16px;background:#F3F5F9;color:#0F172A}
 #view-grammar-task h2,#view-grammar-task h3,#view-grammar-task p{margin:8px 0;color:inherit !important}
 #view-grammar-task h2{font-size:24px;font-weight:800}
@@ -236,6 +242,7 @@ body.dark #view-grammar-task.gt-ex{background:#000}
 #view-grammar-task .gt-group h3{font-size:14px;margin:0;padding:10px 14px}
 #view-grammar-task .gt-res{display:flex;align-items:center;gap:10px;padding:7px 14px;font-size:12px;border-top:1px solid rgba(128,128,128,.35)}
 #view-grammar-task .gt-res span:first-child{flex:1}
+#view-grammar-task .gt-res .gt-btn{flex:none;margin:0;min-height:32px;min-width:32px;padding:0 8px;border-color:transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 #view-grammar-task .gt-res b{padding:2px 9px;border:1px solid #888;border-radius:20px;white-space:nowrap}
 #view-grammar-task .gt-table .gt-tr{grid-template-columns:1fr 110px 60px 50px 160px 80px}
 #view-grammar-task .gt-line{position:relative}
@@ -384,7 +391,8 @@ function btn(text, fn, main){
 let allTopics = [], groupId = '', lastCode = null, subscribed = false;
 const myTopics = () => allTopics.filter(t => !t.deleted && (
   (state.indVerified && (t.students || []).includes(currentUid)) || (groupId && (t.groups || []).includes(groupId))
-)).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+)).sort((a,b) => addedAt(b) - addedAt(a));
+const addedAt = t => Math.max((t.assigned || {})[currentUid] || 0, (t.assigned || {})[groupId] || 0) || t.createdAt || 0;
 // deadline: mavzuda { guruh yoki talaba id: vaqt }. Biror biriktirishda muddat bo'lmasa, mavzu ochiq
 function deadlineOf(t){
   t = allTopics.find(x => x.id === t.id) || t;
@@ -397,6 +405,15 @@ function deadlineOf(t){
 const expired = t => { const d = deadlineOf(t); return !!d && Date.now() >= d; };
 const two = n => String(n).padStart(2,'0');
 const dateText = ms => { const d = new Date(ms); return `${two(d.getDate())}.${two(d.getMonth()+1)}.${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`; };
+// deadline'gacha qolgan vaqt: har soniyada yangilanib turadi
+function leftText(end){
+  const t = Math.floor((end - Date.now()) / 1000);
+  if(t <= 0) return 'Muddat tugadi';
+  const d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60);
+  return '⏳ ' + (d ? `${d} kun ${h} soat ${m} daqiqa` : h ? `${h} soat ${m} daqiqa` : `${m} daqiqa ${t % 60} soniya`) + ' qoldi';
+}
+const leftTag = t => { const end = deadlineOf(t); return end ? `<b class="gt-left" data-end="${end}">${leftText(end)}</b>` : ''; };
+setInterval(() => document.querySelectorAll('.gt-left').forEach(el => { el.textContent = leftText(+el.dataset.end); }), 1000);
 const stateRef = id => db.collection('grammarState').doc(id + '__' + currentUid);
 const myName = () => { const x = state.student || {}; return (x.name || [x.firstName, x.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80); };
 let stopSaving = () => {};
@@ -413,17 +430,24 @@ function goMain(){
   switchView('home');
   if(typeof setActiveNav === 'function') setActiveNav(STUDENT_VIEW_NAV_MAP.home);
 }
-function history(rows){
+function history(rows, hidden){
   homeRun++;
   box.innerHTML = '';
   box.append(header('Topshirgan mashqlarim', studentHome));
   const groups = new Map();
-  rows.forEach(r => { const k = r.topic; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  rows.filter(r => !hidden.has(r.id)).forEach(r => { const k = r.topic; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
   if(!groups.size) box.insertAdjacentHTML('beforeend', '<p>Hali topshirilgan mashq yo‘q.</p>');
   groups.forEach(list => box.insertAdjacentHTML('beforeend', `<div class="gt-group"><h3>${esc(list[0].title || BASE.title)}</h3>` + list.map(r => {
     const g = graded(r);
-    return `<div class="gt-res"><span>${when(r.at)}${g.done < g.total ? `<br>${g.done} / ${g.total} bajarilgan` : ''}</span><span>${g.score} / ${g.total} (${g.pct}%)</span><b>Baho ${g.baho}</b></div>`;
+    return `<div class="gt-res"><span>${when(r.at)}${g.done < g.total ? `<br>${g.done} / ${g.total} bajarilgan` : ''}</span><span>${g.score} / ${g.total} (${g.pct}%)</span><b>Baho ${g.baho}</b><i data-del="${esc(r.id)}"></i></div>`;
   }).join('') + '</div>'));
+  box.querySelectorAll('[data-del]').forEach(slot => slot.replaceWith(trashBtn('O‘chirish', async () => {
+    hidden.add(slot.dataset.del);
+    try{
+      await stateRef('_hidden').set({ studentId: currentUid, studentName: myName(), topic: '_hidden', answers: [...hidden], status: 'hidden', rev: 0, savedAt: Date.now() });
+    }catch(e){ hidden.delete(slot.dataset.del); throw e; }
+    history(rows, hidden);
+  })));
   box.scrollTop = 0;
 }
 async function studentHome(){
@@ -440,11 +464,12 @@ async function studentHome(){
   let rows, states = {};
   try{
     const [a, b] = await Promise.all(['grammarSubs','grammarState'].map(c => db.collection(c).where('studentId','==',currentUid).get()));
-    rows = a.docs.map(d => d.data()).sort((x,y) => (y.at?.seconds||0) - (x.at?.seconds||0));
+    rows = a.docs.map(d => ({ ...d.data(), id: d.id })).sort((x,y) => (y.at?.seconds||0) - (x.at?.seconds||0));
     b.docs.forEach(d => { states[d.data().topic] = d.data(); });
   }catch(e){ msg.textContent = 'Yuklanmadi. Internetni tekshirib, sahifani yangilang.'; return; }
   if(run !== homeRun) return;
-  head.append(btn(`Topshirganlarim (${rows.length})`, () => history(rows)));
+  const hidden = new Set(states._hidden?.answers || []);
+  head.append(btn(`Topshirganlarim (${rows.filter(r => !hidden.has(r.id)).length})`, () => history(rows, hidden)));
   const topics = myTopics();
   msg.textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
   topics.forEach(t => {
@@ -455,7 +480,7 @@ async function studentHome(){
     const dl = deadlineOf(t), late = !locked && expired(t);
     const card = document.createElement('div'); card.className = 'gt-item';
     card.innerHTML = `<div><b>${esc(t.title)}</b><small>${late ? `⛔ Muddat tugagan (${dateText(dl)}). Mashq yopilgan.` : locked ? '🔒 Topshirilgan. Qayta ishlash uchun ustozingizdan ruxsat oling.'
-      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}${dl && !locked && !late ? ` ⏰ Muddat: ${dateText(dl)}` : ''}</small></div>`;
+      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}</small>${dl && !locked && !late ? `<small>${leftTag(t)}</small>` : ''}</div>`;
     if(!locked && !late) card.append(btn(done ? 'Davom ettirish' : 'Boshlash', () => exercise(t, st), true));
     box.append(card);
   });
@@ -469,7 +494,7 @@ function exercise(topic, st){
   const verbs = items.some(q => !isMc(q) && q.split(GAP).some((p,j) => j % 2 && hintOf(p)));
   box.classList.add('gt-ex');
   document.body.append(box); // to'liq ekran: ota element ta'sir qilmasin
-  box.innerHTML = `<div class="gt-top"><h2>${esc(topic.title)}</h2><span class="gt-count"></span></div><progress class="gt-bar" value="0" aria-label="Bajarilgani"></progress><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : verbs ? 'Qavsdagi fe’lni zamonga moslab yozing.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
+  box.innerHTML = `<div class="gt-top"><h2>${esc(topic.title)}</h2><span class="gt-count"></span></div><progress class="gt-bar" value="0" aria-label="Bajarilgani"></progress><p>${leftTag(topic)}</p><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : verbs ? 'Qavsdagi fe’lni zamonga moslab yozing.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
   box.firstChild.prepend(btn('Orqaga', () => leave()));
   box.insertAdjacentHTML('beforeend', sheet(items));
   const inputs = [...box.querySelectorAll('input[data-i]')];
@@ -542,7 +567,7 @@ function exercise(topic, st){
     if(sending || closed) return;
     const m = document.createElement('div'); m.className = 'gt-modal';
     m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
-    m.innerHTML = `<div><h3>${title}</h3><p>${done} / ${inputs.length} bajarildi. Tugatsangiz, qayta ishlash uchun ustoz ruxsati kerak bo‘ladi.</p></div>`;
+    m.innerHTML = `<div><h3>${title}</h3><p>${done} / ${inputs.length} bajarildi. Tugatsangiz, qayta ishlash uchun ustoz ruxsati kerak bo‘ladi.</p><p>${leftTag(topic)}</p></div>`;
     m.firstChild.append(
       btn('Pauza qilish', () => { dirty = true; studentHome(); }, true),
       btn('Tugatib, ustozga topshirish', () => { m.remove(); finish(); }),
@@ -586,7 +611,7 @@ let owner = null, ownerTab = 'groups'; // tanlangan guruh yoki individual talaba
 const back = () => owner ? ownerPage() : adminHome();
 const saveTopic = (t, patch) => db.collection('grammarTopics').doc(t.id).set({
   title: t.title, items: t.items, gaps: keys(t.items).length, createdAt: t.createdAt || 0, updatedAt: t.updatedAt || 0,
-  groups: t.groups || [], students: t.students || [], ...(t.deadlines ? { deadlines: t.deadlines } : {}), ...patch
+  groups: t.groups || [], students: t.students || [], ...(t.deadlines ? { deadlines: t.deadlines } : {}), ...(t.assigned ? { assigned: t.assigned } : {}), ...patch
 });
 function askDeadline(t){
   const old = (t.deadlines || {})[owner.id];
@@ -683,7 +708,8 @@ async function ownerPage(askId){
   const head = header(owner.name, adminHome);
   head.append(btn('Mavjud mavzudan', () => pick(topics.filter(t => !has(t)))), btn('+ Yangi mavzu', () => editor(), true));
   box.append(head);
-  const mine = topics.filter(has);
+  const when_ = t => (t.assigned || {})[owner.id] || t.createdAt || 0;
+  const mine = topics.filter(has).sort((a,b) => when_(b) - when_(a));
   if(!mine.length) box.insertAdjacentHTML('beforeend', '<p>Hali mashq qo‘shilmagan.</p>');
   mine.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
@@ -708,7 +734,8 @@ function pick(topics){
     row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta mashq</small></div>`;
     row.append(btn('Qo‘shish', async b => {
       b.disabled = true;
-      try{ await saveTopic(t, { [owner.kind]: [...(t[owner.kind] || []), owner.id] }); ownerPage(t.id); }
+      try{ await saveTopic(t, { [owner.kind]: [...(t[owner.kind] || []), owner.id], assigned: { ...(t.assigned || {}), [owner.id]: Date.now() } });
+        t.assigned = { ...(t.assigned || {}), [owner.id]: Date.now() }; ownerPage(t.id); }
       catch(e){ b.disabled = false; b.textContent = 'Qayta bosing'; }
     }, true), trashBtn('Mavzuni butunlay o‘chirish', async () => {
       const ref = db.collection('grammarTopics').doc(t.id);
@@ -783,7 +810,7 @@ function editor(topic){
     if(gaps > 300){ out.textContent = 'Bitta mavzuda 300 tagacha javob bo‘lsin.'; return; }
     b.disabled = true; out.textContent = 'Saqlanmoqda…';
     const col = db.collection('grammarTopics'), ref = topic ? col.doc(topic.id) : col.doc();
-    try{ await ref.set({ ...(topic?.deadlines ? { deadlines: topic.deadlines } : {}), title: name, items, gaps, groups: topic?.groups || (owner?.kind === 'groups' ? [owner.id] : []), students: topic?.students || (owner?.kind === 'students' ? [owner.id] : []), createdAt: topic?.createdAt || Date.now(), updatedAt: Date.now() }); !topic && owner ? ownerPage(ref.id) : back(); }
+    try{ await ref.set({ ...(topic?.deadlines ? { deadlines: topic.deadlines } : {}), ...(topic?.assigned ? { assigned: topic.assigned } : {}), title: name, items, gaps, groups: topic?.groups || (owner?.kind === 'groups' ? [owner.id] : []), students: topic?.students || (owner?.kind === 'students' ? [owner.id] : []), createdAt: topic?.createdAt || Date.now(), updatedAt: Date.now() }); !topic && owner ? ownerPage(ref.id) : back(); }
     catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi: ' + e.message; }
   }, true));
   show();
@@ -997,6 +1024,36 @@ if(isAdmin){
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState === 'visible' && asked && box.hidden && !remindEl) loadPaused();
   });
+  // bosh sahifada pauzadagi mashqlar: Orqaga bilan chiqqanda ham ko'rinib turadi
+  let live = [], liveFor = '', stopLive = null, drawn = '';
+  const homeBox = document.createElement('div'); homeBox.className = 'gt-homecards';
+  function homeCards(){
+    const uid = typeof currentUid !== 'undefined' && currentUid || '';
+    if(uid !== liveFor){
+      if(stopLive) stopLive();
+      liveFor = uid; live = []; stopLive = null;
+      if(uid) stopLive = db.collection('grammarState').where('studentId','==',uid).onSnapshot(
+        r => { live = r.docs.map(d => d.data()); homeCards(); }, () => {});
+    }
+    const home = document.getElementById('view-home');
+    if(!home) return;
+    if(homeBox.parentNode !== home) home.prepend(homeBox);
+    const list = live.filter(x => x.status === 'paused' && (x.answers || []).some(Boolean))
+      .map(st => ({ st, t: myTopics().find(t => t.id === st.topic) })).filter(x => x.t && !expired(x.t));
+    const sign = JSON.stringify(list.map(x => [x.t.id, x.t.title, x.st.savedAt, deadlineOf(x.t)]));
+    if(sign === drawn) return;
+    drawn = sign; homeBox.innerHTML = '';
+    list.forEach(({ st, t }) => {
+      const card = document.createElement('div'); card.className = 'gt-homecard';
+      card.innerHTML = `<div><b>${esc(t.title)}</b><small>⏸ Pauzada: ${st.answers.filter(Boolean).length} / ${keys(t.items).length}. Tugatishni unutmang.</small><small>${leftTag(t)}</small></div>`;
+      card.append(btn('Davom ettirish', () => {
+        switchView('grammar-task');
+        if(typeof setActiveNav === 'function') setActiveNav(navId);
+        exercise(t, st);
+      }, true));
+      homeBox.append(card);
+    });
+  }
   // menyu faqat biriktirilgan mavzusi bor talabaga ko'rinadi
   const sync = () => {
     if(typeof currentUid !== 'undefined' && currentUid){
@@ -1018,6 +1075,7 @@ if(isAdmin){
       asked = currentUid; if(remindEl){ remindEl.remove(); remindEl = null; } loadPaused();
     }
     remind(); // mavzular kechroq yuklansa ham chiqadi
+    homeCards();
     if(remindEl && (typeof currentUid === 'undefined' || !currentUid)){ remindEl.remove(); remindEl = null; asked = ''; }
     const d = subscribed && myTopics().length ? '' : 'none';
     if(nav.style.display !== d) nav.style.display = d;
