@@ -441,13 +441,45 @@ function history(rows, hidden){
     const g = graded(r);
     return `<div class="gt-res"><span>${when(r.at)}${g.done < g.total ? `<br>${g.done} / ${g.total} bajarilgan` : ''}</span><span>${g.score} / ${g.total} (${g.pct}%)</span><b>Baho ${g.baho}</b><i data-del="${esc(r.id)}"></i></div>`;
   }).join('') + '</div>'));
-  box.querySelectorAll('[data-del]').forEach(slot => slot.replaceWith(trashBtn('O‘chirish', async () => {
-    hidden.add(slot.dataset.del);
+  const remove = async id => {
+    hidden.add(id);
     try{
       await stateRef('_hidden').set({ studentId: currentUid, studentName: myName(), topic: '_hidden', answers: [...hidden], status: 'hidden', rev: 0, savedAt: Date.now() });
-    }catch(e){ hidden.delete(slot.dataset.del); throw e; }
+    }catch(e){ hidden.delete(id); throw e; }
     history(rows, hidden);
-  })));
+  };
+  box.querySelectorAll('[data-del]').forEach(slot => {
+    const id = slot.dataset.del, row = slot.parentNode, r = rows.find(x => x.id === id);
+    const del = btn('', () => askRemove(() => remove(id)));
+    del.classList.add('gt-del'); del.innerHTML = TRASH; del.setAttribute('aria-label', 'O‘chirish');
+    slot.replaceWith(del);
+    // natija ustiga bosilsa, yechilgan mashq ochiladi
+    row.tabIndex = 0; row.setAttribute('role', 'button'); row.style.cursor = 'pointer';
+    const open = () => review(r, () => history(rows, hidden));
+    row.onclick = e => { if(!e.target.closest('button')) open(); };
+    row.onkeydown = e => { if(e.target === row && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); open(); } };
+  });
+  box.scrollTop = 0;
+}
+function askRemove(yes){
+  const m = document.createElement('div'); m.className = 'gt-modal';
+  m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+  m.innerHTML = '<div><h3>Rostdan o‘chirmoqchimisiz?</h3><p role="status"></p></div>';
+  const ok = btn('Ha', async b => {
+    b.disabled = true;
+    try{ await yes(); m.remove(); }
+    catch(e){ b.disabled = false; m.querySelector('[role=status]').textContent = 'O‘chmadi. Qayta urinib ko‘ring.'; }
+  }, true);
+  m.firstChild.append(ok, btn('Yo‘q', () => m.remove()));
+  box.append(m);
+}
+function review(r, back){
+  const items = r.items || BASE.items;
+  box.innerHTML = '';
+  box.append(header(r.title || BASE.title, back));
+  const g = graded(r);
+  box.insertAdjacentHTML('beforeend', `<p>${when(r.at)}<br>${summary(g)}</p>` + sheet(items));
+  mark(r.answers || [], items, true);
   box.scrollTop = 0;
 }
 async function studentHome(){
