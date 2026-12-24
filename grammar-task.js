@@ -215,6 +215,23 @@ body.dark #view-grammar-task.gt-ex{background:#000}
 #view-grammar-task .gt-modal>div{width:100%;max-width:360px;padding:16px;border-radius:14px;border:1px solid #888;background:var(--gt-bg)}
 #view-grammar-task .gt-modal .gt-btn{display:block;width:100%;margin:8px 0 0}
 #view-grammar-task .gt-note{font-size:13px;margin:2px 0 10px}
+#view-grammar-task.gt-ex .gt-hh{display:flex;align-items:center;gap:10px}
+#view-grammar-task.gt-ex .gt-hh h2{flex:1;margin:0;font-size:19px}
+#view-grammar-task.gt-ex .gt-hh .gt-btn{margin:0;min-height:36px;padding:4px 12px;font-size:13px}
+#view-grammar-task.gt-ex .gt-hh .gt-round{flex:none;width:38px;height:38px;padding:0;border-radius:50%;border-color:#888;display:flex;align-items:center;justify-content:center}
+#view-grammar-task .gt-item{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:10px 0;border:1px solid rgba(128,128,128,.35);border-radius:12px}
+#view-grammar-task .gt-item>div{flex:1;min-width:0}
+#view-grammar-task .gt-item small{display:block;font-size:12px;opacity:.7;margin-top:2px}
+#view-grammar-task .gt-item .gt-btn{flex:none;margin:0;min-height:36px;font-size:13px}
+#view-grammar-task .gt-group{border:1px solid rgba(128,128,128,.35);border-radius:12px;margin:10px 0;overflow:hidden}
+#view-grammar-task .gt-group h3{font-size:14px;margin:0;padding:10px 14px}
+#view-grammar-task .gt-res{display:flex;align-items:center;gap:10px;padding:7px 14px;font-size:12px;border-top:1px solid rgba(128,128,128,.35)}
+#view-grammar-task .gt-res span:first-child{flex:1}
+#view-grammar-task .gt-res b{padding:2px 9px;border:1px solid #888;border-radius:20px;white-space:nowrap}
+#view-grammar-task .gt-table .gt-tr{grid-template-columns:1fr 110px 60px 50px 160px 80px}
+#view-grammar-task .gt-line{position:relative}
+#view-grammar-task .gt-line .gt-allow{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0;min-height:28px;padding:2px 10px;font-size:12px;border-radius:8px}
+#view-grammar-task .gt-line span.gt-allow{opacity:.7}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -341,11 +358,42 @@ const myTopics = () => allTopics.filter(t => !t.deleted && (
 const stateRef = id => db.collection('grammarState').doc(id + '__' + currentUid);
 const myName = () => { const x = state.student || {}; return (x.name || [x.firstName, x.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80); };
 let stopSaving = () => {};
+let homeRun = 0;
+const ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+function header(title, back){
+  const h = document.createElement('div'); h.className = 'gt-hh';
+  h.innerHTML = `<h2>${esc(title)}</h2>`;
+  const b = btn('', back); b.classList.add('gt-round'); b.innerHTML = ARROW; b.setAttribute('aria-label','Orqaga');
+  h.prepend(b);
+  return h;
+}
+function goMain(){
+  switchView('home');
+  if(typeof setActiveNav === 'function') setActiveNav(STUDENT_VIEW_NAV_MAP.home);
+}
+function history(rows){
+  homeRun++;
+  box.innerHTML = '';
+  box.append(header('Topshirgan mashqlarim', studentHome));
+  const groups = new Map();
+  rows.forEach(r => { const k = r.topic; if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  if(!groups.size) box.insertAdjacentHTML('beforeend', '<p>Hali topshirilgan mashq yo‘q.</p>');
+  groups.forEach(list => box.insertAdjacentHTML('beforeend', `<div class="gt-group"><h3>${esc(list[0].title || BASE.title)}</h3>` + list.map(r => {
+    const g = graded(r);
+    return `<div class="gt-res"><span>${when(r.at)}${g.done < g.total ? `<br>${g.done} / ${g.total} bajarilgan` : ''}</span><span>${g.score} / ${g.total} (${g.pct}%)</span><b>Baho ${g.baho}</b></div>`;
+  }).join('') + '</div>'));
+  box.scrollTop = 0;
+}
 async function studentHome(){
   stopSaving(); stopSaving = () => {};
-  box.classList.remove('gt-ex');
-  if(home.parentNode && box.previousSibling !== home) home.after(box);
-  box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
+  const run = ++homeRun;
+  box.classList.add('gt-ex');
+  document.body.append(box); // to'liq ekran: orqa fon butunlay qora yoki oq
+  box.innerHTML = '';
+  const head = header('Grammar Task', goMain);
+  box.append(head);
+  box.insertAdjacentHTML('beforeend', '<p>Yuklanmoqda…</p>');
+  box.scrollTop = 0;
   const msg = box.querySelector('p');
   let rows, states = {};
   try{
@@ -353,7 +401,8 @@ async function studentHome(){
     rows = a.docs.map(d => d.data()).sort((x,y) => (y.at?.seconds||0) - (x.at?.seconds||0));
     b.docs.forEach(d => { states[d.data().topic] = d.data(); });
   }catch(e){ msg.textContent = 'Yuklanmadi. Internetni tekshirib, sahifani yangilang.'; return; }
-  if(box.classList.contains('gt-ex')) return;
+  if(run !== homeRun) return;
+  head.append(btn(`Topshirganlarim (${rows.length})`, () => history(rows)));
   const topics = myTopics();
   msg.textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
   topics.forEach(t => {
@@ -361,19 +410,16 @@ async function studentHome(){
     // eski natijasi bor, holati yozilmagan mavzu ham qulflangan
     const locked = st ? st.status === 'done' : rows.some(r => r.topic === t.id);
     const done = (st?.answers || []).filter(Boolean).length;
-    const card = document.createElement('div'); card.className = 'gt-card';
-    card.innerHTML = `<b>${esc(t.title)}</b><p class="gt-note">${locked ? '🔒 Topshirilgan. Qayta ishlash uchun ustozingizdan ruxsat oling.'
-      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}</p>`;
-    if(!locked){
-      const b = btn(done ? 'Davom ettirish' : 'Boshlash', () => exercise(t, st), true);
-      b.style.cssText = 'display:block;width:100%;margin:0'; card.append(b);
-    }
+    const card = document.createElement('div'); card.className = 'gt-item';
+    card.innerHTML = `<div><b>${esc(t.title)}</b><small>${locked ? '🔒 Topshirilgan. Qayta ishlash uchun ustozingizdan ruxsat oling.'
+      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}</small></div>`;
+    if(!locked) card.append(btn(done ? 'Davom ettirish' : 'Boshlash', () => exercise(t, st), true));
     box.append(card);
   });
-  if(rows.length) box.insertAdjacentHTML('beforeend', '<h3>Natijalarim</h3>' + rows.map(r => `<div class="gt-q">${esc(r.title || BASE.title)}, ${when(r.at)}: ${summary(graded(r))}</div>`).join(''));
 }
 function exercise(topic, st){
   stopSaving();
+  homeRun++;
   const items = topic.items;
   const draftKey = 'gt_' + topic.id + '_' + (topic.updatedAt || 0) + '_' + currentUid;
   const verbs = items.some(q => !isMc(q) && q.split(GAP).some((p,j) => j % 2 && hintOf(p)));
@@ -659,8 +705,10 @@ async function results(topic){
       if(seen.has(r.studentId)) return;
       seen.add(r.studentId);
       const st = states[r.studentId];
-      if(st && st.status !== 'done') return;
-      const allow = btn(`${r.studentName}: qayta ishlashga ruxsat berish`, async b => {
+      const line = document.createElement('div'); line.className = 'gt-line';
+      rowEls[i].before(line); line.append(rowEls[i]);
+      if(st && st.status !== 'done'){ line.insertAdjacentHTML('beforeend', '<span class="gt-allow">Berildi</span>'); return; }
+      const allow = btn('Ruxsat', async b => {
         b.disabled = true;
         const g = graded(r);
         try{
@@ -668,11 +716,11 @@ async function results(topic){
           await db.collection('grammarState').doc(topic.id + '__' + r.studentId).set({
             studentId: r.studentId, studentName: r.studentName, topic: topic.id, status: 'paused',
             answers: g.done < g.total ? r.answers : [], rev: st ? st.rev : (topic.updatedAt || 0), savedAt: Date.now() });
-          b.textContent = `${r.studentName}: ruxsat berildi`;
-        }catch(e){ b.disabled = false; b.textContent = 'Saqlanmadi, qayta bosing'; }
+          b.textContent = 'Berildi';
+        }catch(e){ b.disabled = false; b.textContent = 'Qayta bosing'; }
       });
-      allow.style.margin = '4px 8px 8px';
-      rowEls[i].after(allow);
+      allow.classList.add('gt-allow'); allow.setAttribute('aria-label', `${r.studentName}: qayta ishlashga ruxsat berish`);
+      line.append(allow);
     });
     const list = docs.map(d => d.data()), title = `${topic.title}: natijalar`, name = title.replace(/[\\/:*?"<>|]+/g, '-');
     const h2 = box.querySelector('h2'); h2.style.flex = '1';
