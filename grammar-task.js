@@ -113,6 +113,7 @@ if(!nav || !ref) return;
 const box = document.createElement('section');
 box.id = 'view-grammar-task'; box.hidden = true;
 ref.before(box);
+const home = document.createComment('gt'); box.before(home);
 document.head.insertAdjacentHTML('beforeend', `<style>
 #view-grammar-task{max-width:760px;box-sizing:border-box;padding:14px 12px;border-radius:16px;background:#F3F5F9;color:#0F172A}
 #view-grammar-task h2,#view-grammar-task h3,#view-grammar-task p{margin:8px 0;color:inherit !important}
@@ -200,6 +201,8 @@ body.dark #view-grammar-task .gt-ai{border-color:#333}
 #view-grammar-task.gt-ex .gt-n{display:inline-block;min-width:24px;color:var(--gt-fg)}
 #view-grammar-task.gt-ex .gt-q input:not([type=radio]){height:28px;max-width:100%;font-size:16px;border-width:0 0 2px;border-radius:6px 6px 0 0}
 #view-grammar-task.gt-ex .gt-check{position:sticky;bottom:10px;width:100%;margin-top:10px;z-index:5}
+#view-grammar-task.gt-ex{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;overscroll-behavior:contain;width:auto;max-width:none;margin:0;border-radius:0;background:var(--gt-bg);padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,calc((100% - 760px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
+#view-grammar-task.gt-ex .gt-q input:not([type=radio]){width:130px !important}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -308,6 +311,7 @@ const myTopics = () => allTopics.filter(t => !t.deleted && (
 )).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
 async function studentHome(){
   box.classList.remove('gt-ex');
+  if(home.parentNode && box.previousSibling !== home) home.after(box);
   box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
   const topics = myTopics();
   box.querySelector('p').textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
@@ -324,6 +328,7 @@ function exercise(topic){
   const draftKey = 'gt_' + topic.id + '_' + (topic.updatedAt || 0) + '_' + currentUid;
   const verbs = items.some(q => !isMc(q) && q.split(GAP).some((p,j) => j % 2 && hintOf(p)));
   box.classList.add('gt-ex');
+  document.body.append(box); // to'liq ekran: ota element ta'sir qilmasin
   box.innerHTML = `<div class="gt-top"><h2>${esc(topic.title)}</h2><span class="gt-count"></span></div><progress class="gt-bar" value="0" aria-label="Bajarilgani"></progress><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : verbs ? 'Qavsdagi fe’lni zamonga moslab yozing.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
   box.firstChild.prepend(btn('Orqaga', studentHome));
   box.insertAdjacentHTML('beforeend', sheet(items));
@@ -359,6 +364,7 @@ function exercise(topic){
   }, true);
   check.classList.add('gt-check');
   box.append(out, check);
+  box.scrollTop = 0;
   window.scrollTo(0,0);
 }
 
