@@ -3079,6 +3079,18 @@ body.dark #view-oquv-students .ojg-menu{background:#16161a;border-color:rgba(255
 #view-oquv-students .ojg-card .oj-days-preset-row{margin:0 !important;display:flex;flex-wrap:wrap;gap:4px 16px;}
 html body #view-oquv-students .ojg-card .oj-filter-btn{background:transparent !important;border:0 !important;border-bottom:2px solid transparent !important;border-radius:0 !important;box-shadow:none !important;transform:none !important;padding:6px 0 !important;color:var(--gray) !important;font-weight:600;}
 html body #view-oquv-students .ojg-card .oj-filter-btn.active{color:var(--ink) !important;border-bottom-color:var(--teal,#4f6ef0) !important;}
+#ojDateBar{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;}
+#ojDateNote{font-size:.8rem;color:#c9852f;}
+#ojCal{position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:300px;max-width:100%;box-sizing:border-box;padding:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.35);}
+#ojCal[hidden]{display:none;}
+#ojCal .ojd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+#ojCal .ojd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8rem;}
+#ojCal button{min-height:34px;border:0;border-radius:8px;background:transparent;color:inherit;cursor:pointer;font:inherit;}
+#ojCal .ojd-head button{min-width:34px;}
+#ojCal button.lesson{background:rgba(67,162,159,.2);}
+#ojCal button.today{box-shadow:inset 0 0 0 2px currentColor;}
+#ojCal button.sel{background:#43a29f;color:#000;}
+#ojCal button:disabled{opacity:.3;cursor:default;}
 #view-oquv-students .ojg-hint{margin:8px 0 0;font-size:.8rem;color:var(--gray);}
 html body #view-oquv-students .ojg-card .oj-schedule-banner{border:0 !important;border-top:1px solid var(--line) !important;border-radius:0 !important;margin:0 !important;padding:10px 20px !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;font-size:.82rem;}
 #view-oquv-students .oj-students-list{gap:0;border-top:1px solid var(--line);}
@@ -3161,6 +3173,14 @@ html body #view-oquv-students .ojg-kmenu .oj-punish-btn.is-active{background:rgb
             <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="absent"><svg class="ic" aria-hidden="true"><use href="#i-ban"></use></svg> Darsga kelmaganlar <span class="oj-filter-count" id="ojFilterCountAbsent">0</span></button>
             <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="hw-done"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Uy vazifa qilganlar <span class="oj-filter-count" id="ojFilterCountHwDone">0</span></button>
             <button type="button" class="btn btn-ghost btn-sm oj-filter-btn" data-oj-filter="hw-undone"><svg class="ic" aria-hidden="true"><use href="#i-clock"></use></svg> Uy vazifa qilmaganlar <span class="oj-filter-count" id="ojFilterCountHwUndone">0</span></button>
+          </div>
+          <div id="ojDateBar">
+            <button type="button" class="btn btn-ghost btn-sm" id="ojDatePrev" aria-label="Oldingi dars">&lsaquo;</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ojDateBtn">Sana</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ojDateNext" aria-label="Keyingi dars">&rsaquo;</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="ojDateToday">Bugun</button>
+            <span id="ojDateNote" hidden>O‘tgan sana tahrirlanmoqda</span>
+            <div id="ojCal" hidden></div>
           </div>
           <p class="ojg-hint">Ro'yxatda <strong id="ojTodayLabel"></strong> uchun davomat, uy vazifa va bahoni belgilang. To'liq tarixni ko'rish yoki tahrirlash uchun talaba ismiga bosing.</p>
         </div>
@@ -12917,7 +12937,57 @@ async function ojOpenLeftModal(){
 }
 document.getElementById('ojLeftStudentsBtn').addEventListener('click', ojOpenLeftModal);
 
+// ===== Sana tanlash (davomat) =====
+let _ojSelDate = null, _ojSelGroup = null, _ojLoadSeq = 0, _ojCalMonth = null;
+function ojDs(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function ojIsLessonDay(d){ return !_ojActiveGroupDays.length || _ojActiveGroupDays.includes(OJ_JSDAY_TO_KEY[d.getDay()]); }
+function ojPickDate(ds){
+  if (ds > ojTodayStr()) return;
+  if (document.activeElement) document.activeElement.blur();
+  _ojSelDate = ds === ojTodayStr() ? null : ds;
+  document.getElementById('ojCal').hidden = true;
+  loadOjStudents(_ojSelGroup, _ojActiveGroupName);
+}
+function ojStepDate(dir){
+  const d = new Date((_ojSelDate || ojTodayStr()) + 'T00:00:00');
+  for (let i = 0; i < 7; i++) { d.setDate(d.getDate() + dir); if (ojIsLessonDay(d)) break; }
+  ojPickDate(ojDs(d));
+}
+function ojRenderCal(){
+  const box = document.getElementById('ojCal'), m = _ojCalMonth, today = ojTodayStr(), sel = _ojSelDate || today;
+  const y = m.getFullYear(), mo = m.getMonth();
+  let html = '<div class="ojd-head"><button type="button" data-m="-1" aria-label="Oldingi oy">&lsaquo;</button><b>' +
+    m.toLocaleDateString('uz-UZ', { month:'long', year:'numeric' }) +
+    '</b><button type="button" data-m="1" aria-label="Keyingi oy">&rsaquo;</button></div><div class="ojd-grid">' +
+    ['Du','Se','Ch','Pa','Ju','Sh','Ya'].map(x => '<span>' + x + '</span>').join('') +
+    '<span></span>'.repeat((m.getDay() + 6) % 7);
+  for (let n = 1; n <= new Date(y, mo + 1, 0).getDate(); n++) {
+    const d = new Date(y, mo, n), ds = ojDs(d);
+    const cls = [ojIsLessonDay(d) ? 'lesson' : '', ds === sel ? 'sel' : '', ds === today ? 'today' : ''].join(' ');
+    html += '<button type="button" class="' + cls + '" data-d="' + ds + '"' + (ds > today ? ' disabled' : '') + '>' + n + '</button>';
+  }
+  box.innerHTML = html + '</div>';
+}
+document.addEventListener('click', function(e){
+  const box = document.getElementById('ojCal'); if (!box) return;
+  const t = e.target.closest('#ojDateBar button');
+  if (!t) { if (!e.target.closest('#ojCal')) box.hidden = true; return; }
+  if (t.id === 'ojDateBtn') {
+    box.hidden = !box.hidden;
+    const d = new Date((_ojSelDate || ojTodayStr()) + 'T00:00:00');
+    _ojCalMonth = new Date(d.getFullYear(), d.getMonth(), 1); ojRenderCal();
+  }
+  else if (t.id === 'ojDatePrev') ojStepDate(-1);
+  else if (t.id === 'ojDateNext') ojStepDate(1);
+  else if (t.id === 'ojDateToday') ojPickDate(ojTodayStr());
+  else if (t.dataset.d) ojPickDate(t.dataset.d);
+  else if (t.dataset.m) { _ojCalMonth.setMonth(_ojCalMonth.getMonth() + Number(t.dataset.m)); ojRenderCal(); }
+  e.stopPropagation();
+}, true);
+
 async function loadOjStudents(groupId, groupName, days) {
+  if (_ojSelGroup !== groupId) { _ojSelDate = null; _ojSelGroup = groupId; }
+  const loadSeq = ++_ojLoadSeq;
   _ojActiveGroupId = groupId;
   ojLoadPeriods(groupId);
   _ojActiveGroupName = groupName;
@@ -12928,7 +12998,12 @@ async function loadOjStudents(groupId, groupName, days) {
   const empty = document.getElementById('ojStudentsEmpty');
   grid.innerHTML = '<div class="sk-cards" role="status" aria-label="Yuklanmoqda"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   await ojRefreshStudentsIfStale();
-  const today = ojTodayStr();
+  const today = _ojSelDate || ojTodayStr();
+  const isToday = today === ojTodayStr();
+  const dateText = new Date(today + 'T00:00:00').toLocaleDateString('uz-UZ', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('ojDateBtn').textContent = 'Sana: ' + dateText + ' \u25BE';
+  document.getElementById('ojDateNext').disabled = isToday;
+  document.getElementById('ojDateNote').hidden = isToday;
   document.getElementById('ojTodayLabel').textContent =
     new Date(today + 'T00:00:00').toLocaleDateString('uz-UZ', { day:'numeric', month:'long', year:'numeric' });
 
@@ -12940,13 +13015,14 @@ async function loadOjStudents(groupId, groupName, days) {
   const todayKey = OJ_JSDAY_TO_KEY[new Date(today + 'T00:00:00').getDay()];
   if (_ojActiveGroupDays.length && !_ojActiveGroupDays.includes(todayKey)) {
     banner.hidden = false;
-    setIconText(banner, `{{alert-triangle}} Bugun (${OJ_DAY_LABELS[todayKey]}): bu guruhning odatdagi dars kuni emas (${daysLabel}). Baribir belgilashingiz mumkin.`);
+    setIconText(banner, `{{alert-triangle}} ${isToday ? 'Bugun' : 'Tanlangan sana'} (${OJ_DAY_LABELS[todayKey]}): bu guruhning odatdagi dars kuni emas (${daysLabel}). Baribir belgilashingiz mumkin.`);
   } else {
     banner.hidden = true;
   }
 
   try {
     const snap = await db.collection('oquv_groups').doc(groupId).collection('students').orderBy('name').get();
+    if (loadSeq !== _ojLoadSeq) return;
     grid.innerHTML = '';
     document.getElementById('ojGroupSub').textContent = snap.size + ' talaba';
     ojRefreshLeftCount(groupId);
@@ -12962,6 +13038,7 @@ async function loadOjStudents(groupId, groupName, days) {
         .then(d => d.exists ? d.data() : {})
         .catch(() => ({}))
     ));
+    if (loadSeq !== _ojLoadSeq) return;
 
     snap.docs.forEach((doc, i) => {
       const s = doc.data();
@@ -13049,7 +13126,7 @@ async function loadOjStudents(groupId, groupName, days) {
           if (typeof stScheduleLeaderboard === 'function') stScheduleLeaderboard();
 
           // "Kelmadi" bosilsa callQueue ga yoz
-          if (fields.attended === 'no') {
+          if (fields.attended === 'no' && today === ojTodayStr()) {
             db.collection('callQueue').doc(sid + '_' + today).set({
               studentId:    sid,
               studentName:  s.name  || '',
