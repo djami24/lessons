@@ -171,6 +171,10 @@ body.dark #view-grammar-task .gt-table,body.dark #view-grammar-task .gt-table .g
 #view-grammar-task .gt-table .gt-tr{display:grid;grid-template-columns:1fr 110px 60px 50px 160px;gap:8px;align-items:center;width:100%;box-sizing:border-box;margin:0;padding:8px 14px;font-size:13px;text-align:left;border:0;border-top:1px solid #D4D4D4;border-radius:0}
 #view-grammar-task .gt-table .gt-th{border-top:0;font-size:12px;opacity:.65}
 @media (max-width:600px){#view-grammar-task .gt-table .gt-th{display:none}#view-grammar-task .gt-table .gt-tr{display:flex;flex-wrap:wrap}#view-grammar-task .gt-table .gt-tr b:first-child{width:100%}}
+#view-grammar-task .gt-head.gt-back{flex-wrap:wrap}
+#view-grammar-task .gt-compact .gt-q{gap:5px;padding:4px 10px;margin-bottom:4px;font-size:13px;border-radius:8px}
+#view-grammar-task .gt-compact .gt-q input{width:74px !important;height:24px;font-size:13px;border-width:1.5px;border-radius:6px}
+#view-grammar-task .gt-info-score{flex:1;font-size:13px}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -401,11 +405,79 @@ async function results(topic){
     box.append(table);
   }catch(e){ box.querySelector('p').textContent = 'Yuklanmadi: ' + e.message; }
 }
+// natijani oq fonli sahifa(lar)ga chizadi; pageH berilmasa bitta uzun rasm bo'ladi
+function drawResult(r, items, pageH){
+  const W = 794, M = 32, LH = 20, S = 2, ans = r.answers || [];
+  const font = bold => `${bold ? '700' : '400'} 13px Arial, sans-serif`;
+  const m = document.createElement('canvas').getContext('2d');
+  let n = 0;
+  const rows = items.map((q,i) => {
+    const words = [{ t: `${i+1}.`, b: true }];
+    const add = (text, color, b) => String(text).split(/\s+/).filter(Boolean).forEach(t => words.push({ t, color, b }));
+    q.split(GAP).forEach((p,j) => {
+      if(!(j % 2)) return add(p);
+      const a = ans[n++] || '', ok = p.split('/').map(clean).includes(clean(a));
+      add(a || '—', ok ? '#15803D' : '#B91C1C', true);
+      if(!ok) add(`(${p})`, '#15803D', true);
+    });
+    const lines = [[]];
+    let x = 0;
+    words.forEach(w => {
+      m.font = font(w.b); w.w = m.measureText(w.t).width;
+      if(x && x + w.w > W - 2*M){ lines.push([]); x = 0; }
+      lines[lines.length-1].push({ ...w, x }); x += w.w + 5;
+    });
+    return lines;
+  });
+  const top = M + 56, pages = [[]];
+  let y = top;
+  rows.forEach(lines => {
+    const h = lines.length * LH + 6;
+    if(pageH && y + h > pageH - M){ pages.push([]); y = M; }
+    pages[pages.length-1].push({ lines, y }); y += h;
+  });
+  return pages.map((page,k) => {
+    const c = document.createElement('canvas'), H = pageH || y + M;
+    c.width = W*S; c.height = H*S;
+    const g = c.getContext('2d');
+    g.scale(S,S); g.fillStyle = '#fff'; g.fillRect(0,0,W,H); g.textBaseline = 'top';
+    if(!k){
+      g.fillStyle = '#000';
+      g.font = '700 18px Arial, sans-serif'; g.fillText(r.studentName, M, M);
+      g.font = font(false); g.fillText(`${r.title || BASE.title}: ${summary(graded(r))}, ${when(r.at)}`, M, M+28);
+    }
+    page.forEach(row => row.lines.forEach((line,l) => line.forEach(w => {
+      g.font = font(w.b); g.fillStyle = w.color || '#000'; g.fillText(w.t, M + w.x, row.y + l*LH);
+    })));
+    return c;
+  });
+}
+const fileName = r => `${r.studentName || 'natija'} - ${r.title || BASE.title}`.replace(/[\\/:*?"<>|]+/g, '-');
+function savePng(r, items){
+  drawResult(r, items)[0].toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fileName(r) + '.png';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+}
+function savePdf(r, items, b){
+  if(!window.jspdf){ b.textContent = 'PDF yuklanmadi: sahifani yangilang'; return; }
+  const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  drawResult(r, items, 1123).forEach((c,i) => {
+    if(i) pdf.addPage();
+    pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
+  });
+  pdf.save(fileName(r) + '.pdf');
+}
 function adminOne(docRef, r, topic){
-  const items = r.items || BASE.items;
-  box.innerHTML = `<h2>${esc(r.studentName)}</h2><div class="gt-score">${summary(graded(r))}</div>` + sheet(items);
+  const items = r.items || BASE.items, data = { ...r, title: r.title || topic.title };
+  box.innerHTML = `<div class="gt-head gt-back"><h2>${esc(r.studentName)}</h2><div class="gt-info-score">${summary(graded(r))}</div></div><div class="gt-compact">${sheet(items)}</div>`;
   mark(r.answers || [], items);
-  box.prepend(btn('Orqaga', () => results(topic)), confirmBtn('O‘chirish', async () => { await docRef.delete(); results(topic); }));
+  const head = box.firstChild;
+  head.prepend(btn('← Orqaga', () => results(topic)));
+  head.append(btn('PDF yuklash', b => savePdf(data, items, b)), btn('Rasm yuklash', () => savePng(data, items)),
+    confirmBtn('O‘chirish', async () => { await docRef.delete(); results(topic); }));
   window.scrollTo(0,0);
 }
 
