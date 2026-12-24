@@ -156,6 +156,15 @@ body.dark .gt-fix{color:#4ade80}
 #view-grammar-task .gt-menu[hidden]{display:none}
 #view-grammar-task .gt-menu .gt-btn{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;white-space:nowrap}
 body.dark #view-grammar-task .gt-row,body.dark #view-grammar-task .gt-menu{background:#171717;border-color:#2a2a2a}
+#view-grammar-task{--gt-bg:#fff;--gt-fg:#000}
+body.dark #view-grammar-task{--gt-bg:#000;--gt-fg:#fff;background:transparent}
+#view-grammar-task{background:transparent;padding:14px 0;border-radius:0}
+#view-grammar-task:has(.gt-head){max-width:none;width:100%}
+#view-grammar-task .gt-btn{background:var(--gt-bg);border-color:var(--gt-fg);color:var(--gt-fg)}
+#view-grammar-task .gt-btn.gt-main{background:var(--gt-fg);border-color:var(--gt-fg);color:var(--gt-bg)}
+#view-grammar-task .gt-btn.gt-del{color:#B91C1C}
+body.dark #view-grammar-task .gt-btn.gt-del{color:#f87171}
+#view-grammar-task .gt-row .gt-dots,#view-grammar-task .gt-menu .gt-btn{border-color:transparent;background:transparent}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
