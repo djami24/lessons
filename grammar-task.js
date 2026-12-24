@@ -385,6 +385,18 @@ let allTopics = [], groupId = '', lastCode = null, subscribed = false;
 const myTopics = () => allTopics.filter(t => !t.deleted && (
   (state.indVerified && (t.students || []).includes(currentUid)) || (groupId && (t.groups || []).includes(groupId))
 )).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+// deadline: mavzuda { guruh yoki talaba id: vaqt }. Biror biriktirishda muddat bo'lmasa, mavzu ochiq
+function deadlineOf(t){
+  t = allTopics.find(x => x.id === t.id) || t;
+  const ids = [];
+  if(state.indVerified && (t.students || []).includes(currentUid)) ids.push(currentUid);
+  if(groupId && (t.groups || []).includes(groupId)) ids.push(groupId);
+  const list = ids.map(id => (t.deadlines || {})[id]);
+  return list.length && list.every(Boolean) ? Math.max(...list) : 0;
+}
+const expired = t => { const d = deadlineOf(t); return !!d && Date.now() >= d; };
+const two = n => String(n).padStart(2,'0');
+const dateText = ms => { const d = new Date(ms); return `${two(d.getDate())}.${two(d.getMonth()+1)}.${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`; };
 const stateRef = id => db.collection('grammarState').doc(id + '__' + currentUid);
 const myName = () => { const x = state.student || {}; return (x.name || [x.firstName, x.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80); };
 let stopSaving = () => {};
@@ -440,14 +452,16 @@ async function studentHome(){
     // eski natijasi bor, holati yozilmagan mavzu ham qulflangan
     const locked = st ? st.status === 'done' : rows.some(r => r.topic === t.id);
     const done = (st?.answers || []).filter(Boolean).length;
+    const dl = deadlineOf(t), late = !locked && expired(t);
     const card = document.createElement('div'); card.className = 'gt-item';
-    card.innerHTML = `<div><b>${esc(t.title)}</b><small>${locked ? '🔒 Topshirilgan. Qayta ishlash uchun ustozingizdan ruxsat oling.'
-      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}</small></div>`;
-    if(!locked) card.append(btn(done ? 'Davom ettirish' : 'Boshlash', () => exercise(t, st), true));
+    card.innerHTML = `<div><b>${esc(t.title)}</b><small>${late ? `⛔ Muddat tugagan (${dateText(dl)}). Mashq yopilgan.` : locked ? '🔒 Topshirilgan. Qayta ishlash uchun ustozingizdan ruxsat oling.'
+      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}${dl && !locked && !late ? ` ⏰ Muddat: ${dateText(dl)}` : ''}</small></div>`;
+    if(!locked && !late) card.append(btn(done ? 'Davom ettirish' : 'Boshlash', () => exercise(t, st), true));
     box.append(card);
   });
 }
 function exercise(topic, st){
+  if(expired(topic)) return studentHome();
   stopSaving();
   homeRun++;
   const items = topic.items;
@@ -481,7 +495,16 @@ function exercise(topic, st){
   // ilova yopilsa yoki fonga o'tsa: avtomatik pauza
   const hidden = () => { if(document.visibilityState === 'hidden') push(); };
   document.addEventListener('visibilitychange', hidden);
-  stopSaving = () => { push(); closed = true; document.removeEventListener('visibilitychange', hidden); };
+  // muddat tugasa mashq ochiq turgan joyida yopiladi
+  const watch = setInterval(() => { if(!closed && !sending && expired(topic)) shut(); }, 1000);
+  function shut(){
+    push(); closed = true; clearInterval(watch);
+    inputs.forEach(el => { el.readOnly = true; });
+    box.querySelectorAll('input[type=radio]').forEach(o => { o.disabled = true; });
+    box.querySelectorAll('.gt-modal, .gt-check').forEach(el => el.remove());
+    out.textContent = 'Muddat tugadi. Mashq yopildi.';
+  }
+  stopSaving = () => { push(); closed = true; clearInterval(watch); document.removeEventListener('visibilitychange', hidden); };
   inputs.forEach((el,i) => { el.value = draft[i] || ''; if(el.type === 'hidden') el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => { o.checked = clean(o.value) === clean(el.value); }); el.oninput = changed; });
   const progress = () => {
     const done = inputs.filter(x => x.value.trim()).length;
@@ -493,7 +516,8 @@ function exercise(topic, st){
   const out = document.createElement('div'); out.className = 'gt-score'; out.setAttribute('role','status');
   let sending = false;
   async function finish(){
-    if(sending) return;
+    if(sending || closed) return;
+    if(expired(topic)) return shut();
     const ans = inputs.map(x => clean(x.value).slice(0,40));
     sending = true; check.disabled = true; out.textContent = 'Saqlanmoqda…';
     clearTimeout(timer); closed = true;
@@ -562,8 +586,31 @@ let owner = null, ownerTab = 'groups'; // tanlangan guruh yoki individual talaba
 const back = () => owner ? ownerPage() : adminHome();
 const saveTopic = (t, patch) => db.collection('grammarTopics').doc(t.id).set({
   title: t.title, items: t.items, gaps: keys(t.items).length, createdAt: t.createdAt || 0, updatedAt: t.updatedAt || 0,
-  groups: t.groups || [], students: t.students || [], ...patch
+  groups: t.groups || [], students: t.students || [], ...(t.deadlines ? { deadlines: t.deadlines } : {}), ...patch
 });
+function askDeadline(t){
+  const old = (t.deadlines || {})[owner.id];
+  const m = document.createElement('div'); m.className = 'gt-modal';
+  m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+  m.innerHTML = `<div><h3>Deadline</h3><p>${esc(t.title)}: shu vaqtgacha topshirilmasa, mashq yopiladi.</p><input type="datetime-local" class="gt-field" aria-label="Deadline sanasi va vaqti"><p role="status"></p></div>`;
+  const input = m.querySelector('input'), msg = m.querySelector('[role=status]');
+  if(old) input.value = new Date(old - new Date(old).getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  const save = async ms => {
+    const deadlines = { ...(t.deadlines || {}) };
+    if(ms) deadlines[owner.id] = ms; else delete deadlines[owner.id];
+    try{ await saveTopic(t, { deadlines }); ownerPage(); }
+    catch(e){ msg.textContent = 'Saqlanmadi: ' + e.message; }
+  };
+  m.firstChild.append(
+    btn('Saqlash', () => {
+      const ms = new Date(input.value).getTime();
+      if(!(ms > Date.now())){ msg.textContent = 'Kelajakdagi sana va vaqtni tanlang.'; return; }
+      save(ms);
+    }, true),
+    ...(old ? [btn('Deadline’ni olib tashlash', () => save(0))] : []),
+    btn(old ? 'Bekor qilish' : 'Deadline’siz qoldirish', () => m.remove()));
+  box.append(m);
+}
 const svg = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
 const TRASH = svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6'), PEN = svg('M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z');
 function iconBtn(html, label, fn){
@@ -626,7 +673,7 @@ async function adminHome(){
   box.append(tabs, list);
   draw();
 }
-async function ownerPage(){
+async function ownerPage(askId){
   box.innerHTML = '<p>Yuklanmoqda…</p>';
   let topics;
   try{ topics = await loadTopics(); }
@@ -640,25 +687,28 @@ async function ownerPage(){
   if(!mine.length) box.insertAdjacentHTML('beforeend', '<p>Hali mashq qo‘shilmagan.</p>');
   mine.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
-    row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}</small></div>`;
-    row.append(btn('Natijalar', () => results(t)), iconBtn(PEN, 'Tahrirlash', () => editor(t)),
+    row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
+    row.append(btn('Deadline', () => askDeadline(t)), btn('Natijalar', () => results(t)), iconBtn(PEN, 'Tahrirlash', () => editor(t)),
       trashBtn(k === 'groups' ? 'Shu guruhdan olib tashlash' : 'Shu talabadan olib tashlash', async () => {
-        await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id) }); ownerPage();
+        const deadlines = { ...(t.deadlines || {}) }; delete deadlines[owner.id];
+        await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id), ...(t.deadlines ? { deadlines } : {}) }); ownerPage();
       }));
     box.append(row);
   });
+  const added = mine.find(t => t.id === askId);
+  if(added) askDeadline(added);
   window.scrollTo(0,0);
 }
 function pick(topics){
   box.innerHTML = '';
-  box.append(header('Mavjud mavzudan qo‘shish', ownerPage));
+  box.append(header('Mavjud mavzudan qo‘shish', () => ownerPage()));
   if(!topics.length) box.insertAdjacentHTML('beforeend', '<p>Qo‘shiladigan boshqa mavzu yo‘q.</p>');
   topics.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
     row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta mashq</small></div>`;
     row.append(btn('Qo‘shish', async b => {
       b.disabled = true;
-      try{ await saveTopic(t, { [owner.kind]: [...(t[owner.kind] || []), owner.id] }); ownerPage(); }
+      try{ await saveTopic(t, { [owner.kind]: [...(t[owner.kind] || []), owner.id] }); ownerPage(t.id); }
       catch(e){ b.disabled = false; b.textContent = 'Qayta bosing'; }
     }, true), trashBtn('Mavzuni butunlay o‘chirish', async () => {
       const ref = db.collection('grammarTopics').doc(t.id);
@@ -733,7 +783,7 @@ function editor(topic){
     if(gaps > 300){ out.textContent = 'Bitta mavzuda 300 tagacha javob bo‘lsin.'; return; }
     b.disabled = true; out.textContent = 'Saqlanmoqda…';
     const col = db.collection('grammarTopics'), ref = topic ? col.doc(topic.id) : col.doc();
-    try{ await ref.set({ title: name, items, gaps, groups: topic?.groups || (owner?.kind === 'groups' ? [owner.id] : []), students: topic?.students || (owner?.kind === 'students' ? [owner.id] : []), createdAt: topic?.createdAt || Date.now(), updatedAt: Date.now() }); back(); }
+    try{ await ref.set({ ...(topic?.deadlines ? { deadlines: topic.deadlines } : {}), title: name, items, gaps, groups: topic?.groups || (owner?.kind === 'groups' ? [owner.id] : []), students: topic?.students || (owner?.kind === 'students' ? [owner.id] : []), createdAt: topic?.createdAt || Date.now(), updatedAt: Date.now() }); !topic && owner ? ownerPage(ref.id) : back(); }
     catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi: ' + e.message; }
   }, true));
   show();
@@ -927,13 +977,13 @@ if(isAdmin){
     .catch(() => { asked = ''; });
   function remind(){
     if(!paused || remindEl || !box.hidden) return;
-    const st = paused.find(x => myTopics().some(t => t.id === x.topic));
+    const st = paused.find(x => myTopics().some(t => t.id === x.topic && !expired(t)));
     if(!st) return;
     const topic = myTopics().find(t => t.id === st.topic);
     paused = null;
     const m = document.createElement('div'); m.className = 'gt-remind';
     m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
-    m.innerHTML = `<div><h3>Grammar Task pauzada</h3><p>Siz “${esc(topic.title)}” mashqini pauza qilgansiz (${st.answers.filter(Boolean).length} / ${keys(topic.items).length} bajarilgan). Yechasizmi?</p></div>`;
+    m.innerHTML = `<div><h3>Grammar Task pauzada</h3><p>Siz “${esc(topic.title)}” mashqini pauza qilgansiz (${st.answers.filter(Boolean).length} / ${keys(topic.items).length} bajarilgan).${deadlineOf(topic) ? ` Muddat: ${dateText(deadlineOf(topic))}.` : ''} Yechasizmi?</p></div>`;
     const close = () => { m.remove(); remindEl = null; };
     m.firstChild.append(
       btn('Ha, davom etaman', () => {
