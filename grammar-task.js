@@ -321,8 +321,16 @@ function sheet(items){
     j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` + (hintOf(p) ? ` <b>(${esc(hintOf(p))})</b>` : '')
           : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join(' ') + '</div>').join('');
 }
+// izoh yozilmagan bo'lsa ham "?" chiqadi
+function autoWhy(line, gap, right){
+  const a = clean(right);
+  if(a !== 'was' && a !== 'were') return `To‘g‘ri javob: “${right.split('/').join('” yoki “')}”. Bu savolga ustoz izoh yozmagan.`;
+  // bo'sh joy oldidagi so'z olmosh bo'lsa, izohda uni aytamiz
+  const word = ((line.split(GAP)[gap * 2] || '').trim().match(/(?:^|\s)(I|he|she|it|you|we|they)$/i) || [])[1];
+  if(a === 'were') return (word ? `“${word}” bilan ` : 'Ega ko‘plik yoki “you” bo‘lsa, ') + 'o‘tgan zamonda “was” emas, “were” ishlatiladi.';
+  return (word ? `“${word}” bilan ` : 'Ega birlik (I, he, she, it yoki bitta narsa) bo‘lsa, ') + 'o‘tgan zamonda “were” emas, “was” ishlatiladi.';
+}
 function addWhy(el, why){
-  if(!why) return;
   const q = el.closest('.gt-q'), b = document.createElement('button'), d = document.createElement('div');
   b.type = 'button'; b.className = 'gt-why'; b.textContent = '?'; b.setAttribute('aria-label', 'Nega xato?'); b.setAttribute('aria-expanded', 'false');
   d.className = 'gt-why-text'; d.hidden = true; d.innerHTML = `<b>Nega xato:</b> ${esc(why)}`;
@@ -331,7 +339,8 @@ function addWhy(el, why){
   q.append(d);
 }
 function mark(ans, items, hideEmpty){
-  const whys = items.flatMap(line => isMc(line) ? [mc(line).why] : line.split(GAP).filter((p,i) => i % 2).map(whyOf));
+  const whys = items.flatMap(line => isMc(line) ? [mc(line).why || autoWhy('', 0, mc(line).ans)]
+    : line.split(GAP).filter((p,i) => i % 2).map((p,g) => whyOf(p) || autoWhy(line, g, ansOf(p))));
   const key = keys(items);
   box.querySelectorAll('input[data-i]').forEach(el => {
     const i = +el.dataset.i, ok = key[i].split('/').map(clean).includes(clean(ans[i]));
@@ -492,26 +501,25 @@ function exercise(topic, st){
     try{ localStorage.removeItem(draftKey); }catch(e){}
     mark(ans, items, true); out.textContent = summary({ ...g, done: ans.filter(Boolean).length }); check.remove();
   }
-  function leave(){
+  function leave(){ ask('Mashqdan chiqyapsiz', true); }
+  // Orqaga va Tekshirish bir xil oynani ochadi
+  function ask(title, exit){
     const done = inputs.filter(x => x.value.trim()).length;
-    if(sending || closed || !done) return studentHome();
+    if(exit && (sending || closed || !done)) return studentHome();
+    if(sending || closed) return;
     const m = document.createElement('div'); m.className = 'gt-modal';
     m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
-    m.innerHTML = `<div><h3>Mashqdan chiqyapsiz</h3><p>${done} / ${inputs.length} bajarildi. Tugatsangiz, qayta ishlash uchun ustoz ruxsati kerak bo‘ladi.</p></div>`;
+    m.innerHTML = `<div><h3>${title}</h3><p>${done} / ${inputs.length} bajarildi. Tugatsangiz, qayta ishlash uchun ustoz ruxsati kerak bo‘ladi.</p></div>`;
     m.firstChild.append(
       btn('Pauza qilish', () => { dirty = true; studentHome(); }, true),
       btn('Tugatib, ustozga topshirish', () => { m.remove(); finish(); }),
       btn('Davom etaman', () => m.remove()));
     box.append(m);
   }
-  const check = btn('Tekshirish', async b => {
-    const left = inputs.filter(x => !x.value.trim()).length;
-    if(left === inputs.length){ out.textContent = 'Kamida bitta javob yozing.'; return; }
-    if(left && b.dataset.sure !== String(left)){
-      b.dataset.sure = left; b.textContent = 'Shu holatda topshirish';
-      out.textContent = `${inputs.length - left} ta bajarildi, ${left} ta bo‘sh. Topshirsangiz, mavzu qulflanadi. Yana bir marta bosing.`; return;
-    }
-    finish();
+  const check = btn('Tekshirish', () => {
+    if(!inputs.some(x => x.value.trim())){ out.textContent = 'Kamida bitta javob yozing.'; return; }
+    out.textContent = '';
+    ask('Mashqni tekshirish');
   }, true);
   check.classList.add('gt-check');
   const foot = document.createElement('div'); foot.className = 'gt-foot';
