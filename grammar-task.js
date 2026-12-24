@@ -237,6 +237,13 @@ body.dark #view-grammar-task.gt-ex{background:#000}
 #view-grammar-task .gt-hh .gt-round{width:38px;height:38px;min-height:0;margin:0;padding:0;border-radius:50%;border-color:#888;display:flex;align-items:center;justify-content:center}
 #view-grammar-task .gt-pick{width:100%;box-sizing:border-box;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #view-grammar-task .gt-item .gt-more .gt-dots{width:32px;padding:0;border-color:transparent;background:transparent;font-size:18px}
+#view-grammar-task:not(.gt-ex):has(.gt-hh),#view-grammar-task:not(.gt-ex):has(.gt-item){max-width:none;width:100%}
+#view-grammar-task:not(.gt-ex) .gt-btn{min-height:30px;padding:3px 12px;font-size:12px;border-radius:8px}
+#view-grammar-task:not(.gt-ex) .gt-item{padding:5px 10px 5px 14px;margin:6px 0;min-height:42px;font-size:13px;gap:8px}
+#view-grammar-task:not(.gt-ex) .gt-item small{display:inline;margin-left:14px}
+#view-grammar-task .gt-item .gt-name{flex:1;min-width:0;padding:4px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#view-grammar-task:not(.gt-ex) .gt-item .gt-icon{flex:none;min-width:30px;padding:0 6px;border-color:transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center}
+#view-grammar-task:not(.gt-ex) .gt-hh .gt-round{width:32px;height:32px;padding:0}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -540,29 +547,64 @@ const saveTopic = (t, patch) => db.collection('grammarTopics').doc(t.id).set({
   title: t.title, items: t.items, gaps: keys(t.items).length, createdAt: t.createdAt || 0, updatedAt: t.updatedAt || 0,
   groups: t.groups || [], students: t.students || [], ...patch
 });
+const svg = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+const TRASH = svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6'), PEN = svg('M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z');
+function iconBtn(html, label, fn){
+  const b = btn('', fn); b.classList.add('gt-icon'); b.innerHTML = html; b.title = label; b.setAttribute('aria-label', label);
+  return b;
+}
+// o'chirish ikonkasi: birinchi bosishda tasdiq so'raydi
+function trashBtn(label, fn){
+  let sure = false;
+  const b = iconBtn(TRASH, label, async () => {
+    if(!sure){
+      sure = true; b.textContent = 'Rostdanmi?';
+      setTimeout(() => { sure = false; b.innerHTML = TRASH; }, 3000); return;
+    }
+    b.disabled = true;
+    try{ await fn(); }catch(e){ b.disabled = false; b.textContent = 'Qayta bosing'; }
+  });
+  b.classList.add('gt-del');
+  return b;
+}
+// Grammar Task ro'yxatidan olib tashlangan guruh va talabalar (ma'lumotlari o'chmaydi)
+const hiddenRef = () => db.collection('settings').doc('grammarTask');
+let showHidden = false;
 async function adminHome(){
   owner = null;
   box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
-  let topics, lists;
+  let topics, lists, hidden;
   try{
-    const [t, g, u] = await Promise.all([loadTopics(), db.collection('oquv_groups').get(), db.collection('individuals').get()]);
+    const [t, g, u, h] = await Promise.all([loadTopics(), db.collection('oquv_groups').get(), db.collection('individuals').get(), hiddenRef().get()]);
     const rows = snap => snap.docs.map(d => ({ id: d.id, name: d.data().name || d.data().email || d.id }))
       .sort((a,b) => a.name.localeCompare(b.name));
-    topics = t; lists = { groups: rows(g), students: rows(u) };
+    topics = t; lists = { groups: rows(g), students: rows(u) }; hidden = new Set(h.data()?.hidden || []);
   }catch(e){ box.querySelector('p').textContent = 'Yuklanmadi: ' + e.message; return; }
   box.innerHTML = '<div class="gt-head"><h2>Grammar Task</h2></div>';
   const tabs = document.createElement('div'), list = document.createElement('div');
-  const tabBtns = [['groups','Guruhlarim'],['students','Individual talabalarim']].map(([k,label]) => btn(label, () => { ownerTab = k; draw(); }));
+  const tabBtns = [['groups','Guruhlarim'],['students','Individual talabalarim']].map(([k,label]) => btn(label, () => { ownerTab = k; showHidden = false; draw(); }));
   tabs.append(...tabBtns);
+  const setHidden = async (id, hide) => {
+    const op = firebase.firestore.FieldValue[hide ? 'arrayUnion' : 'arrayRemove'](id);
+    await hiddenRef().set({ hidden: op }, { merge: true });
+    hide ? hidden.add(id) : hidden.delete(id); draw();
+  };
   function draw(){
     tabBtns.forEach((b,i) => b.classList.toggle('gt-main', (i === 0) === (ownerTab === 'groups')));
-    list.innerHTML = lists[ownerTab].length ? '' : '<p>Ro‘yxat bo‘sh.</p>';
-    lists[ownerTab].forEach(x => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'gt-item gt-pick';
-      b.innerHTML = `<div><b>${esc(x.name)}</b><small>${topics.filter(t => (t[ownerTab] || []).includes(x.id)).length} ta mavzu</small></div><span>›</span>`;
+    const gone = lists[ownerTab].filter(x => hidden.has(x.id));
+    if(!gone.length) showHidden = false;
+    const shown = showHidden ? gone : lists[ownerTab].filter(x => !hidden.has(x.id));
+    list.innerHTML = shown.length ? '' : '<p>Ro‘yxat bo‘sh.</p>';
+    shown.forEach(x => {
+      const row = document.createElement('div'); row.className = 'gt-item';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'gt-name';
+      b.innerHTML = `<b>${esc(x.name)}</b><small>${topics.filter(t => (t[ownerTab] || []).includes(x.id)).length} ta mavzu</small>`;
       b.onclick = () => { owner = { ...x, kind: ownerTab }; ownerPage(); };
-      list.append(b);
+      row.append(b, showHidden ? btn('Qaytarish', () => setHidden(x.id, false).catch(e => alert('Saqlanmadi: ' + e.message)))
+        : trashBtn(`${x.name}: ro‘yxatdan olib tashlash`, () => setHidden(x.id, true)));
+      list.append(row);
     });
+    if(gone.length) list.append(btn(showHidden ? 'Asosiy ro‘yxat' : `Olib tashlanganlar (${gone.length})`, () => { showHidden = !showHidden; draw(); }));
   }
   box.append(tabs, list);
   draw();
@@ -582,26 +624,10 @@ async function ownerPage(){
   mine.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
     row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}</small></div>`;
-    const menu = document.createElement('div'); menu.className = 'gt-menu'; menu.hidden = true;
-    menu.append(btn('Tahrirlash', () => editor(t)),
-      btn(k === 'groups' ? 'Shu guruhdan olib tashlash' : 'Shu talabadan olib tashlash', async b => {
-        try{ await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id) }); ownerPage(); }
-        catch(e){ b.textContent = 'Saqlanmadi, qayta bosing'; }
-      }),
-      confirmBtn('Mavzuni butunlay o‘chirish', async () => {
-        const ref = db.collection('grammarTopics').doc(t.id);
-        await (t.id === BASE.id ? ref.set({ title: BASE.title, items: BASE.items, gaps: keys(BASE.items).length, deleted: true }) : ref.delete());
-        ownerPage();
+    row.append(btn('Natijalar', () => results(t)), iconBtn(PEN, 'Tahrirlash', () => editor(t)),
+      trashBtn(k === 'groups' ? 'Shu guruhdan olib tashlash' : 'Shu talabadan olib tashlash', async () => {
+        await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id) }); ownerPage();
       }));
-    const dots = btn('⋮', () => {
-      const open = menu.hidden;
-      box.querySelectorAll('.gt-menu').forEach(m => { m.hidden = true; });
-      menu.hidden = !open;
-    });
-    dots.classList.add('gt-dots'); dots.setAttribute('aria-label', 'Boshqa amallar');
-    const more = document.createElement('div'); more.className = 'gt-more';
-    more.append(dots, menu);
-    row.append(btn('Natijalar', () => results(t)), more);
     box.append(row);
   });
   window.scrollTo(0,0);
@@ -617,7 +643,11 @@ function pick(topics){
       b.disabled = true;
       try{ await saveTopic(t, { [owner.kind]: [...(t[owner.kind] || []), owner.id] }); ownerPage(); }
       catch(e){ b.disabled = false; b.textContent = 'Qayta bosing'; }
-    }, true));
+    }, true), trashBtn('Mavzuni butunlay o‘chirish', async () => {
+      const ref = db.collection('grammarTopics').doc(t.id);
+      await (t.id === BASE.id ? ref.set({ title: BASE.title, items: BASE.items, gaps: keys(BASE.items).length, deleted: true }) : ref.delete());
+      row.remove();
+    }));
     box.append(row);
   });
 }
