@@ -115,6 +115,15 @@ box.id = 'view-grammar-task'; box.hidden = true;
 ref.before(box);
 const home = document.createComment('gt'); box.before(home);
 document.head.insertAdjacentHTML('beforeend', `<style>
+.gt-remind{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65)}
+.gt-remind>div{width:100%;max-width:360px;box-sizing:border-box;padding:18px;border-radius:14px;border:1px solid #888;background:#fff;color:#000}
+.gt-remind h3{margin:0 0 8px;font-size:18px;color:inherit}
+.gt-remind p{margin:0 0 6px;font-size:14px;color:inherit}
+.gt-remind .gt-btn{display:block;width:100%;margin:8px 0 0;background:#fff;border-color:#000;color:#000}
+.gt-remind .gt-btn.gt-main{background:#000;color:#fff}
+body.dark .gt-remind>div{background:#000;color:#fff}
+body.dark .gt-remind .gt-btn{background:#000;border-color:#fff;color:#fff}
+body.dark .gt-remind .gt-btn.gt-main{background:#fff;color:#000}
 #view-grammar-task{max-width:760px;box-sizing:border-box;padding:14px 12px;border-radius:16px;background:#F3F5F9;color:#0F172A}
 #view-grammar-task h2,#view-grammar-task h3,#view-grammar-task p{margin:8px 0;color:inherit !important}
 #view-grammar-task h2{font-size:24px;font-weight:800}
@@ -910,6 +919,34 @@ if(isAdmin){
 } else {
   VIEWS.push('grammar-task');
   STUDENT_VIEW_NAV_MAP['grammar-task'] = navId;
+  // pauzadagi mashq eslatmasi: saytga har kirganda (yoki ilovaga qaytganda) chiqadi
+  let paused = null, asked = '', remindEl = null;
+  const loadPaused = () => db.collection('grammarState').where('studentId','==',currentUid).get()
+    .then(r => { paused = r.docs.map(d => d.data()).filter(x => x.status === 'paused' && (x.answers || []).some(Boolean))
+      .sort((a,b) => (b.savedAt || 0) - (a.savedAt || 0)); remind(); })
+    .catch(() => { asked = ''; });
+  function remind(){
+    if(!paused || remindEl || !box.hidden) return;
+    const st = paused.find(x => myTopics().some(t => t.id === x.topic));
+    if(!st) return;
+    const topic = myTopics().find(t => t.id === st.topic);
+    paused = null;
+    const m = document.createElement('div'); m.className = 'gt-remind';
+    m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+    m.innerHTML = `<div><h3>Grammar Task pauzada</h3><p>Siz “${esc(topic.title)}” mashqini pauza qilgansiz (${st.answers.filter(Boolean).length} / ${keys(topic.items).length} bajarilgan). Yechasizmi?</p></div>`;
+    const close = () => { m.remove(); remindEl = null; };
+    m.firstChild.append(
+      btn('Ha, davom etaman', () => {
+        close(); switchView('grammar-task');
+        if(typeof setActiveNav === 'function') setActiveNav(navId);
+        exercise(topic, st);
+      }, true),
+      btn('Keyinroq', close));
+    remindEl = m; document.body.append(m);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible' && asked && box.hidden && !remindEl) loadPaused();
+  });
   // menyu faqat biriktirilgan mavzusi bor talabaga ko'rinadi
   const sync = () => {
     if(typeof currentUid !== 'undefined' && currentUid){
@@ -927,6 +964,11 @@ if(isAdmin){
           .catch(() => { lastCode = null; });
       }
     }
+    if(typeof currentUid !== 'undefined' && currentUid && asked !== currentUid){
+      asked = currentUid; if(remindEl){ remindEl.remove(); remindEl = null; } loadPaused();
+    }
+    remind(); // mavzular kechroq yuklansa ham chiqadi
+    if(remindEl && (typeof currentUid === 'undefined' || !currentUid)){ remindEl.remove(); remindEl = null; asked = ''; }
     const d = subscribed && myTopics().length ? '' : 'none';
     if(nav.style.display !== d) nav.style.display = d;
   };
