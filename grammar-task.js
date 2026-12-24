@@ -175,11 +175,47 @@ body.dark #view-grammar-task .gt-table,body.dark #view-grammar-task .gt-table .g
 #view-grammar-task .gt-compact .gt-q{gap:5px;padding:4px 10px;margin-bottom:4px;font-size:13px;border-radius:8px}
 #view-grammar-task .gt-compact .gt-q input{width:74px !important;height:24px;font-size:13px;border-width:1.5px;border-radius:6px}
 #view-grammar-task .gt-info-score{flex:1;font-size:13px}
+#view-grammar-task .gt-tabs-type{display:flex;gap:6px;margin-bottom:8px}
+#view-grammar-task .gt-editor .gt-field{font-size:13px;padding:8px 10px;border-width:1px;border-radius:8px;margin:0 0 8px}
+#view-grammar-task .gt-editor p{font-size:12px;opacity:.7}
+#view-grammar-task .gt-opts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 18px}
+#view-grammar-task .gt-opts label{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;font-size:inherit;cursor:pointer}
+#view-grammar-task .gt-q .gt-opts input{width:16px;height:16px;margin:0;padding:0;border:0;accent-color:var(--gt-fg)}
+#view-grammar-task .gt-opts label.ok{color:#15803D;font-weight:700}
+#view-grammar-task .gt-opts label.bad{color:#B91C1C;font-weight:700}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
 const GAP = /\(([^()]*)\)/; // qavs ichi: to'g'ri javob (bir nechtasi "/" bilan)
-const keys = items => items.flatMap(line => line.split(GAP).filter((p,i) => i % 2));
+// multiple choice savoli bitta satrda saqlanadi: "savol || variant || *to'g'ri variant"
+const SEP = ' || ';
+const isMc = line => line.includes(SEP);
+const mc = line => {
+  const [q, ...raw] = line.split(SEP);
+  return { q, opts: raw.map(o => o.replace(/^\*/, '')), ans: (raw.find(o => o.startsWith('*')) || '').slice(1) };
+};
+const keys = items => items.flatMap(line => isMc(line) ? [mc(line).ans] : line.split(GAP).filter((p,i) => i % 2));
+// matndan savollarni ajratadi: savol, keyin A) B) C) variantlar, to'g'risida *
+function parseMc(text){
+  const list = [];
+  let cur = null;
+  text.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
+    const opt = line.match(/^\*?\s*[A-Fa-f]\s*[).]\s*(.+)$/);
+    if(opt && cur){
+      const right = line.startsWith('*') || /\*/.test(opt[1].slice(0,1)) || opt[1].endsWith('*');
+      cur.opts.push({ t: opt[1].replace(/^\*|\*$/g, '').trim().replace(/\//g, '∕').replace(/\|/g, '¦'), right });
+      return;
+    }
+    if(!cur || cur.opts.length || /^\d+\s*[.)]/.test(line)){ cur = { q: '', opts: [] }; list.push(cur); }
+    cur.q = `${cur.q} ${line.replace(/^\d+\s*[.)]\s*/, '').replace(/\|/g, '¦')}`.trim();
+  });
+  return list;
+}
+const mcError = x => x.opts.length < 2 ? 'kamida 2 ta variant bo‘lsin' :
+  x.opts.filter(o => o.right).length !== 1 ? 'bitta to‘g‘ri javobga * qo‘ying' :
+  x.opts.some(o => !o.t || o.t.length > 40) ? 'variant bo‘sh yoki 40 belgidan uzun' : '';
+const mcLine = x => [x.q, ...x.opts.map(o => (o.right ? '*' : '') + o.t)].join(SEP);
+const mcText = (line, i) => { const x = mc(line); return `${i+1}. ${x.q}\n` + x.opts.map((o,j) => `${'ABCDEF'[j]}) ${o}${o === x.ans ? ' *' : ''}`).join('\n'); };
 function grade(ans, items){
   const key = keys(items);
   const score = key.filter((a,i) => a.split('/').map(clean).includes(clean(ans[i]))).length;
@@ -194,7 +230,9 @@ function sheet(items){
   // hamma katak bir xil kenglikda: javob uzunligi sezilmasin
   const len = Math.max(0, ...keys(items).map(a => a.split('/')[0].length));
   const width = Math.min(240, Math.max(68, len * 10 + 20));
-  return items.map((q,i) => `<div class="gt-q"><b class="gt-n">${i+1}.</b>` + q.split(GAP).map((p,j) =>
+  return items.map((q,i) => isMc(q) ? `<div class="gt-q"><b class="gt-n">${i+1}.</b><span>${esc(mc(q).q)}</span><div class="gt-opts">` +
+    mc(q).opts.map(o => `<label><input type="radio" name="gt-mc-${i}" value="${esc(o)}">${esc(o)}</label>`).join('') +
+    `</div><input type="hidden" data-i="${n++}"></div>` : `<div class="gt-q"><b class="gt-n">${i+1}.</b>` + q.split(GAP).map((p,j) =>
     j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">`
           : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join('') + '</div>').join('');
 }
@@ -203,6 +241,14 @@ function mark(ans, items){
   box.querySelectorAll('input[data-i]').forEach(el => {
     const i = +el.dataset.i, ok = key[i].split('/').map(clean).includes(clean(ans[i]));
     el.value = ans[i] || ''; el.readOnly = true; el.className = ok ? 'ok' : 'bad';
+    if(el.type === 'hidden'){
+      el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => {
+        const chosen = clean(o.value).slice(0,40) === clean(ans[i]), right = clean(o.value) === clean(key[i]);
+        o.checked = chosen; o.disabled = true;
+        o.parentNode.className = right ? 'ok' : chosen ? 'bad' : '';
+      });
+      return;
+    }
     if(!ok) el.insertAdjacentHTML('afterend', `<span class="gt-fix">${esc(key[i])}</span>`);
   });
 }
@@ -239,17 +285,17 @@ async function studentHome(){
 function exercise(topic){
   const items = topic.items;
   const draftKey = 'gt_' + topic.id + '_' + (topic.updatedAt || 0) + '_' + currentUid;
-  box.innerHTML = `<h2>${esc(topic.title)}</h2><p>Bo‘sh joylarga to‘g‘ri so‘zni yozing.</p>`;
+  box.innerHTML = `<h2>${esc(topic.title)}</h2><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
   box.insertBefore(btn('Orqaga', studentHome), box.firstChild);
   box.insertAdjacentHTML('beforeend', sheet(items));
   const inputs = [...box.querySelectorAll('input[data-i]')];
   let draft = []; try{ draft = JSON.parse(localStorage.getItem(draftKey)) || []; }catch(e){}
-  inputs.forEach((el,i) => { el.value = draft[i] || ''; el.oninput = () => { try{ localStorage.setItem(draftKey, JSON.stringify(inputs.map(x => x.value))); }catch(e){} }; });
+  inputs.forEach((el,i) => { el.value = draft[i] || ''; if(el.type === 'hidden') el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => { o.checked = clean(o.value) === clean(el.value); }); el.oninput = () => { try{ localStorage.setItem(draftKey, JSON.stringify(inputs.map(x => x.value))); }catch(e){} }; });
   const out = document.createElement('div'); out.className = 'gt-score'; out.setAttribute('role','status');
   const check = btn('Tekshirish', async b => {
     const ans = inputs.map(x => clean(x.value).slice(0,40));
     const empty = ans.findIndex(a => !a);
-    if(empty >= 0){ out.textContent = `${ans.filter(a => !a).length} ta bo‘sh joy qoldi.`; inputs[empty].focus(); return; }
+    if(empty >= 0){ out.textContent = `${ans.filter(a => !a).length} ta ${items.some(isMc) ? 'savol javobsiz' : 'bo‘sh joy'} qoldi.`; (inputs[empty].type === 'hidden' ? inputs[empty].closest('.gt-q').querySelector('input[type=radio]') : inputs[empty]).focus(); return; }
     b.disabled = true; out.textContent = 'Saqlanmoqda…';
     const g = grade(ans, items), s = state.student || {};
     const data = {
@@ -268,6 +314,13 @@ function exercise(topic){
   box.append(out, check);
   window.scrollTo(0,0);
 }
+
+// radio tanlanganda javob yashirin katakka yoziladi (tekshirish va qoralama o'sha katak bilan ishlaydi)
+box.addEventListener('change', e => {
+  if(e.target.type !== 'radio' || !e.target.name.startsWith('gt-mc-')) return;
+  const el = e.target.closest('.gt-q').querySelector('input[data-i]');
+  el.value = e.target.value; if(el.oninput) el.oninput();
+});
 
 /* ---------- Admin ---------- */
 // ⋮ menyudan tashqariga bosilsa, menyu yopiladi
@@ -293,7 +346,7 @@ async function adminHome(){
   topics.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-row';
     const g = (t.groups || []).length, u = (t.students || []).length;
-    row.innerHTML = `<div class="gt-info"><b>${esc(t.title)}</b><div>${t.items.length} ta gap · ${g || u ? `${g} ta guruh, ${u} ta individual` : 'biriktirilmagan'}</div></div>`;
+    row.innerHTML = `<div class="gt-info"><b>${esc(t.title)}</b><div>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'} · ${g || u ? `${g} ta guruh, ${u} ta individual` : 'biriktirilmagan'}</div></div>`;
     const menu = document.createElement('div'); menu.className = 'gt-menu'; menu.hidden = true;
     menu.append(btn('Tahrirlash', () => editor(t)), confirmBtn('O‘chirish', async () => {
       const ref = db.collection('grammarTopics').doc(t.id);
@@ -313,27 +366,57 @@ async function adminHome(){
   });
 }
 function editor(topic){
-  box.innerHTML = `<h2>${topic ? 'Mavzuni tahrirlash' : 'Yangi mavzu'}</h2>
-    <label>Mavzu nomi<input class="gt-field" id="gtTitle" maxlength="80"></label>
-    <label>Gaplar (har biri alohida qatorda)<textarea class="gt-field" id="gtItems" rows="12" placeholder="I (am) a student."></textarea></label>
-    <p>To‘g‘ri javobni qavs ichiga yozing. Bir nechta javob to‘g‘ri bo‘lsa: (isn't/is not).</p>
-    <div class="gt-score" role="status"></div>`;
-  box.prepend(btn('Orqaga', adminHome));
+  let type = topic && topic.items.some(isMc) ? 'mc' : 'gap';
+  const drafts = { gap: '', mc: '' };
+  if(topic) drafts[type] = type === 'mc' ? topic.items.map(mcText).join('\n\n') : topic.items.join('\n');
+  const help = {
+    gap: ['I (am) a student.\nShe (is) a doctor.', 'Har qatorga bitta gap, to‘g‘ri javob qavs ichida. Bir nechta javob: (isn\'t/is not). 50 yoki 100 tasini birdan qo‘yish mumkin.'],
+    mc: ['1. She ___ a doctor.\nA) am\nB) is *\nC) are', 'To‘g‘ri javob oxiriga * qo‘ying. 50 yoki 100 ta savolni birdan qo‘yish mumkin.']
+  };
+  box.innerHTML = `<div class="gt-head gt-back"><h2>${topic ? 'Mavzuni tahrirlash' : 'Yangi mavzu'}</h2></div>
+    <div class="gt-editor"><div class="gt-tabs-type"></div>
+    <input class="gt-field" id="gtTitle" maxlength="80" placeholder="Mavzu nomi" aria-label="Mavzu nomi">
+    <textarea class="gt-field" id="gtItems" rows="10" aria-label="Savollar"></textarea>
+    <p></p><div class="gt-head"><b class="gt-count"></b></div>
+    <div class="gt-score" role="status"></div></div>`;
+  box.firstChild.prepend(btn('← Orqaga', adminHome));
   const title = box.querySelector('#gtTitle'), area = box.querySelector('#gtItems'), out = box.querySelector('.gt-score');
-  if(topic){ title.value = topic.title; area.value = topic.items.join('\n'); }
-  box.append(btn('Saqlash', async b => {
-    const name = title.value.trim(), items = area.value.split('\n').map(x => x.trim()).filter(Boolean);
-    const bad = items.findIndex(line => { const a = keys([line]); return !a.length || a.some(x => x.split('/').some(y => !y.trim() || y.trim().length > 40)); });
+  const count = box.querySelector('.gt-count');
+  const lines = () => area.value.split('\n').map(x => x.trim()).filter(Boolean);
+  const recount = () => { count.textContent = type === 'mc' ? `${parseMc(area.value).length} ta savol topildi` : `${lines().length} ta gap topildi`; };
+  const tabs = [['gap','Bo‘sh joyni to‘ldirish'],['mc','Multiple choice']].map(([k,t]) => btn(t, () => { drafts[type] = area.value; type = k; show(); }));
+  box.querySelector('.gt-tabs-type').append(...tabs);
+  function show(){
+    area.value = drafts[type]; area.placeholder = help[type][0];
+    box.querySelector('.gt-editor p').textContent = help[type][1];
+    tabs.forEach((b,i) => b.classList.toggle('gt-main', (i === 1) === (type === 'mc')));
+    out.textContent = ''; recount();
+  }
+  area.oninput = recount;
+  if(topic) title.value = topic.title;
+  count.after(btn('Saqlash', async b => {
+    const name = title.value.trim();
+    let items;
     if(!name){ out.textContent = 'Mavzu nomini yozing.'; return; }
-    if(!items.length){ out.textContent = 'Kamida bitta gap yozing.'; return; }
-    if(bad >= 0){ out.textContent = `${bad+1}-gapda qavs ichidagi javob yo‘q yoki juda uzun.`; return; }
+    if(type === 'mc'){
+      const list = parseMc(area.value), bad = list.findIndex(mcError);
+      if(!list.length){ out.textContent = 'Kamida bitta savol yozing.'; return; }
+      if(bad >= 0){ out.textContent = `${bad+1}-savol: ${mcError(list[bad])}.`; return; }
+      items = list.map(mcLine);
+    } else {
+      items = lines();
+      const bad = items.findIndex(line => { const a = keys([line]); return isMc(line) || !a.length || a.some(x => x.split('/').some(y => !y.trim() || y.trim().length > 40)); });
+      if(!items.length){ out.textContent = 'Kamida bitta gap yozing.'; return; }
+      if(bad >= 0){ out.textContent = `${bad+1}-gapda qavs ichidagi javob yo‘q yoki juda uzun.`; return; }
+    }
     const gaps = keys(items).length;
-    if(gaps > 300){ out.textContent = 'Bitta mavzuda 300 tagacha bo‘sh joy bo‘lsin.'; return; }
+    if(gaps > 300){ out.textContent = 'Bitta mavzuda 300 tagacha javob bo‘lsin.'; return; }
     b.disabled = true; out.textContent = 'Saqlanmoqda…';
     const col = db.collection('grammarTopics'), ref = topic ? col.doc(topic.id) : col.doc();
     try{ await ref.set({ title: name, items, gaps, groups: topic?.groups || [], students: topic?.students || [], createdAt: topic?.createdAt || Date.now(), updatedAt: Date.now() }); adminHome(); }
     catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi: ' + e.message; }
   }, true));
+  show();
   window.scrollTo(0,0);
 }
 async function assign(topic){
@@ -403,6 +486,10 @@ async function results(topic){
       table.append(b);
     });
     box.append(table);
+    const list = docs.map(d => d.data()), title = `${topic.title}: natijalar`, name = title.replace(/[\\/:*?"<>|]+/g, '-');
+    const h2 = box.querySelector('h2'); h2.style.flex = '1';
+    h2.after(btn('PDF yuklash', b => savePdf(drawTable(title, list, 1123), name, b)),
+      btn('Rasm yuklash', () => savePng(drawTable(title, list)[0], name)));
   }catch(e){ box.querySelector('p').textContent = 'Yuklanmadi: ' + e.message; }
 }
 // natijani oq fonli sahifa(lar)ga chizadi; pageH berilmasa bitta uzun rasm bo'ladi
@@ -414,7 +501,13 @@ function drawResult(r, items, pageH){
   const rows = items.map((q,i) => {
     const words = [{ t: `${i+1}.`, b: true }];
     const add = (text, color, b) => String(text).split(/\s+/).filter(Boolean).forEach(t => words.push({ t, color, b }));
-    q.split(GAP).forEach((p,j) => {
+    const x0 = isMc(q) ? mc(q) : null;
+    if(x0){
+      add(x0.q);
+      const a = ans[n++] || '', chosen = x0.opts.find(o => clean(o).slice(0,40) === clean(a)), ok = clean(a) === clean(x0.ans);
+      add(`— ${chosen || '?'}`, ok ? '#15803D' : '#B91C1C', true);
+      if(!ok) add(`(${x0.ans})`, '#15803D', true);
+    } else q.split(GAP).forEach((p,j) => {
       if(!(j % 2)) return add(p);
       const a = ans[n++] || '', ok = p.split('/').map(clean).includes(clean(a));
       add(a || '—', ok ? '#15803D' : '#B91C1C', true);
@@ -453,22 +546,46 @@ function drawResult(r, items, pageH){
   });
 }
 const fileName = r => `${r.studentName || 'natija'} - ${r.title || BASE.title}`.replace(/[\\/:*?"<>|]+/g, '-');
-function savePng(r, items){
-  drawResult(r, items)[0].toBlob(blob => {
+// barcha talabalar natijalari jadvali; pageH berilmasa bitta rasm
+function drawTable(title, list, pageH){
+  const W = 794, M = 32, H1 = 34, S = 2, x = [M, 310, 400, 455, 510];
+  const per = pageH ? Math.floor((pageH - 2*M - 80) / H1) : Math.max(1, list.length);
+  return Array.from({ length: Math.max(1, Math.ceil(list.length / per)) }, (_,k) => {
+    const part = list.slice(k*per, (k+1)*per), c = document.createElement('canvas');
+    const H = pageH || 2*M + 70 + part.length * H1;
+    c.width = W*S; c.height = H*S;
+    const g = c.getContext('2d');
+    g.scale(S,S); g.fillStyle = '#fff'; g.fillRect(0,0,W,H); g.textBaseline = 'middle';
+    g.fillStyle = '#000'; g.font = '700 18px Arial, sans-serif'; g.fillText(title, M, M+10, W - 2*M);
+    const line = (cells, y, bold) => {
+      g.font = `${bold ? '700' : '400'} 13px Arial, sans-serif`; g.fillStyle = '#000';
+      cells.forEach((t,i) => g.fillText(t, x[i], y + H1/2, (x[i+1] || W - M) - x[i] - 8));
+      g.fillStyle = '#D4D4D4'; g.fillRect(M, y + H1, W - 2*M, 1);
+    };
+    line(['Talaba','To‘g‘ri','Foiz','Baho','Sana'], M+36, true);
+    part.forEach((r,i) => {
+      const s = graded(r);
+      line([String(r.studentName || ''), `${s.score} / ${s.total}`, `${s.pct}%`, String(s.baho), when(r.at)], M+36 + (i+1)*H1);
+    });
+    return c;
+  });
+}
+function savePng(canvas, name){
+  canvas.toBlob(blob => {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = fileName(r) + '.png';
+    a.href = URL.createObjectURL(blob); a.download = name + '.png';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
 }
-function savePdf(r, items, b){
+function savePdf(pages, name, b){
   if(!window.jspdf){ b.textContent = 'PDF yuklanmadi: sahifani yangilang'; return; }
   const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
-  drawResult(r, items, 1123).forEach((c,i) => {
+  pages.forEach((c,i) => {
     if(i) pdf.addPage();
     pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297);
   });
-  pdf.save(fileName(r) + '.pdf');
+  pdf.save(name + '.pdf');
 }
 function adminOne(docRef, r, topic){
   const items = r.items || BASE.items, data = { ...r, title: r.title || topic.title };
@@ -476,7 +593,8 @@ function adminOne(docRef, r, topic){
   mark(r.answers || [], items);
   const head = box.firstChild;
   head.prepend(btn('← Orqaga', () => results(topic)));
-  head.append(btn('PDF yuklash', b => savePdf(data, items, b)), btn('Rasm yuklash', () => savePng(data, items)),
+  head.append(btn('PDF yuklash', b => savePdf(drawResult(data, items, 1123), fileName(data), b)),
+    btn('Rasm yuklash', () => savePng(drawResult(data, items)[0], fileName(data))),
     confirmBtn('O‘chirish', async () => { await docRef.delete(); results(topic); }));
   window.scrollTo(0,0);
 }
