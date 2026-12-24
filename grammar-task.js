@@ -190,18 +190,31 @@ body.dark #view-grammar-task .gt-ai{border-color:#333}
 #view-grammar-task .gt-ai-in{display:flex;gap:8px}
 #view-grammar-task .gt-ai .gt-field{margin:0}
 #view-grammar-task .gt-ai #gtCount{width:90px;flex:none}
+#view-grammar-task.gt-ex{padding:10px;border-radius:16px;background:var(--gt-bg)}
+#view-grammar-task.gt-ex .gt-top{display:flex;align-items:center;gap:10px}
+#view-grammar-task.gt-ex .gt-top h2{flex:1;margin:0;font-size:18px}
+#view-grammar-task.gt-ex .gt-count{font-size:13px;opacity:.7}
+#view-grammar-task.gt-ex p{font-size:13px;margin:0 0 8px}
+#view-grammar-task.gt-ex .gt-bar{display:block;width:100%;height:4px;margin:10px 0;accent-color:var(--gt-fg)}
+#view-grammar-task.gt-ex .gt-q{display:block;margin:0;padding:6px 4px;border-width:0 0 1px;border-radius:0;font-size:14px;line-height:30px}
+#view-grammar-task.gt-ex .gt-n{display:inline-block;min-width:24px;color:var(--gt-fg)}
+#view-grammar-task.gt-ex .gt-q input:not([type=radio]){height:28px;max-width:100%;font-size:16px;border-width:0 0 2px;border-radius:6px 6px 0 0}
+#view-grammar-task.gt-ex .gt-check{position:sticky;bottom:10px;width:100%;margin-top:10px;z-index:5}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
 const GAP = /\(([^()]*)\)/; // qavs ichi: to'g'ri javob (bir nechtasi "/" bilan)
 // multiple choice savoli bitta satrda saqlanadi: "savol || variant || *to'g'ri variant"
+// (visit: visited) -> talaba "(visit)"ni ko'radi, "visited" javob bo'ladi. (visited) ham ishlaydi.
+const ansOf = p => p.slice(p.indexOf(':') + 1).trim();
+const hintOf = p => p.includes(':') ? p.slice(0, p.indexOf(':')).trim() : '';
 const SEP = ' || ';
 const isMc = line => line.includes(SEP);
 const mc = line => {
   const [q, ...raw] = line.split(SEP);
   return { q, opts: raw.map(o => o.replace(/^\*/, '')), ans: (raw.find(o => o.startsWith('*')) || '').slice(1) };
 };
-const keys = items => items.flatMap(line => isMc(line) ? [mc(line).ans] : line.split(GAP).filter((p,i) => i % 2));
+const keys = items => items.flatMap(line => isMc(line) ? [mc(line).ans] : line.split(GAP).filter((p,i) => i % 2).map(ansOf));
 // matndan savollarni ajratadi: savol, keyin A) B) C) variantlar, to'g'risida *
 // AI javobidagi ortiqcha belgilarni olib tashlaydi (``` va **qalin**)
 const tidy = text => text.replace(/^\s*```.*$/gm, '').replace(/\*\*([^*\n]+)\*\*/g, '$1');
@@ -214,9 +227,10 @@ const aiPrompt = (type, topic, n) => (type === 'mc' ? [
 ] : [
   `Create ${n} gap-fill sentences on the English grammar topic "${topic}".`,
   'Put the whole answer inside one code block, with no other text.',
-  'One sentence per line. Write the correct answer in round brackets where the gap should be, like this:', '',
-  'I (am) a student.', "She (isn't/is not) at home.", '',
-  'Rules: do not use ___ and do not use brackets for anything else. Separate alternative correct answers with /. No numbering, no answer key, no explanations.'
+  'One sentence per line. Where the gap should be, write round brackets with the base form of the verb, a colon, then the correct form, like this:', '',
+  'I (visit: visited) my grandmother last weekend.', "She (not be: wasn't/was not) at home yesterday.", '',
+  'The student sees only the base form and types the correct form. If the topic is not about verbs, write only the correct answer in the brackets, like: I have (an) apple.', '',
+  'Rules: do not use ___ and do not use brackets or colons inside brackets for anything else. Separate alternative correct answers with /. No numbering, no answer key, no explanations.'
 ]).join('\n');
 function parseMc(text){
   const list = [];
@@ -251,12 +265,12 @@ function sheet(items){
   let n = 0;
   // hamma katak bir xil kenglikda: javob uzunligi sezilmasin
   const len = Math.max(0, ...keys(items).map(a => a.split('/')[0].length));
-  const width = Math.min(240, Math.max(68, len * 10 + 20));
+  const width = Math.min(240, Math.max(80, len * 10 + 20));
   return items.map((q,i) => isMc(q) ? `<div class="gt-q"><b class="gt-n">${i+1}.</b><span>${esc(mc(q).q)}</span><div class="gt-opts">` +
     mc(q).opts.map(o => `<label><input type="radio" name="gt-mc-${i}" value="${esc(o)}">${esc(o)}</label>`).join('') +
     `</div><input type="hidden" data-i="${n++}"></div>` : `<div class="gt-q"><b class="gt-n">${i+1}.</b>` + q.split(GAP).map((p,j) =>
-    j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">`
-          : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join('') + '</div>').join('');
+    j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` + (hintOf(p) ? ` <b>(${esc(hintOf(p))})</b>` : '')
+          : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join(' ') + '</div>').join('');
 }
 function mark(ans, items){
   const key = keys(items);
@@ -293,6 +307,7 @@ const myTopics = () => allTopics.filter(t => !t.deleted && (
   (state.indVerified && (t.students || []).includes(currentUid)) || (groupId && (t.groups || []).includes(groupId))
 )).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
 async function studentHome(){
+  box.classList.remove('gt-ex');
   box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
   const topics = myTopics();
   box.querySelector('p').textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
@@ -307,12 +322,21 @@ async function studentHome(){
 function exercise(topic){
   const items = topic.items;
   const draftKey = 'gt_' + topic.id + '_' + (topic.updatedAt || 0) + '_' + currentUid;
-  box.innerHTML = `<h2>${esc(topic.title)}</h2><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
-  box.insertBefore(btn('Orqaga', studentHome), box.firstChild);
+  const verbs = items.some(q => !isMc(q) && q.split(GAP).some((p,j) => j % 2 && hintOf(p)));
+  box.classList.add('gt-ex');
+  box.innerHTML = `<div class="gt-top"><h2>${esc(topic.title)}</h2><span class="gt-count"></span></div><progress class="gt-bar" value="0" aria-label="Bajarilgani"></progress><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : verbs ? 'Qavsdagi fe’lni zamonga moslab yozing.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
+  box.firstChild.prepend(btn('Orqaga', studentHome));
   box.insertAdjacentHTML('beforeend', sheet(items));
   const inputs = [...box.querySelectorAll('input[data-i]')];
   let draft = []; try{ draft = JSON.parse(localStorage.getItem(draftKey)) || []; }catch(e){}
   inputs.forEach((el,i) => { el.value = draft[i] || ''; if(el.type === 'hidden') el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => { o.checked = clean(o.value) === clean(el.value); }); el.oninput = () => { try{ localStorage.setItem(draftKey, JSON.stringify(inputs.map(x => x.value))); }catch(e){} }; });
+  const progress = () => {
+    const done = inputs.filter(x => x.value.trim()).length;
+    box.querySelector('.gt-count').textContent = done + ' / ' + inputs.length;
+    const bar = box.querySelector('.gt-bar'); bar.max = inputs.length || 1; bar.value = done;
+  };
+  inputs.forEach(el => { const save = el.oninput; el.oninput = () => { save(); progress(); }; el.addEventListener('input', () => { if(el.type !== 'hidden') progress(); }); });
+  progress();
   const out = document.createElement('div'); out.className = 'gt-score'; out.setAttribute('role','status');
   const check = btn('Tekshirish', async b => {
     const ans = inputs.map(x => clean(x.value).slice(0,40));
@@ -333,6 +357,7 @@ function exercise(topic){
     mark(ans, items); out.textContent = summary(g); b.remove();
     box.append(btn('Qayta ishlash', () => exercise(topic)));
   }, true);
+  check.classList.add('gt-check');
   box.append(out, check);
   window.scrollTo(0,0);
 }
@@ -392,7 +417,7 @@ function editor(topic){
   const drafts = { gap: '', mc: '' };
   if(topic) drafts[type] = type === 'mc' ? topic.items.map(mcText).join('\n\n') : topic.items.join('\n');
   const help = {
-    gap: ['I (am) a student.\nShe (is) a doctor.', 'Har qatorga bitta gap, to‘g‘ri javob qavs ichida. Bir nechta javob: (isn\'t/is not). 50 yoki 100 tasini birdan qo‘yish mumkin.'],
+    gap: ['I (visit: visited) my grandmother.\nShe (go: went) to school.', 'Har qatorga bitta gap: (fe’l: to‘g‘ri javob). Fe’lsiz mashqda faqat javob: (an). Bir nechta javob: (isn\'t/is not). 50 yoki 100 tasini birdan qo‘yish mumkin.'],
     mc: ['1. She ___ a doctor.\nA) am\nB) is *\nC) are', 'To‘g‘ri javob oxiriga * qo‘ying. 50 yoki 100 ta savolni birdan qo‘yish mumkin.']
   };
   box.innerHTML = `<div class="gt-head gt-back"><h2>${topic ? 'Mavzuni tahrirlash' : 'Yangi mavzu'}</h2></div>
@@ -548,9 +573,10 @@ function drawResult(r, items, pageH){
       if(!ok) add(`(${x0.ans})`, '#15803D', true);
     } else q.split(GAP).forEach((p,j) => {
       if(!(j % 2)) return add(p);
-      const a = ans[n++] || '', ok = p.split('/').map(clean).includes(clean(a));
+      const a = ans[n++] || '', ok = ansOf(p).split('/').map(clean).includes(clean(a));
       add(a || '—', ok ? '#15803D' : '#B91C1C', true);
-      if(!ok) add(`(${p})`, '#15803D', true);
+      if(hintOf(p)) add(`(${hintOf(p)})`);
+      if(!ok) add(`(${ansOf(p)})`, '#15803D', true);
     });
     const lines = [[]];
     let x = 0;
