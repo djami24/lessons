@@ -144,6 +144,18 @@ body.dark #view-grammar-task .gt-q input{background:#0d0d0d;color:#f1f1f1;border
 body.dark #view-grammar-task .gt-q input.ok{border-color:#4ade80;color:#4ade80}
 body.dark #view-grammar-task .gt-q input.bad{border-color:#f87171;color:#f87171}
 body.dark .gt-fix{color:#4ade80}
+#view-grammar-task .gt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#view-grammar-task .gt-head h2{font-size:18px;margin:0}
+#view-grammar-task .gt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 8px 10px 14px;margin-bottom:8px;background:#fff;border:1px solid #E2E8F0;border-radius:10px}
+#view-grammar-task .gt-info{flex:1;min-width:160px;font-size:14px}
+#view-grammar-task .gt-info div{font-size:12px;opacity:.7;margin-top:2px}
+#view-grammar-task .gt-head .gt-btn,#view-grammar-task .gt-row .gt-btn{min-height:32px;padding:4px 12px;font-size:13px;border-radius:8px;margin:0}
+#view-grammar-task .gt-more{position:relative}
+#view-grammar-task .gt-row .gt-dots{width:32px;padding:0;border-color:transparent;background:transparent;font-size:18px}
+#view-grammar-task .gt-menu{position:absolute;right:0;top:36px;z-index:20;min-width:160px;padding:4px;background:#fff;border:1px solid #CBD5E1;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#view-grammar-task .gt-menu[hidden]{display:none}
+#view-grammar-task .gt-menu .gt-btn{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;white-space:nowrap}
+body.dark #view-grammar-task .gt-row,body.dark #view-grammar-task .gt-menu{background:#171717;border-color:#2a2a2a}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -239,6 +251,10 @@ function exercise(topic){
 }
 
 /* ---------- Admin ---------- */
+// ⋮ menyudan tashqariga bosilsa, menyu yopiladi
+document.addEventListener('click', e => {
+  if(!e.target.closest('.gt-more')) box.querySelectorAll('.gt-menu').forEach(m => { m.hidden = true; });
+});
 function confirmBtn(text, fn){
   let sure = false;
   const b = btn(text, async () => {
@@ -253,18 +269,28 @@ async function adminHome(){
   let topics;
   try{ topics = await loadTopics(); }
   catch(e){ box.querySelector('p').textContent = 'Yuklanmadi. Firestore rules Publish qilinganini tekshiring. ' + e.message; return; }
-  box.querySelector('p').remove();
-  box.append(btn('+ Yangi mavzu', () => editor(), true));
+  box.innerHTML = '<div class="gt-head"><h2>Grammar Task</h2></div>';
+  box.firstChild.append(btn('+ Yangi mavzu', () => editor(), true));
   topics.forEach(t => {
-    const card = document.createElement('div'); card.className = 'gt-card';
+    const row = document.createElement('div'); row.className = 'gt-row';
     const g = (t.groups || []).length, u = (t.students || []).length;
-    card.innerHTML = `<b>${esc(t.title)}</b><div>${t.items.length} ta gap · ${g || u ? `${g} ta guruh, ${u} ta individual` : 'biriktirilmagan'}</div>`;
-    card.append(btn('Biriktirish', () => assign(t), true), btn('Natijalar', () => results(t)), btn('Tahrirlash', () => editor(t)), confirmBtn('O‘chirish', async () => {
+    row.innerHTML = `<div class="gt-info"><b>${esc(t.title)}</b><div>${t.items.length} ta gap · ${g || u ? `${g} ta guruh, ${u} ta individual` : 'biriktirilmagan'}</div></div>`;
+    const menu = document.createElement('div'); menu.className = 'gt-menu'; menu.hidden = true;
+    menu.append(btn('Tahrirlash', () => editor(t)), confirmBtn('O‘chirish', async () => {
       const ref = db.collection('grammarTopics').doc(t.id);
       await (t.id === BASE.id ? ref.set({ title: BASE.title, items: BASE.items, gaps: keys(BASE.items).length, deleted: true }) : ref.delete());
       adminHome();
     }));
-    box.append(card);
+    const dots = btn('⋮', () => {
+      const open = menu.hidden;
+      box.querySelectorAll('.gt-menu').forEach(m => { m.hidden = true; });
+      menu.hidden = !open;
+    });
+    dots.classList.add('gt-dots'); dots.setAttribute('aria-label', 'Boshqa amallar');
+    const more = document.createElement('div'); more.className = 'gt-more';
+    more.append(dots, menu);
+    row.append(btn('Biriktirish', () => assign(t), true), btn('Natijalar', () => results(t)), more);
+    box.append(row);
   });
 }
 function editor(topic){
