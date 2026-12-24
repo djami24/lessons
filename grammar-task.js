@@ -210,6 +210,11 @@ body.dark #view-grammar-task .gt-ai{border-color:#333}
 #view-grammar-task .gt-why::after{content:'';position:absolute;inset:-8px}
 #view-grammar-task .gt-why-text{flex-basis:100%;margin:4px 0;padding:8px 10px;border:1.5px solid #B91C1C;border-radius:10px;font-size:13px;line-height:19px}
 #view-grammar-task .gt-why-text[hidden]{display:none}
+body.dark #view-grammar-task.gt-ex{background:#000}
+#view-grammar-task .gt-modal{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.65)}
+#view-grammar-task .gt-modal>div{width:100%;max-width:360px;padding:16px;border-radius:14px;border:1px solid #888;background:var(--gt-bg)}
+#view-grammar-task .gt-modal .gt-btn{display:block;width:100%;margin:8px 0 0}
+#view-grammar-task .gt-note{font-size:13px;margin:2px 0 10px}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -333,32 +338,75 @@ let allTopics = [], groupId = '', lastCode = null, subscribed = false;
 const myTopics = () => allTopics.filter(t => !t.deleted && (
   (state.indVerified && (t.students || []).includes(currentUid)) || (groupId && (t.groups || []).includes(groupId))
 )).sort((a,b) => (a.createdAt || 0) - (b.createdAt || 0));
+const stateRef = id => db.collection('grammarState').doc(id + '__' + currentUid);
+const myName = () => { const x = state.student || {}; return (x.name || [x.firstName, x.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80); };
+let stopSaving = () => {};
 async function studentHome(){
+  stopSaving(); stopSaving = () => {};
   box.classList.remove('gt-ex');
   if(home.parentNode && box.previousSibling !== home) home.after(box);
   box.innerHTML = '<h2>Grammar Task</h2><p>Yuklanmoqda…</p>';
-  const topics = myTopics();
-  box.querySelector('p').textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
-  topics.forEach(t => { const b = btn(`${t.title} (${keys(t.items).length} ta mashq)`, () => exercise(t), true); b.style.cssText = 'display:block;width:100%'; box.append(b); });
-  const list = document.createElement('div'); box.append(list);
+  const msg = box.querySelector('p');
+  let rows, states = {};
   try{
-    const snap = await db.collection('grammarSubs').where('studentId','==',currentUid).get();
-    const rows = snap.docs.map(d => d.data()).sort((a,b) => (b.at?.seconds||0) - (a.at?.seconds||0));
-    list.innerHTML = rows.length ? '<h3>Natijalarim</h3>' + rows.map(r => `<div class="gt-q">${esc(r.title || BASE.title)}, ${when(r.at)}: ${summary(graded(r))}</div>`).join('') : '';
-  }catch(e){ list.textContent = 'Natijalar yuklanmadi. Sahifani yangilang.'; }
+    const [a, b] = await Promise.all(['grammarSubs','grammarState'].map(c => db.collection(c).where('studentId','==',currentUid).get()));
+    rows = a.docs.map(d => d.data()).sort((x,y) => (y.at?.seconds||0) - (x.at?.seconds||0));
+    b.docs.forEach(d => { states[d.data().topic] = d.data(); });
+  }catch(e){ msg.textContent = 'Yuklanmadi. Internetni tekshirib, sahifani yangilang.'; return; }
+  if(box.classList.contains('gt-ex')) return;
+  const topics = myTopics();
+  msg.textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
+  topics.forEach(t => {
+    const st = states[t.id], total = keys(t.items).length;
+    // eski natijasi bor, holati yozilmagan mavzu ham qulflangan
+    const locked = st ? st.status === 'done' : rows.some(r => r.topic === t.id);
+    const done = (st?.answers || []).filter(Boolean).length;
+    const card = document.createElement('div'); card.className = 'gt-card';
+    card.innerHTML = `<b>${esc(t.title)}</b><p class="gt-note">${locked ? '🔒 Topshirilgan. Qayta ishlash uchun ustozingizdan ruxsat oling.'
+      : done ? `⏸ Pauzada: ${done} / ${total}. Tugatishni unutmang.` : st ? 'Qayta ishlashga ruxsat berildi.' : `${total} ta mashq`}</p>`;
+    if(!locked){
+      const b = btn(done ? 'Davom ettirish' : 'Boshlash', () => exercise(t, st), true);
+      b.style.cssText = 'display:block;width:100%;margin:0'; card.append(b);
+    }
+    box.append(card);
+  });
+  if(rows.length) box.insertAdjacentHTML('beforeend', '<h3>Natijalarim</h3>' + rows.map(r => `<div class="gt-q">${esc(r.title || BASE.title)}, ${when(r.at)}: ${summary(graded(r))}</div>`).join(''));
 }
-function exercise(topic){
+function exercise(topic, st){
+  stopSaving();
   const items = topic.items;
   const draftKey = 'gt_' + topic.id + '_' + (topic.updatedAt || 0) + '_' + currentUid;
   const verbs = items.some(q => !isMc(q) && q.split(GAP).some((p,j) => j % 2 && hintOf(p)));
   box.classList.add('gt-ex');
   document.body.append(box); // to'liq ekran: ota element ta'sir qilmasin
   box.innerHTML = `<div class="gt-top"><h2>${esc(topic.title)}</h2><span class="gt-count"></span></div><progress class="gt-bar" value="0" aria-label="Bajarilgani"></progress><p>${items.some(isMc) ? 'To‘g‘ri javobni tanlang.' : verbs ? 'Qavsdagi fe’lni zamonga moslab yozing.' : 'Bo‘sh joylarga to‘g‘ri so‘zni yozing.'}</p>`;
-  box.firstChild.prepend(btn('Orqaga', studentHome));
+  box.firstChild.prepend(btn('Orqaga', () => leave()));
   box.insertAdjacentHTML('beforeend', sheet(items));
   const inputs = [...box.querySelectorAll('input[data-i]')];
-  let draft = []; try{ draft = JSON.parse(localStorage.getItem(draftKey)) || []; }catch(e){}
-  inputs.forEach((el,i) => { el.value = draft[i] || ''; if(el.type === 'hidden') el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => { o.checked = clean(o.value) === clean(el.value); }); el.oninput = () => { try{ localStorage.setItem(draftKey, JSON.stringify(inputs.map(x => x.value))); }catch(e){} }; });
+  const rev = topic.updatedAt || 0;
+  let local = null; try{ local = JSON.parse(localStorage.getItem(draftKey)); }catch(e){}
+  if(Array.isArray(local)) local = { a: local, t: 0 };
+  const remote = st && st.rev === rev ? st : null;
+  const draft = (local && (!st || local.t > (st.savedAt || 0)) ? local.a : remote?.answers) || [];
+  let timer = 0, dirty = false, closed = false;
+  const values = () => inputs.map(x => x.value.slice(0,40));
+  const stateData = status => ({ studentId: currentUid, studentName: myName(), topic: topic.id, answers: values(), status, rev, savedAt: Date.now() });
+  const push = () => {
+    clearTimeout(timer);
+    if(!dirty || closed) return;
+    dirty = false;
+    stateRef(topic.id).set(stateData('paused')).catch(() => { dirty = true; });
+  };
+  const changed = () => {
+    dirty = true;
+    try{ localStorage.setItem(draftKey, JSON.stringify({ a: values(), t: Date.now() })); }catch(e){}
+    clearTimeout(timer); timer = setTimeout(push, 2000);
+  };
+  // ilova yopilsa yoki fonga o'tsa: avtomatik pauza
+  const hidden = () => { if(document.visibilityState === 'hidden') push(); };
+  document.addEventListener('visibilitychange', hidden);
+  stopSaving = () => { push(); closed = true; document.removeEventListener('visibilitychange', hidden); };
+  inputs.forEach((el,i) => { el.value = draft[i] || ''; if(el.type === 'hidden') el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => { o.checked = clean(o.value) === clean(el.value); }); el.oninput = changed; });
   const progress = () => {
     const done = inputs.filter(x => x.value.trim()).length;
     box.querySelector('.gt-count').textContent = done + ' / ' + inputs.length;
@@ -367,29 +415,45 @@ function exercise(topic){
   inputs.forEach(el => { const save = el.oninput; el.oninput = () => { save(); progress(); }; el.addEventListener('input', () => { if(el.type !== 'hidden') progress(); }); });
   progress();
   const out = document.createElement('div'); out.className = 'gt-score'; out.setAttribute('role','status');
-  const check = btn('Tekshirish', async b => {
+  let sending = false;
+  async function finish(){
+    if(sending) return;
     const ans = inputs.map(x => clean(x.value).slice(0,40));
-    const empty = ans.findIndex(a => !a);
-    const left = ans.filter(a => !a).length;
-    if(left === ans.length){ out.textContent = 'Kamida bitta javob yozing.'; return; }
-    if(left && b.dataset.sure !== String(left)){
-      b.dataset.sure = left; b.textContent = 'Shu holatda yuborish';
-      out.textContent = `${ans.length - left} ta bajarildi, ${left} ta bo‘sh. Yuborish uchun yana bir marta bosing.`; return;
-    }
-    b.disabled = true; out.textContent = 'Saqlanmoqda…';
-    const g = grade(ans, items), s = state.student || {};
-    const data = {
-      studentId: currentUid,
-      studentName: (s.name || [s.firstName, s.lastName].filter(Boolean).join(' ') || 'Talaba').slice(0,80),
-      topic: topic.id, title: topic.title, answers: ans, score: g.score,
+    sending = true; check.disabled = true; out.textContent = 'Saqlanmoqda…';
+    clearTimeout(timer); closed = true;
+    const g = grade(ans, items);
+    const batch = db.batch();
+    batch.set(stateRef(topic.id), stateData('done'));
+    batch.set(db.collection('grammarSubs').doc(), {
+      studentId: currentUid, studentName: myName(), topic: topic.id, title: topic.title,
+      answers: ans, score: g.score, items, // keyin mavzu o'zgarsa ham eski natija buzilmaydi
       at: firebase.firestore.FieldValue.serverTimestamp()
-    };
-    data.items = items; // keyin mavzu o'zgarsa ham eski natija buzilmaydi
-    try{ await db.collection('grammarSubs').add(data); }
-    catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi. Internetni tekshiring yoki sahifani yangilang.'; return; }
-    if(!left) try{ localStorage.removeItem(draftKey); }catch(e){} // chala bo‘lsa keyin davom ettiradi
-    mark(ans, items, true); out.textContent = summary({ ...g, done: ans.length - left }); b.remove();
-    box.append(btn('Qayta ishlash', () => exercise(topic)));
+    });
+    try{ await batch.commit(); }
+    catch(e){ sending = false; closed = false; dirty = true; check.disabled = false; out.textContent = 'Saqlanmadi. Internetni tekshiring yoki sahifani yangilang.'; return; }
+    try{ localStorage.removeItem(draftKey); }catch(e){}
+    mark(ans, items, true); out.textContent = summary({ ...g, done: ans.filter(Boolean).length }); check.remove();
+  }
+  function leave(){
+    const done = inputs.filter(x => x.value.trim()).length;
+    if(sending || closed || !done) return studentHome();
+    const m = document.createElement('div'); m.className = 'gt-modal';
+    m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+    m.innerHTML = `<div><h3>Mashqdan chiqyapsiz</h3><p>${done} / ${inputs.length} bajarildi. Tugatsangiz, qayta ishlash uchun ustoz ruxsati kerak bo‘ladi.</p></div>`;
+    m.firstChild.append(
+      btn('Pauza qilish', () => { dirty = true; studentHome(); }, true),
+      btn('Tugatib, ustozga topshirish', () => { m.remove(); finish(); }),
+      btn('Davom etaman', () => m.remove()));
+    box.append(m);
+  }
+  const check = btn('Tekshirish', async b => {
+    const left = inputs.filter(x => !x.value.trim()).length;
+    if(left === inputs.length){ out.textContent = 'Kamida bitta javob yozing.'; return; }
+    if(left && b.dataset.sure !== String(left)){
+      b.dataset.sure = left; b.textContent = 'Shu holatda topshirish';
+      out.textContent = `${inputs.length - left} ta bajarildi, ${left} ta bo‘sh. Topshirsangiz, mavzu qulflanadi. Yana bir marta bosing.`; return;
+    }
+    finish();
   }, true);
   check.classList.add('gt-check');
   const foot = document.createElement('div'); foot.className = 'gt-foot';
@@ -586,6 +650,30 @@ async function results(topic){
       table.append(b);
     });
     box.append(table);
+    const stateDocs = await db.collection('grammarState').where('topic','==',topic.id).get();
+    const states = {}; stateDocs.docs.forEach(d => { states[d.data().studentId] = d.data(); });
+    const seen = new Set();
+    const rowEls = [...table.children].slice(1);
+    docs.forEach((doc,i) => {
+      const r = doc.data();
+      if(seen.has(r.studentId)) return;
+      seen.add(r.studentId);
+      const st = states[r.studentId];
+      if(st && st.status !== 'done') return;
+      const allow = btn(`${r.studentName}: qayta ishlashga ruxsat berish`, async b => {
+        b.disabled = true;
+        const g = graded(r);
+        try{
+          // chala bo'lsa to'xtagan joyidan, to'liq bo'lsa boshidan
+          await db.collection('grammarState').doc(topic.id + '__' + r.studentId).set({
+            studentId: r.studentId, studentName: r.studentName, topic: topic.id, status: 'paused',
+            answers: g.done < g.total ? r.answers : [], rev: st ? st.rev : (topic.updatedAt || 0), savedAt: Date.now() });
+          b.textContent = `${r.studentName}: ruxsat berildi`;
+        }catch(e){ b.disabled = false; b.textContent = 'Saqlanmadi, qayta bosing'; }
+      });
+      allow.style.margin = '4px 8px 8px';
+      rowEls[i].after(allow);
+    });
     const list = docs.map(d => d.data()), title = `${topic.title}: natijalar`, name = title.replace(/[\\/:*?"<>|]+/g, '-');
     const h2 = box.querySelector('h2'); h2.style.flex = '1';
     h2.after(btn('PDF yuklash', b => savePdf(drawTable(title, list, 1123), name, b)),
@@ -696,7 +784,7 @@ function adminOne(docRef, r, topic){
   head.prepend(btn('← Orqaga', () => results(topic)));
   head.append(btn('PDF yuklash', b => savePdf(drawResult(data, items, 1123), fileName(data), b)),
     btn('Rasm yuklash', () => savePng(drawResult(data, items)[0], fileName(data))),
-    confirmBtn('O‘chirish', async () => { await docRef.delete(); results(topic); }));
+    confirmBtn('O‘chirish', async () => { await docRef.delete(); await db.collection('grammarState').doc(r.topic + '__' + r.studentId).delete(); results(topic); }));
   window.scrollTo(0,0);
 }
 
