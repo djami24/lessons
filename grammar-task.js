@@ -200,7 +200,10 @@ body.dark #view-grammar-task .gt-ai{border-color:#333}
 #view-grammar-task.gt-ex .gt-q{display:block;margin:0;padding:6px 4px;border-width:0 0 1px;border-radius:0;font-size:14px;line-height:30px}
 #view-grammar-task.gt-ex .gt-n{display:inline-block;min-width:24px;color:var(--gt-fg)}
 #view-grammar-task.gt-ex .gt-q input:not([type=radio]){height:28px;max-width:100%;font-size:16px;border-width:0 0 2px;border-radius:6px 6px 0 0}
-#view-grammar-task.gt-ex .gt-check{position:sticky;bottom:10px;width:100%;margin-top:10px;z-index:5}
+#view-grammar-task.gt-ex .gt-foot{position:sticky;bottom:0;z-index:5;padding:6px 0;background:var(--gt-bg)}
+#view-grammar-task.gt-ex .gt-foot .gt-score{margin:0 0 6px;font-size:14px;text-align:center}
+#view-grammar-task.gt-ex .gt-foot .gt-score:empty{display:none}
+#view-grammar-task.gt-ex .gt-check{width:100%;margin:0}
 #view-grammar-task.gt-ex{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;overscroll-behavior:contain;width:auto;max-width:none;margin:0;border-radius:0;background:var(--gt-bg);padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,calc((100% - 760px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
 #view-grammar-task.gt-ex .gt-q input:not([type=radio]){width:130px !important}
 </style>`);
@@ -261,8 +264,8 @@ function grade(ans, items){
   const pct = key.length ? Math.floor(score * 100 / key.length) : 0;
   return { score, total: key.length, pct, baho: pct >= 86 ? 5 : pct >= 71 ? 4 : pct >= 56 ? 3 : 2 };
 }
-const graded = r => grade(r.answers || [], r.items || BASE.items);
-const summary = g => `${g.score} / ${g.total} to‘g‘ri (${g.pct}%), baho: ${g.baho}`;
+const graded = r => ({ ...grade(r.answers || [], r.items || BASE.items), done: (r.answers || []).filter(Boolean).length });
+const summary = g => (g.done < g.total ? `${g.done} / ${g.total} bajarilgan, ` : '') + `${g.score} / ${g.total} to‘g‘ri (${g.pct}%), baho: ${g.baho}`;
 const when = t => t && t.toDate ? t.toDate().toLocaleString('uz-UZ') : '';
 function sheet(items){
   let n = 0;
@@ -275,20 +278,21 @@ function sheet(items){
     j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` + (hintOf(p) ? ` <b>(${esc(hintOf(p))})</b>` : '')
           : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join(' ') + '</div>').join('');
 }
-function mark(ans, items){
+function mark(ans, items, hideEmpty){
   const key = keys(items);
   box.querySelectorAll('input[data-i]').forEach(el => {
     const i = +el.dataset.i, ok = key[i].split('/').map(clean).includes(clean(ans[i]));
     el.value = ans[i] || ''; el.readOnly = true; el.className = ok ? 'ok' : 'bad';
     if(el.type === 'hidden'){
       el.closest('.gt-q').querySelectorAll('input[type=radio]').forEach(o => {
+        if(hideEmpty && !ans[i]){ o.disabled = true; return; }
         const chosen = clean(o.value).slice(0,40) === clean(ans[i]), right = clean(o.value) === clean(key[i]);
         o.checked = chosen; o.disabled = true;
         o.parentNode.className = right ? 'ok' : chosen ? 'bad' : '';
       });
       return;
     }
-    if(!ok) el.insertAdjacentHTML('afterend', `<span class="gt-fix">${esc(key[i])}</span>`);
+    if(!ok && !(hideEmpty && !ans[i])) el.insertAdjacentHTML('afterend', `<span class="gt-fix">${esc(key[i])}</span>`);
   });
 }
 async function loadTopics(){
@@ -346,7 +350,12 @@ function exercise(topic){
   const check = btn('Tekshirish', async b => {
     const ans = inputs.map(x => clean(x.value).slice(0,40));
     const empty = ans.findIndex(a => !a);
-    if(empty >= 0){ out.textContent = `${ans.filter(a => !a).length} ta ${items.some(isMc) ? 'savol javobsiz' : 'bo‘sh joy'} qoldi.`; (inputs[empty].type === 'hidden' ? inputs[empty].closest('.gt-q').querySelector('input[type=radio]') : inputs[empty]).focus(); return; }
+    const left = ans.filter(a => !a).length;
+    if(left === ans.length){ out.textContent = 'Kamida bitta javob yozing.'; return; }
+    if(left && b.dataset.sure !== String(left)){
+      b.dataset.sure = left; b.textContent = 'Shu holatda yuborish';
+      out.textContent = `${ans.length - left} ta bajarildi, ${left} ta bo‘sh. Yuborish uchun yana bir marta bosing.`; return;
+    }
     b.disabled = true; out.textContent = 'Saqlanmoqda…';
     const g = grade(ans, items), s = state.student || {};
     const data = {
@@ -358,12 +367,13 @@ function exercise(topic){
     data.items = items; // keyin mavzu o'zgarsa ham eski natija buzilmaydi
     try{ await db.collection('grammarSubs').add(data); }
     catch(e){ b.disabled = false; out.textContent = 'Saqlanmadi. Internetni tekshiring yoki sahifani yangilang.'; return; }
-    try{ localStorage.removeItem(draftKey); }catch(e){}
-    mark(ans, items); out.textContent = summary(g); b.remove();
+    if(!left) try{ localStorage.removeItem(draftKey); }catch(e){} // chala bo‘lsa keyin davom ettiradi
+    mark(ans, items, true); out.textContent = summary({ ...g, done: ans.length - left }); b.remove();
     box.append(btn('Qayta ishlash', () => exercise(topic)));
   }, true);
   check.classList.add('gt-check');
-  box.append(out, check);
+  const foot = document.createElement('div'); foot.className = 'gt-foot';
+  foot.append(out, check); box.append(foot);
   box.scrollTop = 0;
   window.scrollTo(0,0);
 }
