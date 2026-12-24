@@ -183,6 +183,13 @@ body.dark #view-grammar-task .gt-table,body.dark #view-grammar-task .gt-table .g
 #view-grammar-task .gt-q .gt-opts input{width:16px;height:16px;margin:0;padding:0;border:0;accent-color:var(--gt-fg)}
 #view-grammar-task .gt-opts label.ok{color:#15803D;font-weight:700}
 #view-grammar-task .gt-opts label.bad{color:#B91C1C;font-weight:700}
+#view-grammar-task .gt-ai{border:1px solid #D4D4D4;border-radius:10px;padding:10px 14px;margin-bottom:8px}
+body.dark #view-grammar-task .gt-ai{border-color:#333}
+#view-grammar-task .gt-ai .gt-head{margin:0;font-size:13px}
+#view-grammar-task .gt-ai p{margin:6px 0}
+#view-grammar-task .gt-ai-in{display:flex;gap:8px}
+#view-grammar-task .gt-ai .gt-field{margin:0}
+#view-grammar-task .gt-ai #gtCount{width:90px;flex:none}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
@@ -196,10 +203,25 @@ const mc = line => {
 };
 const keys = items => items.flatMap(line => isMc(line) ? [mc(line).ans] : line.split(GAP).filter((p,i) => i % 2));
 // matndan savollarni ajratadi: savol, keyin A) B) C) variantlar, to'g'risida *
+// AI javobidagi ortiqcha belgilarni olib tashlaydi (``` va **qalin**)
+const tidy = text => text.replace(/^\s*```.*$/gm, '').replace(/\*\*([^*\n]+)\*\*/g, '$1');
+const aiPrompt = (type, topic, n) => (type === 'mc' ? [
+  `Create ${n} multiple choice questions on the English grammar topic "${topic}".`,
+  'Put the whole answer inside one code block, with no other text.',
+  'Format every question exactly like this:', '',
+  '1. She ___ a doctor.', 'A) am', 'B) is *', 'C) are', 'D) be', '',
+  'Rules: exactly one correct option, marked with * at the end. Each option is under 40 characters. Number the questions. Leave an empty line between questions. No answer key, no explanations, no headings.'
+] : [
+  `Create ${n} gap-fill sentences on the English grammar topic "${topic}".`,
+  'Put the whole answer inside one code block, with no other text.',
+  'One sentence per line. Write the correct answer in round brackets where the gap should be, like this:', '',
+  'I (am) a student.', "She (isn't/is not) at home.", '',
+  'Rules: do not use ___ and do not use brackets for anything else. Separate alternative correct answers with /. No numbering, no answer key, no explanations.'
+]).join('\n');
 function parseMc(text){
   const list = [];
   let cur = null;
-  text.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
+  tidy(text).split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
     const opt = line.match(/^\*?\s*[A-Fa-f]\s*[).]\s*(.+)$/);
     if(opt && cur){
       const right = line.startsWith('*') || /\*/.test(opt[1].slice(0,1)) || opt[1].endsWith('*');
@@ -376,13 +398,16 @@ function editor(topic){
   box.innerHTML = `<div class="gt-head gt-back"><h2>${topic ? 'Mavzuni tahrirlash' : 'Yangi mavzu'}</h2></div>
     <div class="gt-editor"><div class="gt-tabs-type"></div>
     <input class="gt-field" id="gtTitle" maxlength="80" placeholder="Mavzu nomi" aria-label="Mavzu nomi">
+    <div class="gt-ai"><div class="gt-head"><b>Sun’iy intellekt uchun prompt</b></div>
+    <p>1. Mavzu va sonini yozing. 2. Promptni nusxalab, AI’ga yuboring. 3. Javobini pastdagi katakka qo‘ying.</p>
+    <div class="gt-ai-in"><input class="gt-field" id="gtAiTopic" placeholder="Grammatika mavzusi, masalan: Past Simple" aria-label="Prompt mavzusi"><input class="gt-field" id="gtCount" type="number" min="1" max="100" value="50" aria-label="Savollar soni"></div></div>
     <textarea class="gt-field" id="gtItems" rows="10" aria-label="Savollar"></textarea>
     <p></p><div class="gt-head"><b class="gt-count"></b></div>
     <div class="gt-score" role="status"></div></div>`;
   box.firstChild.prepend(btn('← Orqaga', adminHome));
   const title = box.querySelector('#gtTitle'), area = box.querySelector('#gtItems'), out = box.querySelector('.gt-score');
   const count = box.querySelector('.gt-count');
-  const lines = () => area.value.split('\n').map(x => x.trim()).filter(Boolean);
+  const lines = () => tidy(area.value).split('\n').map(x => x.trim()).filter(Boolean);
   const recount = () => { count.textContent = type === 'mc' ? `${parseMc(area.value).length} ta savol topildi` : `${lines().length} ta gap topildi`; };
   const tabs = [['gap','Bo‘sh joyni to‘ldirish'],['mc','Multiple choice']].map(([k,t]) => btn(t, () => { drafts[type] = area.value; type = k; show(); }));
   box.querySelector('.gt-tabs-type').append(...tabs);
@@ -394,6 +419,20 @@ function editor(topic){
   }
   area.oninput = recount;
   if(topic) title.value = topic.title;
+  box.querySelector('.gt-ai .gt-head').append(btn('Promptni nusxalash', async b => {
+    const subject = box.querySelector('#gtAiTopic').value.trim() || title.value.trim();
+    const n = Math.min(100, Math.max(1, parseInt(box.querySelector('#gtCount').value, 10) || 50));
+    if(!subject){ out.textContent = 'Prompt uchun grammatika mavzusini yozing.'; return; }
+    const text = aiPrompt(type, subject, n);
+    try{ await navigator.clipboard.writeText(text); }
+    catch(e){
+      const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select();
+      const ok = document.execCommand('copy'); t.remove();
+      if(!ok){ out.textContent = 'Nusxalanmadi. Brauzer ruxsatini tekshiring.'; return; }
+    }
+    out.textContent = ''; b.textContent = 'Nusxalandi';
+    setTimeout(() => { b.textContent = 'Promptni nusxalash'; }, 2000);
+  }));
   count.after(btn('Saqlash', async b => {
     const name = title.value.trim();
     let items;
