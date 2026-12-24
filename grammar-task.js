@@ -206,19 +206,25 @@ body.dark #view-grammar-task .gt-ai{border-color:#333}
 #view-grammar-task.gt-ex .gt-check{width:100%;margin:0}
 #view-grammar-task.gt-ex{position:fixed;inset:0;z-index:2147483000;overflow-y:auto;overscroll-behavior:contain;width:auto;max-width:none;margin:0;border-radius:0;background:var(--gt-bg);padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,calc((100% - 760px)/2)) calc(12px + env(safe-area-inset-bottom,0px))}
 #view-grammar-task.gt-ex .gt-q input:not([type=radio]){width:130px !important}
+#view-grammar-task .gt-why{position:relative;width:16px;height:16px;min-height:0;margin:0 5px;padding:0;border:0;border-radius:50%;background:#B91C1C;color:#fff;font-size:11px;font-weight:700;line-height:16px;font-family:inherit;vertical-align:middle;cursor:pointer;flex:none}
+#view-grammar-task .gt-why::after{content:'';position:absolute;inset:-8px}
+#view-grammar-task .gt-why-text{flex-basis:100%;margin:4px 0;padding:8px 10px;border:1.5px solid #B91C1C;border-radius:10px;font-size:13px;line-height:19px}
+#view-grammar-task .gt-why-text[hidden]{display:none}
 </style>`);
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean = v => String(v || '').trim().toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/\s+/g, ' ');
 const GAP = /\(([^()]*)\)/; // qavs ichi: to'g'ri javob (bir nechtasi "/" bilan)
 // multiple choice savoli bitta satrda saqlanadi: "savol || variant || *to'g'ri variant"
 // (visit: visited) -> talaba "(visit)"ni ko'radi, "visited" javob bo'ladi. (visited) ham ishlaydi.
-const ansOf = p => p.slice(p.indexOf(':') + 1).trim();
-const hintOf = p => p.includes(':') ? p.slice(0, p.indexOf(':')).trim() : '';
+const whyOf = p => p.includes('|') ? p.slice(p.indexOf('|') + 1).trim() : '';
+const ansOf = p => { const x = p.split('|')[0]; return x.slice(x.indexOf(':') + 1).trim(); };
+const hintOf = p => { const x = p.split('|')[0]; return x.includes(':') ? x.slice(0, x.indexOf(':')).trim() : ''; };
 const SEP = ' || ';
 const isMc = line => line.includes(SEP);
 const mc = line => {
-  const [q, ...raw] = line.split(SEP);
-  return { q, opts: raw.map(o => o.replace(/^\*/, '')), ans: (raw.find(o => o.startsWith('*')) || '').slice(1) };
+  const [q, ...all] = line.split(SEP);
+  const raw = all.filter(o => !o.startsWith('?'));
+  return { q, why: (all.find(o => o.startsWith('?')) || '').slice(1), opts: raw.map(o => o.replace(/^\*/, '')), ans: (raw.find(o => o.startsWith('*')) || '').slice(1) };
 };
 const keys = items => items.flatMap(line => isMc(line) ? [mc(line).ans] : line.split(GAP).filter((p,i) => i % 2).map(ansOf));
 // matndan savollarni ajratadi: savol, keyin A) B) C) variantlar, to'g'risida *
@@ -228,20 +234,23 @@ const aiPrompt = (type, topic, n) => (type === 'mc' ? [
   `Create ${n} multiple choice questions on the English grammar topic "${topic}".`,
   'Put the whole answer inside one code block, with no other text.',
   'Format every question exactly like this:', '',
-  '1. She ___ a doctor.', 'A) am', 'B) is *', 'C) are', 'D) be', '',
-  'Rules: exactly one correct option, marked with * at the end. Each option is under 40 characters. Number the questions. Leave an empty line between questions. No answer key, no explanations, no headings.'
+  '1. She ___ a doctor.', 'A) am', 'B) is *', 'C) are', 'D) be', 'Izoh: She uchun to be fe’li "is" bo‘ladi.', '',
+  'Rules: exactly one correct option, marked with * at the end. Each option is under 40 characters. Number the questions. After the options add one line starting with "Izoh:" that explains in simple Uzbek why the correct option is right. Leave an empty line between questions. No answer key, no headings.'
 ] : [
   `Create ${n} gap-fill sentences on the English grammar topic "${topic}".`,
   'Put the whole answer inside one code block, with no other text.',
   'One sentence per line. Where the gap should be, write round brackets with the base form of the verb, a colon, then the correct form, like this:', '',
-  'I (visit: visited) my grandmother last weekend.', "She (not be: wasn't/was not) at home yesterday.", '',
-  'The student sees only the base form and types the correct form. If the topic is not about verbs, write only the correct answer in the brackets, like: I have (an) apple.', '',
-  'Rules: do not use ___ and do not use brackets or colons inside brackets for anything else. Separate alternative correct answers with /. No numbering, no answer key, no explanations.'
+  'I (visit: visited | "last weekend" o‘tgan zamonni bildiradi, visit + ed) my grandmother last weekend.', "She (not be: wasn't/was not | yesterday o‘tgan zamon, she bilan was ishlatiladi) at home yesterday.", '',
+  'After | inside the brackets, explain in simple Uzbek, in under 150 characters, why that answer is right. The explanation must not contain brackets or the | sign.', '',
+  'The student sees only the base form and types the correct form. If the topic is not about verbs, write only the correct answer and the explanation, like: I have (an | unli tovush oldidan an ishlatiladi) apple.', '',
+  'Rules: do not use ___ and do not use brackets or colons inside brackets for anything else. Separate alternative correct answers with /. No numbering, no answer key.'
 ]).join('\n');
 function parseMc(text){
   const list = [];
   let cur = null;
   tidy(text).split('\n').map(x => x.trim()).filter(Boolean).forEach(line => {
+    const why = line.match(/^Izoh\s*:\s*(.+)$/i);
+    if(why && cur){ cur.why = why[1].replace(/\|/g, '¦'); return; }
     const opt = line.match(/^\*?\s*[A-Fa-f]\s*[).]\s*(.+)$/);
     if(opt && cur){
       const right = line.startsWith('*') || /\*/.test(opt[1].slice(0,1)) || opt[1].endsWith('*');
@@ -256,8 +265,8 @@ function parseMc(text){
 const mcError = x => x.opts.length < 2 ? 'kamida 2 ta variant bo‘lsin' :
   x.opts.filter(o => o.right).length !== 1 ? 'bitta to‘g‘ri javobga * qo‘ying' :
   x.opts.some(o => !o.t || o.t.length > 40) ? 'variant bo‘sh yoki 40 belgidan uzun' : '';
-const mcLine = x => [x.q, ...x.opts.map(o => (o.right ? '*' : '') + o.t)].join(SEP);
-const mcText = (line, i) => { const x = mc(line); return `${i+1}. ${x.q}\n` + x.opts.map((o,j) => `${'ABCDEF'[j]}) ${o}${o === x.ans ? ' *' : ''}`).join('\n'); };
+const mcLine = x => [x.q, ...x.opts.map(o => (o.right ? '*' : '') + o.t), ...(x.why ? ['?' + x.why] : [])].join(SEP);
+const mcText = (line, i) => { const x = mc(line); return `${i+1}. ${x.q}\n` + x.opts.map((o,j) => `${'ABCDEF'[j]}) ${o}${o === x.ans ? ' *' : ''}`).join('\n') + (x.why ? `\nIzoh: ${x.why}` : ''); };
 function grade(ans, items){
   const key = keys(items);
   const score = key.filter((a,i) => a.split('/').map(clean).includes(clean(ans[i]))).length;
@@ -278,7 +287,17 @@ function sheet(items){
     j % 2 ? `<input data-i="${n++}" style="width:${width}px" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i+1}-gap">` + (hintOf(p) ? ` <b>(${esc(hintOf(p))})</b>` : '')
           : (p.trim() ? `<span>${esc(p.trim())}</span>` : '')).join(' ') + '</div>').join('');
 }
+function addWhy(el, why){
+  if(!why) return;
+  const q = el.closest('.gt-q'), b = document.createElement('button'), d = document.createElement('div');
+  b.type = 'button'; b.className = 'gt-why'; b.textContent = '?'; b.setAttribute('aria-label', 'Nega xato?'); b.setAttribute('aria-expanded', 'false');
+  d.className = 'gt-why-text'; d.hidden = true; d.innerHTML = `<b>Nega xato:</b> ${esc(why)}`;
+  b.onclick = () => { d.hidden = !d.hidden; b.setAttribute('aria-expanded', String(!d.hidden)); };
+  if(el.type === 'hidden') q.querySelector('.gt-n').after(b); else el.before(b);
+  q.append(d);
+}
 function mark(ans, items, hideEmpty){
+  const whys = items.flatMap(line => isMc(line) ? [mc(line).why] : line.split(GAP).filter((p,i) => i % 2).map(whyOf));
   const key = keys(items);
   box.querySelectorAll('input[data-i]').forEach(el => {
     const i = +el.dataset.i, ok = key[i].split('/').map(clean).includes(clean(ans[i]));
@@ -290,9 +309,10 @@ function mark(ans, items, hideEmpty){
         o.checked = chosen; o.disabled = true;
         o.parentNode.className = right ? 'ok' : chosen ? 'bad' : '';
       });
+      if(!ok && !(hideEmpty && !ans[i])) addWhy(el, whys[i]);
       return;
     }
-    if(!ok && !(hideEmpty && !ans[i])) el.insertAdjacentHTML('afterend', `<span class="gt-fix">${esc(key[i])}</span>`);
+    if(!ok && !(hideEmpty && !ans[i])) { el.insertAdjacentHTML('afterend', `<span class="gt-fix">${esc(key[i])}</span>`); addWhy(el, whys[i]); }
   });
 }
 async function loadTopics(){
@@ -433,7 +453,7 @@ function editor(topic){
   const drafts = { gap: '', mc: '' };
   if(topic) drafts[type] = type === 'mc' ? topic.items.map(mcText).join('\n\n') : topic.items.join('\n');
   const help = {
-    gap: ['I (visit: visited) my grandmother.\nShe (go: went) to school.', 'Har qatorga bitta gap: (fe’l: to‘g‘ri javob). Fe’lsiz mashqda faqat javob: (an). Bir nechta javob: (isn\'t/is not). 50 yoki 100 tasini birdan qo‘yish mumkin.'],
+    gap: ['I (visit: visited) my grandmother.\nShe (go: went) to school.', 'Har qatorga bitta gap: (fe’l: to‘g‘ri javob | izoh). Izoh ixtiyoriy. Fe’lsiz mashqda faqat javob: (an). Bir nechta javob: (isn\'t/is not). 50 yoki 100 tasini birdan qo‘yish mumkin.'],
     mc: ['1. She ___ a doctor.\nA) am\nB) is *\nC) are', 'To‘g‘ri javob oxiriga * qo‘ying. 50 yoki 100 ta savolni birdan qo‘yish mumkin.']
   };
   box.innerHTML = `<div class="gt-head gt-back"><h2>${topic ? 'Mavzuni tahrirlash' : 'Yangi mavzu'}</h2></div>
