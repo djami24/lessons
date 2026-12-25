@@ -2450,7 +2450,7 @@ body #view-chat .chat-textarea{font-family:inherit !important;resize:none}
           <div class="pc-name" id="profileHeadName"></div>
           <div class="pc-group" id="profileHeadGroup" hidden></div>
           <button type="button" class="btn btn-amber" id="profileStoryBtn" style="margin-top:14px;">+ Story qo‘shish</button>
-          <button type="button" class="btn btn-ghost" id="profileGrowthBtn" style="margin-top:10px;">Statistikani PDF yuklash</button>
+          <button type="button" class="btn btn-ghost" id="profileGrowthBtn" style="margin-top:10px;">O‘sish statistikasi</button>
           <p class="form-error" id="profilePhotoError" role="alert" hidden style="margin:.6em 0 0;"></p>
         </div>
 
@@ -11967,8 +11967,6 @@ function lvlOpen(k){
 });
 </script>
 <script src="../grammar-task.js?v=33"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* Talaba profili: o'sish statistikasi (admin paneldagi hisobot bilan bir xil) */
 (function(){
@@ -12031,41 +12029,8 @@ function ojRenderGrowth(rows){
   // oq/qora mavzu ranglarni buzmasligi uchun inline ranglar !important
   const sheet = parts.filter(Boolean).join('').replace(/(color|background):(#[0-9a-f]{6})/g, '$1:$2 !important');
   box.innerHTML = '<style>#ojGrowthSheet{background:#fff !important}#ojGrowthSheet *{color:#152041 !important}#ojGrowthSheet table *{background:transparent !important}</style>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn btn-primary btn-sm" data-save="pdf">PDF yuklash</button><button type="button" class="btn btn-ghost btn-sm" data-save="png">Rasm yuklash</button></div>' +
     '<div style="overflow-x:auto"><div id="ojGrowthSheet" style="width:900px;box-sizing:border-box;padding:28px;display:flex;flex-direction:column;gap:16px;font-family:Arial,sans-serif">' + sheet + '</div></div>';
-  box.querySelectorAll('[data-save]').forEach(b => b.onclick = () => ojSaveGrowth(b));
 }
-
-async function ojSaveGrowth(btn){
-  const sheet = document.getElementById('ojGrowthSheet');
-  const file = 'Osish_' + (_ojActiveStudentName || 'talaba').replace(/[^\p{L}\p{N}]+/gu, '_');
-  const shot = el => html2canvas(el, { scale: 2, backgroundColor: '#ffffff', windowWidth: 1200 });
-  btn.disabled = true;
-  const wrap = document.getElementById('stGrowth'); wrap.classList.add('exp');
-  try {
-    if (btn.dataset.save === 'png') {
-      const blob = await new Promise(async res => (await shot(sheet)).toBlob(res, 'image/png'));
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob); link.download = file + '.png'; link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
-    } else {
-      // har bir blok alohida qo'yiladi: sahifa o'rtasidan kesilib qolmaydi
-      const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
-      let y = 10;
-      for (const el of sheet.children) {
-        const c = await shot(el);
-        let w = 190, h = c.height * w / c.width;
-        if (h > 277) { w = w * 277 / h; h = 277; }
-        if (y + h > 287) { pdf.addPage(); y = 10; }
-        pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 10, y, w, h);
-        y += h + 4;
-      }
-      pdf.save(file + '.pdf');
-    }
-  } catch (e) { alert('Yuklab bo\'lmadi: ' + e.message); }
-  finally { btn.disabled = false; wrap.classList.remove('exp'); }
-}
-
 
 // ball formulasi admin paneldagi bilan bir xil (test bo'lsa: 40/30/30)
 function score(g, t){
@@ -12080,20 +12045,21 @@ function lessonCount(days, ym){
   for (let i = 1; i <= new Date(y, m + 1, 0).getDate(); i++) if (days.includes(keys[new Date(y, m, i).getDay()])) n++;
   return n;
 }
-// tugma bosilganda hisobot ko'rinmas joyda tuziladi va darhol PDF bo'lib yuklanadi
+// statistika faqat oynada ko'rsatiladi
 async function open(){
-  const btn = document.getElementById('profileGrowthBtn'), label = btn.textContent;
-  const say = text => { btn.textContent = text; setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 3000); };
-  btn.disabled = true; btn.textContent = 'Tayyorlanmoqda…';
   document.getElementById('stGrowth')?.remove();
-  const wrap = document.createElement('div'); wrap.id = 'stGrowth'; wrap.setAttribute('aria-hidden', 'true');
-  wrap.style.cssText = 'position:absolute;left:-10000px;top:0;width:900px;';
-  wrap.innerHTML = '<div id="ojGrowth"></div>';
+  const wrap = document.createElement('div'); wrap.id = 'stGrowth';
+  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+  wrap.innerHTML = '<div class="stg-in"><button type="button">Yopish</button><div id="ojGrowth"><p>Yuklanmoqda…</p></div></div>';
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  wrap.querySelector('button').onclick = close;
+  document.addEventListener('keydown', onKey);
   document.body.append(wrap);
   const box = wrap.querySelector('#ojGrowth');
   try {
     const st = state.student || {}, code = st.oquvProgressCode;
-    if (!code) { say('Hali statistika yo\'q'); return; }
+    if (!code) { box.textContent = 'Hali statistika yo\'q.'; return; }
     const ref = db.collection('oquv_progress').doc(code);
     const [snap, pDoc, avg] = await Promise.all([ref.collection('entries').get(), ref.get(), getMyTestAvg()]);
     const gid = pDoc.data()?.groupId;
@@ -12106,20 +12072,23 @@ async function open(){
       const g = mystAgg(byMonth[ym]);
       return g.marked ? { ym, att: g.att, hw: g.hw, score: score(g, t), marked: g.marked, n: lessonCount(days, ym), no: g.no, late: g.late, pun: g.punCnt } : null;
     }).filter(Boolean));
-    const save = box.querySelector('[data-save="pdf"]');
-    if (!save) { say('Kamida 2 oylik yozuv kerak'); return; }
-    await ojSaveGrowth(save);
-    btn.textContent = label; btn.disabled = false;
-  } catch (e) { console.warn(e); say('Yuklanmadi, qayta urinib ko\'ring'); }
-  finally { wrap.remove(); }
+  } catch (e) { console.warn(e); box.textContent = 'Statistika yuklanmadi. Internetni tekshirib, qayta urinib ko\'ring.'; }
 }
 document.getElementById('profileGrowthBtn')?.addEventListener('click', open);
 })();
 </script>
 <style>
 /* sayt tugmalari kabi oq-qora */
-#profileGrowthBtn{background:#111 !important;color:#fff !important;border:1.5px solid #111 !important;border-radius:999px;width:100%;box-shadow:none}
+#profileGrowthBtn, #stGrowth .stg-in > button{background:#111 !important;color:#fff !important;border:1.5px solid #111 !important;border-radius:999px;box-shadow:none}
+#profileGrowthBtn{width:100%}
 body.dark #profileGrowthBtn{background:#fff !important;color:#111 !important;border-color:#fff !important}
+#stGrowth{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);overflow:auto;padding:12px}
+#stGrowth .stg-in{max-width:932px;margin:0 auto;background:#fff;color:#152041;border-radius:16px;padding:14px}
+#stGrowth .stg-in > button{position:sticky;top:8px;z-index:1;padding:8px 20px;font-weight:700;cursor:pointer;margin-bottom:10px}
+#stGrowth #ojGrowthSheet{width:100% !important;padding:6px !important}
+#stGrowth #ojGrowthSheet div[style*="gap:8px"]{flex-wrap:wrap}
+#stGrowth #ojGrowthSheet div[style*="gap:8px"] > div{min-width:90px}
+#stGrowth #ojGrowthSheet table{font-size:14px}
 </style>
 </body>
 </html>
