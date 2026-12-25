@@ -5047,7 +5047,8 @@ async function loadHwPointsBadge(){
     document.getElementById('hwPointsSub').textContent = 'Shu oy (reyting uchun) · ' + (P.lessons ? P.lessons + ' ta dars hisobida' : 'hali dars belgilanmagan');
     const dl = document.getElementById('hwPointsDelta');
     if(dl){
-      if(P.bonus){ dl.hidden = false; dl.classList.toggle('down', P.bonus < 0); dl.textContent = mystSigned(P.bonus) + ' qo\'shimcha'; }
+      const extra = P.bonus - P.bonusList.reduce((s, x) => s + (x.source === 'grammar' ? x.points : 0), 0);
+      if(extra){ dl.hidden = false; dl.classList.toggle('down', extra < 0); dl.textContent = mystSigned(extra) + ' qo\'shimcha'; }
       else dl.hidden = true;
     }
     box.hidden = false;
@@ -5218,9 +5219,12 @@ function openBallInfo(tab){
   }
 
   // Qo'shimcha point (admin qo'shgan) va ayirilgan point — sababi bilan
-  const plusList = c.bonusList.filter(x => x.points > 0), minusList = c.bonusList.filter(x => x.points < 0);
+  const gram = c.bonusList.filter(x => x.source === 'grammar'), gramSum = gram.reduce((s, x) => s + x.points, 0);
+  const plusList = c.bonusList.filter(x => x.points > 0 && x.source !== 'grammar'), minusList = c.bonusList.filter(x => x.points < 0);
   const itemRow = (x, neg) => `<div class="bal-bonus-item"><span style="color:${neg ? '#e5484d' : '#16a34a'};font-weight:700">${mystSigned(x.points)}</span><span style="flex:1;opacity:1">${_esc(x.reason || (neg ? 'Sabab ko\'rsatilmagan' : 'Qo\'shimcha point'))}</span><span>${_esc(x.date.slice(5).replace('-', '.'))}</span></div>`;
-  h += grp('Qo\'shimcha point', c.bonusPlus ? '+' + c.bonusPlus : '0', c.bonusPlus ? 'O\'qituvchi tomonidan berilgan — sababi pastda' : 'Bu oy qo\'shimcha point berilmagan', '#0e9f6e');
+  h += grp('Grammar Task', gramSum ? '+' + gramSum : '—', gram.length ? gram.length + ' ta mashq uchun' : 'Bu oy grammar point yo\'q', gramSum ? '#0e9f6e' : MYST_C.gray);
+  h += gram.map(x => sub(_esc(x.reason.replace('Grammar Task: ', '')), _esc(x.date.slice(5).replace('-', '.')), '+' + x.points)).join('');
+  h += grp('Qo\'shimcha point', c.bonusPlus - gramSum ? '+' + (c.bonusPlus - gramSum) : '0', c.bonusPlus - gramSum ? 'O\'qituvchi tomonidan berilgan — sababi pastda' : 'Bu oy qo\'shimcha point berilmagan', '#0e9f6e');
   h += plusList.map(x => itemRow(x, false)).join('');
   h += grp('Ayirilgan point', c.bonusMinus ? '\u2212' + Math.abs(c.bonusMinus) : '0', c.bonusMinus ? 'O\'qituvchi tomonidan ayirilgan — sababi pastda' : 'Bu oy point ayirilmagan', '#e5484d');
   h += minusList.map(x => itemRow(x, true)).join('');
@@ -11961,6 +11965,6 @@ function lvlOpen(k){
   }, true);
 });
 </script>
-<script src="../grammar-task.js?v=24"></script>
+<script src="../grammar-task.js?v=26"></script>
 </body>
 </html>
