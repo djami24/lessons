@@ -13673,11 +13673,13 @@ function ojRenderGrowth(rows){
 async function ojSaveGrowth(btn){
   const sheet = document.getElementById('ojGrowthSheet');
   const file = 'Osish_' + (_ojActiveStudentName || 'talaba').replace(/[^\p{L}\p{N}]+/gu, '_');
-  const shot = el => html2canvas(el, { scale: 2, backgroundColor: '#ffffff', windowWidth: 1200 });
+  // rasm uchun 4 barobar aniqlik (juda uzun hisobotda brauzer chegarasidan oshmaydi)
+  const big = Math.min(4, Math.sqrt(40e6 / (sheet.offsetWidth * sheet.offsetHeight)));
+  const shot = (el, scale = 2) => html2canvas(el, { scale, backgroundColor: '#ffffff', windowWidth: 1200 });
   btn.disabled = true;
   try {
     if (btn.dataset.save === 'png') {
-      const blob = await new Promise(async res => (await shot(sheet)).toBlob(res, 'image/png'));
+      const blob = await new Promise(async res => (await shot(sheet, big)).toBlob(res, 'image/png'));
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob); link.download = file + '.png'; link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 2000);
