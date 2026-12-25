@@ -2450,7 +2450,7 @@ body #view-chat .chat-textarea{font-family:inherit !important;resize:none}
           <div class="pc-name" id="profileHeadName"></div>
           <div class="pc-group" id="profileHeadGroup" hidden></div>
           <button type="button" class="btn btn-amber" id="profileStoryBtn" style="margin-top:14px;">+ Story qo‘shish</button>
-          <button type="button" class="btn btn-ghost" id="profileGrowthBtn" style="margin-top:10px;">O‘sish statistikasi (PDF / rasm)</button>
+          <button type="button" class="btn btn-ghost" id="profileGrowthBtn" style="margin-top:10px;">Statistikani PDF yuklash</button>
           <p class="form-error" id="profilePhotoError" role="alert" hidden style="margin:.6em 0 0;"></p>
         </div>
 
@@ -12080,17 +12080,20 @@ function lessonCount(days, ym){
   for (let i = 1; i <= new Date(y, m + 1, 0).getDate(); i++) if (days.includes(keys[new Date(y, m, i).getDay()])) n++;
   return n;
 }
+// tugma bosilganda hisobot ko'rinmas joyda tuziladi va darhol PDF bo'lib yuklanadi
 async function open(){
+  const btn = document.getElementById('profileGrowthBtn'), label = btn.textContent;
+  const say = text => { btn.textContent = text; setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 3000); };
+  btn.disabled = true; btn.textContent = 'Tayyorlanmoqda…';
   document.getElementById('stGrowth')?.remove();
-  const wrap = document.createElement('div'); wrap.id = 'stGrowth';
-  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
-  wrap.innerHTML = '<div class="stg-in"><button type="button" class="btn btn-primary btn-sm">Yopish</button><div id="ojGrowth"><p>Yuklanmoqda…</p></div></div>';
-  wrap.querySelector('button').onclick = () => wrap.remove();
+  const wrap = document.createElement('div'); wrap.id = 'stGrowth'; wrap.setAttribute('aria-hidden', 'true');
+  wrap.style.cssText = 'position:absolute;left:-10000px;top:0;width:900px;';
+  wrap.innerHTML = '<div id="ojGrowth"></div>';
   document.body.append(wrap);
   const box = wrap.querySelector('#ojGrowth');
   try {
     const st = state.student || {}, code = st.oquvProgressCode;
-    if (!code) { box.innerHTML = '<p>Hali statistika yo\'q.</p>'; return; }
+    if (!code) { say('Hali statistika yo\'q'); return; }
     const ref = db.collection('oquv_progress').doc(code);
     const [snap, pDoc, avg] = await Promise.all([ref.collection('entries').get(), ref.get(), getMyTestAvg()]);
     const gid = pDoc.data()?.groupId;
@@ -12103,19 +12106,20 @@ async function open(){
       const g = mystAgg(byMonth[ym]);
       return g.marked ? { ym, att: g.att, hw: g.hw, score: score(g, t), marked: g.marked, n: lessonCount(days, ym), no: g.no, late: g.late, pun: g.punCnt } : null;
     }).filter(Boolean));
-  } catch (e) { console.warn(e); box.textContent = 'Statistika yuklanmadi. Internetni tekshirib, qayta urinib ko\'ring.'; }
+    const save = box.querySelector('[data-save="pdf"]');
+    if (!save) { say('Kamida 2 oylik yozuv kerak'); return; }
+    await ojSaveGrowth(save);
+    btn.textContent = label; btn.disabled = false;
+  } catch (e) { console.warn(e); say('Yuklanmadi, qayta urinib ko\'ring'); }
+  finally { wrap.remove(); }
 }
 document.getElementById('profileGrowthBtn')?.addEventListener('click', open);
 })();
 </script>
 <style>
-#stGrowth{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);overflow:auto;padding:12px}
-#stGrowth .stg-in{max-width:932px;margin:0 auto;background:#fff;color:#152041;border-radius:16px;padding:14px}
-#stGrowth .stg-in > button{margin-bottom:10px}
-#stGrowth:not(.exp) #ojGrowthSheet{width:100% !important;padding:6px !important}
-#stGrowth:not(.exp) #ojGrowthSheet div[style*="gap:8px"]{flex-wrap:wrap}
-#stGrowth:not(.exp) #ojGrowthSheet div[style*="gap:8px"] > div{min-width:90px}
-#stGrowth #ojGrowthSheet table{font-size:14px}
+/* sayt tugmalari kabi oq-qora */
+#profileGrowthBtn{background:#111 !important;color:#fff !important;border:1.5px solid #111 !important;border-radius:999px;width:100%;box-shadow:none}
+body.dark #profileGrowthBtn{background:#fff !important;color:#111 !important;border-color:#fff !important}
 </style>
 </body>
 </html>
