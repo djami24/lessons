@@ -13611,33 +13611,92 @@ function ojEnsureMonthTest(){
     if (t && t.avg !== null && t.avg !== undefined) { _ojMonthTestAvg = t.avg; ojRenderMonthStats(); }
   }).catch(() => {});
 }
-// Barcha o'qigan oylar bo'yicha o'sish: birinchi oy bilan oxirgi oy solishtiriladi
+// Barcha o'qigan oylar bo'yicha o'sish hisoboti (PDF va rasm qilib yuklanadi)
 function ojRenderGrowth(rows){
   const box = document.getElementById('ojGrowth');
+  rows = rows.filter(r => r.score !== null && r.score !== undefined);
   if (rows.length < 2) { box.innerHTML = '<p class="ojp-note">O\'sishni ko\'rish uchun kamida 2 oylik yozuv kerak.</p>'; return; }
-  const sets = [['Ball','score','#d97706'], ['Davomat','att','#10b981'], ['Uy vazifa','hw','#4f6ef7']];
-  const W = 720, H = 240, x = i => 40 + i * (W - 70) / (rows.length - 1), y = v => 15 + (100 - v) * 1.9;
-  const has = v => v !== null && v !== undefined && !isNaN(v);
-  const verdict = d => d > 0 ? ['▲ O\'syapti', '#10b981'] : d < 0 ? ['▼ Pasayyapti', '#ef4444'] : ['• O\'zgarmagan', '#8a8f9c'];
-  const sign = d => (d > 0 ? '+' : '') + d;
-  let cards = '', lines = '';
-  sets.forEach(([name, k, col]) => {
-    const pts = rows.map((r, i) => ({ i, v: has(r[k]) ? Math.round(r[k]) : null })).filter(p => p.v !== null);
-    if (!pts.length) return;
-    lines += '<polyline fill="none" stroke="' + col + '" stroke-width="3" points="' + pts.map(p => x(p.i) + ',' + y(p.v)).join(' ') + '"/>' +
-      pts.map(p => '<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="4" fill="' + col + '"><title>' + rpLabel(rows[p.i].ym) + ' · ' + name + ': ' + p.v + '</title></circle>').join('');
-    if (pts.length < 2) return;
-    const first = pts[0].v, last = pts[pts.length - 1].v, d = last - first, [txt, c] = verdict(d);
-    cards += '<div style="border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:10px 14px;flex:1;min-width:180px;">' +
-      '<b style="color:' + col + '">● ' + name + '</b><div style="font-weight:700;color:' + c + '">' + txt + ' (' + sign(d) + ')</div>' +
-      '<small>' + first + ' → ' + last + ' · oxirgi oyda ' + sign(last - pts[pts.length - 2].v) + '</small></div>';
-  });
-  const grid = [0, 25, 50, 75, 100].map(v => '<line x1="40" x2="' + (W - 30) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="currentColor" opacity=".12"/><text x="4" y="' + (y(v) + 4) + '" font-size="11" fill="currentColor" opacity=".6">' + v + '</text>').join('');
-  const step = Math.ceil(rows.length / 7);
-  const labels = rows.map((r, i) => (rows.length - 1 - i) % step ? '' : '<text x="' + x(i) + '" y="' + (H - 4) + '" font-size="11" text-anchor="middle" fill="currentColor">' + rpLabel(r.ym).split(' ')[0].slice(0, 3) + " '" + r.ym.slice(2, 4) + '</text>').join('');
-  box.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' + cards + '</div>' +
-    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:' + W + 'px;height:auto;" role="img" aria-label="Oylar bo\'yicha ball, davomat va uy vazifa">' + grid + lines + labels + '</svg>' +
-    '<p class="ojp-note">' + rpLabel(rows[0].ym) + ' — ' + rpLabel(rows[rows.length - 1].ym) + ' (' + rows.length + ' oy). Joriy oy hali tugamagan bo\'lishi mumkin.</p>';
+  const G = '#08704f', R = '#b42318', N = '#4b5263';
+  const a = rows[0], z = rows[rows.length - 1], d = z.score - a.score;
+  const now = new Date(), nowYm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const mon = r => rpLabel(r.ym), name = escapeHtml(_ojActiveStudentName || 'Talaba');
+  const best = rows.reduce((m, r) => r.score >= m.score ? r : m), worst = rows.reduce((m, r) => r.score < m.score ? r : m);
+  const move = x => x > 0 ? ['▲ ' + x + ' ball ko\'tarildi', G] : x < 0 ? ['▼ ' + (-x) + ' ball tushdi', R] : ['o\'zgarmadi', N];
+  const [word, col, bg] = d > 0 ? ['▲ Talaba o\'syapti', G, '#e7f6ef'] : d < 0 ? ['▼ Talaba pasayyapti', R, '#fdecea'] : ['Natija o\'zgarmagan', N, '#f3f5f9'];
+  const summary = mon(a) + 'da <b>' + a.score + ' ball</b> edi, ' + mon(z) + 'da <b>' + z.score + ' ball</b>: ' + rows.length + ' oylik o\'qish davomida <b>' + (d ? Math.abs(d) + ' ballga ' + (d > 0 ? 'ko\'tarildi' : 'tushdi') : 'o\'zgarmadi') + '</b>. Eng past natija ' + mon(worst) + 'da (' + worst.score + ' ball), eng yaxshisi ' + mon(best) + 'da (' + best.score + ' ball).';
+  const story = r => [r.no ? r.no + ' ta darsga kelmagan' : 'birorta dars qoldirmagan', r.late ? r.late + ' marta kech qolgan' : 'kech qolmagan', 'davomati ' + rpPct(r.att), 'uy vazifani ' + rpPct(r.hw) + ' bajargan'].join(', ');
+  const h2 = t => '<h2 style="margin:8px 0 0;font-size:22px">' + t + '</h2>';
+  const chip = (t, v) => '<div style="flex:1;background:#f3f5f9;border-radius:10px;padding:10px"><div style="font-size:13px;color:' + N + '">' + t + '</div><b style="font-size:18px">' + v + '</b></div>';
+  const months = rows.map((r, i) => {
+    const [tag, c] = i ? move(r.score - rows[i - 1].score) : ['boshlanish', N];
+    const s = story(r);
+    return '<div style="border:1px solid #d9dde6;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:20px">' + (i + 1) + '. ' + mon(r) + (r.ym === nowYm ? ' (joriy)' : '') + '</b><span style="font-weight:700;color:' + c + '">' + r.score + ' ball · ' + tag + '</span></div>' +
+      '<div style="height:12px;background:#eceef3;border-radius:6px"><div style="width:' + Math.max(0, Math.min(100, r.score)) + '%;height:12px;background:' + c + ';border-radius:6px"></div></div>' +
+      '<div style="display:flex;gap:8px">' + chip('Belgilangan darslar', r.marked + (r.n ? ' / ' + r.n : '')) + chip('Davomat', rpPct(r.att)) + chip('Uy vazifa', rpPct(r.hw)) + chip('Qoldirgan', r.no) + chip('Kech qolgan', r.late) + chip('Jazo', r.pun) + '</div>' +
+      '<div style="font-size:16px;line-height:1.55">' + s[0].toUpperCase() + s.slice(1) + '.</div></div>';
+  }).join('');
+  const metrics = [['Umumiy ball', 'score', v => v, 1], ['Davomat', 'att', rpPct, 1], ['Uy vazifa', 'hw', rpPct, 1], ['Qoldirgan darslari', 'no', v => v, -1], ['Kech qolishi', 'late', v => v, -1], ['Jazo', 'pun', v => v, -1]];
+  const good = [], bad = [];
+  const table = metrics.map(([t, k, f, dir]) => {
+    const x = Math.round((z[k] || 0) - (a[k] || 0)), c = x * dir > 0 ? G : x * dir < 0 ? R : N;
+    if (x) (x * dir > 0 ? good : bad).push(t + ': ' + f(a[k]) + ' → ' + f(z[k]) + '.');
+    return '<tr><td style="padding:10px;border-top:1px solid #d9dde6"><b>' + t + '</b></td><td style="border-top:1px solid #d9dde6">' + f(a[k]) + '</td><td style="border-top:1px solid #d9dde6">' + f(z[k]) + '</td><td style="border-top:1px solid #d9dde6;font-weight:700;color:' + c + '">' + (x ? (x > 0 ? '▲ ' : '▼ ') + Math.abs(x) : 'o\'zgarmagan') + '</td></tr>';
+  }).join('');
+  const todo = [];
+  if (z.no) todo.push('Darslarni qoldirmaslik.');
+  if (z.late) todo.push('Darsga kech qolmaslik.');
+  if (Math.round(z.hw) < 100) todo.push('Uy vazifani har darsda to\'liq bajarish.');
+  todo.push(z.score >= 90 ? 'Balni 90 dan yuqori ushlab turish.' : 'Keyingi oyda balni ' + Math.min(100, Math.round(z.score) + 10) + ' ga yetkazish.');
+  const list = (t, c, items) => '<div style="background:' + c + ';border-radius:14px;padding:16px 18px"><b style="font-size:18px">' + t + '</b><ul style="margin:10px 0 0;padding-left:22px;line-height:1.7">' + items.map(i => '<li>' + i + '</li>').join('') + '</ul></div>';
+  const grade = z.score >= 90 ? 'A\'lo' : z.score >= 75 ? 'Yaxshi' : z.score >= 60 ? 'Qoniqarli' : 'Yaxshilash kerak';
+  const parts = [
+    '<h1 style="margin:0;font-size:25px">O\'sish statistikasi: ' + name + '</h1>',
+    '<div style="background:' + bg + ';border-radius:16px;padding:20px 24px"><div style="font-size:29px;font-weight:800;color:' + col + '">' + word + '</div><div style="font-size:17px;line-height:1.6;margin-top:6px">' + summary + '</div></div>',
+    '<div>' + h2('Boshlaganida va hozir') + '<table style="width:100%;border-collapse:collapse;text-align:left;margin-top:8px"><tr><th style="padding:8px 10px">Nima</th><th>' + mon(a) + '</th><th>' + mon(z) + '</th><th>O\'zgarish</th></tr>' + table + '</table></div>',
+    h2('Har oyda nima bo\'ldi?'), months, h2('Xulosa'),
+    '<p style="margin:0;font-size:17px;line-height:1.65">' + name + ': ' + summary + '</p>',
+    good.length ? list('Nimalar yaxshilandi', '#e7f6ef', good) : '',
+    list('Qayerda qiynalgan', '#fdecea', bad.concat('Eng past oy ' + mon(worst) + ': ' + story(worst) + '.')),
+    list('Endi nima qilish kerak', '#eaf0fe', todo),
+    '<div style="border:2px solid ' + col + ';border-radius:14px;padding:16px 18px;font-size:18px"><b>Yakuniy baho (' + mon(z) + '): ' + grade + ', ' + z.score + ' ball.</b></div>',
+    '<div style="font-size:14px;line-height:1.5;color:' + N + '"><b>Ball nima?</b> 100 ballik umumiy baho. Davomat va uy vazifadan (test bo\'lsa, testdan ham) hisoblanadi, jazo olingan kunlar uchun ball ayiriladi.</div>'
+  ];
+  // oq/qora mavzu ranglarni buzmasligi uchun inline ranglar !important
+  const sheet = parts.filter(Boolean).join('').replace(/(color|background):(#[0-9a-f]{6})/g, '$1:$2 !important');
+  box.innerHTML = '<style>#ojGrowthSheet{background:#fff !important}#ojGrowthSheet *{color:#152041 !important}#ojGrowthSheet table *{background:transparent !important}</style>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="btn btn-primary btn-sm" data-save="pdf">PDF yuklash</button><button type="button" class="btn btn-ghost btn-sm" data-save="png">Rasm yuklash</button></div>' +
+    '<div style="overflow-x:auto"><div id="ojGrowthSheet" style="width:900px;box-sizing:border-box;padding:28px;display:flex;flex-direction:column;gap:16px;font-family:Arial,sans-serif">' + sheet + '</div></div>';
+  box.querySelectorAll('[data-save]').forEach(b => b.onclick = () => ojSaveGrowth(b));
+}
+
+async function ojSaveGrowth(btn){
+  const sheet = document.getElementById('ojGrowthSheet');
+  const file = 'Osish_' + (_ojActiveStudentName || 'talaba').replace(/[^\p{L}\p{N}]+/gu, '_');
+  const shot = el => html2canvas(el, { scale: 2, backgroundColor: '#ffffff', windowWidth: 1200 });
+  btn.disabled = true;
+  try {
+    if (btn.dataset.save === 'png') {
+      const blob = await new Promise(async res => (await shot(sheet)).toBlob(res, 'image/png'));
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = file + '.png'; link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    } else {
+      // har bir blok alohida qo'yiladi: sahifa o'rtasidan kesilib qolmaydi
+      const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+      let y = 10;
+      for (const el of sheet.children) {
+        const c = await shot(el);
+        let w = 190, h = c.height * w / c.width;
+        if (h > 277) { w = w * 277 / h; h = 277; }
+        if (y + h > 287) { pdf.addPage(); y = 10; }
+        pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 10, y, w, h);
+        y += h + 4;
+      }
+      pdf.save(file + '.pdf');
+    }
+  } catch (e) { alert('Yuklab bo\'lmadi: ' + e.message); }
+  finally { btn.disabled = false; }
 }
 
 function ojRenderMonthStats(){
@@ -13676,7 +13735,7 @@ function ojRenderMonthStats(){
   document.getElementById('ojMonthInfo').textContent = isAll ? 'Barcha oylar bo\'yicha umumiy hisob'
     : rpLabel(_ojMonthSel) + ' · jadval bo\'yicha ' + sched.length + ' ta dars' + (hp ? ' · farq: ' + rpLabel(rpPrevYm(_ojMonthSel)) + 'ga nisbatan' : '');
 
-  ojRenderGrowth(months.slice().sort().map(ym => { const g = stAgg(inM(ym)); return g.marked ? { ym, att: g.att, hw: g.hw, score: stScoreT(g, _ojMonthTestAvg) } : null; }).filter(Boolean));
+  ojRenderGrowth(months.slice().sort().map(ym => { const g = stAgg(inM(ym)); return g.marked ? { ym, att: g.att, hw: g.hw, score: stScoreT(g, _ojMonthTestAvg), marked: g.marked, n: rpSched(_ojActiveGroupDays, rpRange(ym)).length, no: g.no, late: g.late, pun: g.punCnt } : null; }).filter(Boolean));
 
   // Oylar bo'yicha tarix (arxiv)
   const td = 'padding:8px 10px;';
