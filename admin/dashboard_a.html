@@ -11809,7 +11809,9 @@ function apOpenDetail(sid){
   h += '<tr><td class="l"><b>Davomat</b><small>' + (P.attMax ? 'keldi ' + P.yes + ' × 10 · kech qoldi ' + P.late + ' × 5 · kelmadi ' + P.no + ' × 0' : 'hali davomat belgilanmagan') + '</small></td><td class="ap-pos">' + (P.attMax ? '+' + P.att : '-') + '</td><td>' + (P.attMax || '-') + '</td><td class="' + (lostAtt ? 'ap-neg' : 'ap-mut') + '">' + (lostAtt ? '\u2212' + lostAtt : '0') + '</td></tr>';
   h += '<tr><td class="l"><b>Uy vazifa</b><small>' + (P.hwN ? 'to\'liq ' + P.hwFull + ' · qisman ' + P.hwPart + ' · qilinmagan ' + P.hwNo : 'hali uy vazifa belgilanmagan') + '</small></td><td class="ap-pos">' + (P.hwN ? '+' + P.hw : '-') + '</td><td>' + (P.hwMax || '-') + '</td><td class="' + (lostHw ? 'ap-neg' : 'ap-mut') + '">' + (lostHw ? '\u2212' + lostHw : '0') + '</td></tr>';
   h += '<tr><td class="l"><b>Listening uy vazifa</b><small>' + (P.lisItems.length ? P.lisItems.length + ' ta mashq · har biridan to\'g\'ri topilgan javoblar soni (0–5)' : 'bu oy listening mashqi topshirilmagan') + '</small></td><td class="ap-pos">' + (P.lisItems.length ? '+' + P.lis : '-') + '</td><td>' + (P.lisMax || '-') + '</td><td class="' + (P.lisMax - P.lis ? 'ap-neg' : 'ap-mut') + '">' + (P.lisMax - P.lis ? '\u2212' + (P.lisMax - P.lis) : '0') + '</td></tr>';
-  h += '<tr><td class="l"><b>Qo\'shimcha point</b><small>admin qo\'lda bergan</small></td><td class="' + (P.plus ? 'ap-pos' : 'ap-mut') + '">' + (P.plus ? '+' + P.plus : '0') + '</td><td>-</td><td>-</td></tr>';
+  const gp = P.bonusList.reduce((s, b) => s + (String(b.id).indexOf('gr_') === 0 ? b.points : 0), 0);
+  h += '<tr><td class="l"><b>Grammar Task</b><small>mashq natijasiga qarab</small></td><td class="' + (gp ? 'ap-pos' : 'ap-mut') + '">' + (gp ? '+' + gp : '0') + '</td><td>-</td><td>-</td></tr>';
+  h += '<tr><td class="l"><b>Qo\'shimcha point</b><small>admin qo\'lda bergan</small></td><td class="' + (P.plus ? 'ap-pos' : 'ap-mut') + '">' + (P.plus - gp ? '+' + (P.plus - gp) : '0') + '</td><td>-</td><td>-</td></tr>';
   h += '<tr><td class="l"><b>Ayirilgan point</b><small>admin qo\'lda ayirgan</small></td><td>-</td><td>-</td><td class="' + (P.minus ? 'ap-neg' : 'ap-mut') + '">' + (P.minus ? '\u2212' + Math.abs(P.minus) : '0') + '</td></tr>';
   h += '</tbody></table>';
   h += '<div class="ap-formula">Jami: ' + P.att + ' + ' + P.hw + ' + ' + P.lis + (P.bonus ? (P.bonus > 0 ? ' + ' : ' \u2212 ') + Math.abs(P.bonus) : '') + ' = ' + P.total + (P.raw < 0 ? ' (point 0 dan past bo\'lmaydi)' : '') + '</div>';
@@ -11871,7 +11873,9 @@ function apDetailHtml(r){
            P.hwN ? '+' + P.hw : '-', P.hwMax || '-', lostHw, lostHw ? '−' + lostHw : '0');
   h += src('Listening uy vazifa', P.lisItems.length ? P.lisItems.length + ' ta mashq · har biridan to\'g\'ri topilgan javoblar soni (0–5)' : 'bu oy listening mashqi topshirilmagan',
            P.lisItems.length ? '+' + P.lis : '-', P.lisMax || '-', lostLis, lostLis ? '−' + lostLis : '0');
-  h += src('Qo\'shimcha point', 'admin qo\'lda bergan', P.plus ? '+' + P.plus : '0', '-', false, '-');
+  const gp = P.bonusList.reduce((s, b) => s + (String(b.id).indexOf('gr_') === 0 ? b.points : 0), 0);
+  h += src('Grammar Task', 'mashq natijasiga qarab', gp ? '+' + gp : '0', '-', false, '-');
+  h += src('Qo\'shimcha point', 'admin qo\'lda bergan', P.plus - gp ? '+' + (P.plus - gp) : '0', '-', false, '-');
   h += src('Ayirilgan point', 'admin qo\'lda ayirgan', '-', '-', P.minus, P.minus ? '−' + Math.abs(P.minus) : '0');
   h += '</tbody></table>';
   h += '<div style="margin-top:12px;padding:10px 14px;background:#f0f5ff;border-radius:10px;font-weight:700;font-size:14px;">Jami: ' +
@@ -23052,6 +23056,6 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   });
 })();
 </script>
-<script src="../grammar-task.js?v=18"></script>
+<script src="../grammar-task.js?v=26"></script>
 </body>
 </html>
