@@ -720,7 +720,7 @@ async function adminHome(){
       const row = document.createElement('div'); row.className = 'gt-item';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'gt-name';
       b.innerHTML = `<b>${esc(x.name)}</b><small>${topics.filter(t => (t[ownerTab] || []).includes(x.id)).length} ta mavzu</small>`;
-      b.onclick = () => { owner = { ...x, kind: ownerTab }; ownerPage(); };
+      b.onclick = () => { owner = { ...x, kind: ownerTab }; sortBy = 'new'; ownerPage(); };
       b.dataset.owner = x.id;
       row.append(b, showHidden ? btn('Qaytarish', () => setHidden(x.id, false).catch(e => alert('Saqlanmadi: ' + e.message)))
         : trashBtn(`${x.name}: ro‘yxatdan olib tashlash`, () => setHidden(x.id, true)));
@@ -733,6 +733,7 @@ async function adminHome(){
   draw();
 }
 async function ownerPage(askId){
+  if(typeof askId === 'string') sortBy = 'new'; // yangi qo'shilgan mashq tepada tursin
   box.innerHTML = '<p>Yuklanmoqda…</p>';
   let topics;
   try{ topics = await loadTopics(); }
@@ -756,6 +757,10 @@ async function ownerPage(askId){
     marks = await progress(mine);
   }catch(e){ console.warn('Grammar holat:', e); }
   if(sortBy === 'new') mine.reverse();
+  if(sortBy === 'solved'){ // oxirgi topshirilgani tepada, hech kim yechmagani oxirida
+    const last = new Map(mine.map(t => [t.id, Math.max(0, ...subs.filter(r => r.topic === t.id && belongs(r, owner.id)).map(atMs))]));
+    mine.sort((a,b) => last.get(b.id) - last.get(a.id));
+  }
   if(sortBy === 'best' || sortBy === 'worst'){
     const dir = sortBy === 'best' ? -1 : 1, avg = new Map(mine.map(t => [t.id, average(t)]));
     mine.sort((a,b) => (avg.get(a.id) === null) - (avg.get(b.id) === null) || dir * (avg.get(a.id) - avg.get(b.id)));
@@ -1100,7 +1105,7 @@ function watch(){
     ];
   });
 }
-const SORTS = [['new','Eng so‘nggi qo‘shilgan'],['old','Eng oldin qo‘shilgan'],['best','Eng yaxshi yechilgan'],['worst','Eng yomon yechilgan']];
+const SORTS = [['new','Eng so‘nggi qo‘shilgan'],['old','Eng oldin qo‘shilgan'],['solved','Eng so‘nggi yechilgan'],['best','Eng yaxshi yechilgan'],['worst','Eng yomon yechilgan']];
 // o'rtacha natija: har talabaning eng yaxshi urinishi olinadi; hech kim yechmagan bo'lsa null
 function average(t){
   const best = {};
