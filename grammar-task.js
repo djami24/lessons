@@ -720,7 +720,7 @@ async function adminHome(){
       const row = document.createElement('div'); row.className = 'gt-item';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'gt-name';
       b.innerHTML = `<b>${esc(x.name)}</b><small>${topics.filter(t => (t[ownerTab] || []).includes(x.id)).length} ta mavzu</small>`;
-      b.onclick = () => { owner = { ...x, kind: ownerTab }; sortBy = 'new'; ownerPage(); };
+      b.onclick = () => { owner = { ...x, kind: ownerTab }; sortBy = 'new'; openFolder = null; ownerPage(); };
       b.dataset.owner = x.id;
       row.append(b, showHidden ? btn('Qaytarish', () => setHidden(x.id, false).catch(e => alert('Saqlanmadi: ' + e.message)))
         : trashBtn(`${x.name}: ro‘yxatdan olib tashlash`, () => setHidden(x.id, true)));
@@ -732,19 +732,49 @@ async function adminHome(){
   box.append(tabs, list);
   draw();
 }
+// Papkalar faqat admin ro'yxatini tartiblaydi: settings/grammarTask.folders.{guruh yoki talaba}
+let openFolder = null;
+const saveFolder = (id, value) => hiddenRef().set({ folders: { [owner.id]: { [id]: value } } }, { merge: true });
+function folderModal(id, folders, mine){
+  const f = folders[id];
+  const m = document.createElement('div'); m.className = 'gt-modal';
+  m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+  m.innerHTML = `<div><h3>${f ? 'Papkani tahrirlash' : 'Yangi papka'}</h3><input class="gt-field" maxlength="60" placeholder="Papka nomi" aria-label="Papka nomi"><div style="max-height:40vh;overflow:auto;text-align:left;margin:10px 0">${
+    mine.map(t => `<label style="display:flex;gap:8px;align-items:center;padding:6px 0"><input type="checkbox" value="${esc(t.id)}"${f?.topics?.includes(t.id) ? ' checked' : ''}>${esc(t.title)} (${t.items.length} ta)</label>`).join('')}</div><p role="status"></p></div>`;
+  const name = m.querySelector('.gt-field'), msg = m.querySelector('[role=status]');
+  name.value = f?.name || '';
+  m.firstChild.append(btn('Saqlash', async b => {
+    if(!name.value.trim()){ msg.textContent = 'Papka nomini yozing.'; return; }
+    const key = id || 'f' + Date.now(), picked = [...m.querySelectorAll('input:checked')].map(x => x.value);
+    b.disabled = true;
+    try{
+      // bitta mashq faqat bitta papkada turadi
+      for(const [other, o] of Object.entries(folders))
+        if(other !== key && o.topics?.some(x => picked.includes(x))) await saveFolder(other, { topics: o.topics.filter(x => !picked.includes(x)) });
+      await saveFolder(key, { name: name.value.trim(), topics: picked });
+      ownerPage();
+    }catch(e){ b.disabled = false; msg.textContent = 'Saqlanmadi: ' + e.message; }
+  }, true), btn('Bekor qilish', () => m.remove()));
+  box.append(m);
+}
 async function ownerPage(askId){
-  if(typeof askId === 'string') sortBy = 'new'; // yangi qo'shilgan mashq tepada tursin
+  if(typeof askId === 'string') { sortBy = 'new'; openFolder = null; } // yangi qo'shilgan mashq tepada tursin
   box.innerHTML = '<p>Yuklanmoqda…</p>';
   let topics;
   try{ topics = await loadTopics(); }
   catch(e){ box.textContent = 'Yuklanmadi: ' + e.message; return; }
   const k = owner.kind, has = t => (t[k] || []).includes(owner.id);
+  let folders = {};
+  try{ folders = (await hiddenRef().get()).data()?.folders?.[owner.id] || {}; }catch(e){ console.warn('Papkalar:', e); }
+  if(!folders[openFolder]) openFolder = null;
   box.innerHTML = '';
-  const head = header(owner.name, adminHome);
+  const head = openFolder ? header(folders[openFolder].name, () => { openFolder = null; ownerPage(); }) : header(owner.name, adminHome);
   const sorter = document.createElement('select'); sorter.className = 'gt-btn'; sorter.setAttribute('aria-label', 'Saralash');
   sorter.innerHTML = SORTS.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
   sorter.value = sortBy; sorter.onchange = () => { sortBy = sorter.value; ownerPage(); };
-  head.append(sorter, btn('Mavjud mavzudan', () => pick(topics.filter(t => !has(t)))), btn('+ Yangi mavzu', () => editor(), true));
+  const newFolder = btn('Papka ochish', () => folderModal(null, folders, topics.filter(has)));
+  if(openFolder) head.append(sorter, btn('Mashqlarni tanlash', () => folderModal(openFolder, folders, topics.filter(has)), true));
+  else head.append(newFolder, sorter, btn('Mavjud mavzudan', () => pick(topics.filter(t => !has(t)))), btn('+ Yangi mavzu', () => editor(), true));
   box.append(head);
   const when_ = t => (t.assigned || {})[owner.id] || t.createdAt || 0;
   const mine = topics.filter(has).sort((a,b) => when_(a) - when_(b));
@@ -765,8 +795,21 @@ async function ownerPage(askId){
     const dir = sortBy === 'best' ? -1 : 1, avg = new Map(mine.map(t => [t.id, average(t)]));
     mine.sort((a,b) => (avg.get(a.id) === null) - (avg.get(b.id) === null) || dir * (avg.get(a.id) - avg.get(b.id)));
   }
-  if(!mine.length) box.insertAdjacentHTML('beforeend', '<p>Hali mashq qo‘shilmagan.</p>');
-  mine.forEach(t => {
+  const stored = new Set(Object.values(folders).flatMap(f => f.topics || []));
+  const shown = mine.filter(t => openFolder ? folders[openFolder].topics?.includes(t.id) : !stored.has(t.id));
+  if(!openFolder) Object.entries(folders).sort(([a],[b]) => b.localeCompare(a)).forEach(([id, f]) => {
+    const inside = mine.filter(t => f.topics?.includes(t.id));
+    const row = document.createElement('div'); row.className = 'gt-item';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'gt-name';
+    open.innerHTML = `<b>📁 ${esc(f.name)}</b><small>${inside.length} ta mavzu</small>`;
+    open.onclick = () => { openFolder = id; ownerPage(); };
+    open.dataset.folder = inside.map(t => t.id).join(' ');
+    row.append(open, iconBtn(PEN, 'Papkani tahrirlash', () => folderModal(id, folders, topics.filter(has))),
+      trashBtn('Papkani o‘chirish (mashqlar qoladi)', async () => { await saveFolder(id, firebase.firestore.FieldValue.delete()); ownerPage(); }));
+    box.append(row);
+  });
+  if(!mine.length || (openFolder && !shown.length)) box.insertAdjacentHTML('beforeend', `<p>${openFolder ? 'Papka bo‘sh.' : 'Hali mashq qo‘shilmagan.'}</p>`);
+  shown.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
     const m = marks[t.id];
     row.innerHTML = `${m ? `<span class="gt-mark ${m}" title="${m === 'done' ? 'Hamma topshirgan' : 'Hali yechilyapti'}">${m === 'done' ? '✓' : ''}</span>` : ''}<div><b>${num.get(t.id)}. ${esc(t.title)}</b><small>${t.items.some(isMc) ? 'MCQ Test' : 'Gap Filling'} · ${t.items.length} ta mashq${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
@@ -776,7 +819,9 @@ async function ownerPage(askId){
     row.append(btn('Deadline', () => askDeadline(t)), res, iconBtn(PEN, 'Tahrirlash', () => editor(t)),
       trashBtn(k === 'groups' ? 'Shu guruhdan olib tashlash' : 'Shu talabadan olib tashlash', async () => {
         const deadlines = { ...(t.deadlines || {}) }; delete deadlines[owner.id];
-        await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id), ...(t.deadlines ? { deadlines } : {}) }); ownerPage();
+        await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id), ...(t.deadlines ? { deadlines } : {}) });
+        for(const [fid, f] of Object.entries(folders)) if(f.topics?.includes(t.id)) await saveFolder(fid, { topics: f.topics.filter(x => x !== t.id) });
+        ownerPage();
       }));
     box.append(row);
   });
@@ -1067,6 +1112,7 @@ function paint(){
   const mine = (x, id) => belongs(x.r, id) && [...(x.t.groups || []), ...(x.t.students || [])].includes(id);
   nav.classList.toggle('gt-new', fresh.some(x => [...(x.t.groups || []), ...(x.t.students || [])].some(id => belongs(x.r, id))));
   box.querySelectorAll('[data-owner]').forEach(el => el.classList.toggle('gt-new', fresh.some(x => mine(x, el.dataset.owner))));
+  box.querySelectorAll('[data-folder]').forEach(el => el.classList.toggle('gt-new', !!owner && fresh.some(x => el.dataset.folder.split(' ').includes(x.t.id) && mine(x, owner.id))));
   box.querySelectorAll('[data-topic]').forEach(el => el.classList.toggle('gt-new', !!owner && fresh.some(x => x.t.id === el.dataset.topic && mine(x, owner.id))));
 }
 // Point bonus ichida saqlanadi: mashq o'chirilsa ham qoladi. Faqat guruh talabalari uchun.
