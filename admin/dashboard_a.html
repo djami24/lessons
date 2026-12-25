@@ -23056,6 +23056,13 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   });
 })();
 </script>
+<style>
+/* mavzu (oq/qora) qoidalari ta'sir qilmasligi uchun ranglar qat'iy */
+#chatPeek{background:#17171b !important}
+#chatPeek, #chatPeek *{color:#f4f4f5 !important}
+#chatPeek .peek-their{background:#2a2a30 !important}
+#chatPeek .peek-mine{background:#2456c9 !important}
+</style>
 <script>
 // Chat ustida o'ng tugma: xabarlarni ko'rish. Hech narsa yozilmaydi, shuning uchun "o'qilgan" bo'lmaydi.
 (function(){
@@ -23069,9 +23076,9 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
     const item = e.target.closest('.chat-student-item');
     if(!item) return;
     e.preventDefault(); close();
-    const el = box = document.createElement('div'), css = getComputedStyle(document.body);
-    const bg = css.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#fff' : css.backgroundColor;
-    el.style.cssText = `position:fixed;z-index:100000;width:min(340px,calc(100vw - 16px));max-height:min(420px,calc(100vh - 16px));display:flex;flex-direction:column;border:1px solid rgba(128,128,128,.4);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.35);background:${bg};color:${css.color};font-size:13px;overflow:hidden`;
+    const el = box = document.createElement('div');
+    el.id = 'chatPeek';
+    el.style.cssText = `position:fixed;z-index:100000;width:min(340px,calc(100vw - 16px));max-height:min(420px,calc(100vh - 16px));display:flex;flex-direction:column;border:1px solid rgba(128,128,128,.4);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.5);font-size:13px;overflow:hidden`;
     el.style.left = Math.max(8, Math.min(e.clientX, innerWidth - 348)) + 'px';
     el.style.top = Math.max(8, Math.min(e.clientY, innerHeight - 428)) + 'px';
     el.innerHTML = '<b style="padding:10px 14px;border-bottom:1px solid rgba(128,128,128,.3)"></b><div style="overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px">Yuklanmoqda…</div>';
@@ -23083,7 +23090,8 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
       body.textContent = snap.empty ? 'Xabar yo‘q.' : '';
       snap.docs.reverse().forEach(d => {
         const m = d.data(), row = document.createElement('div'), mine = m.senderRole === 'teacher';
-        row.style.cssText = `align-self:${mine ? 'flex-end' : 'flex-start'};max-width:85%;padding:7px 10px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:${mine ? 'rgba(47,111,237,.3)' : 'rgba(128,128,128,.22)'}`;
+        row.className = mine ? 'peek-mine' : 'peek-their';
+        row.style.cssText = `align-self:${mine ? 'flex-end' : 'flex-start'};max-width:85%;padding:7px 10px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere`;
         if(String(m.image || '').startsWith('data:image/')){
           const img = document.createElement('img'); img.src = m.image; img.alt = 'Rasm'; img.style.cssText = 'display:block;max-width:100%;border-radius:8px'; row.append(img);
         }
