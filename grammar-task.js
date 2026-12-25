@@ -771,7 +771,7 @@ async function ownerPage(askId){
     const m = marks[t.id];
     row.innerHTML = `${m ? `<span class="gt-mark ${m}" title="${m === 'done' ? 'Hamma topshirgan' : 'Hali yechilyapti'}">${m === 'done' ? '✓' : ''}</span>` : ''}<div><b>${num.get(t.id)}. ${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
     const res = btn('Natijalar', () => results(t)); res.dataset.topic = t.id;
-    const added_ = when_(t) ? `<span class="gt-date" title="Qo‘shilgan sana">${dateText(when_(t)).slice(0,10)}</span>` : '';
+    const added_ = when_(t) ? `<span class="gt-date" title="Qo‘shilgan sana">${dateText(when_(t))}</span>` : '';
     row.insertAdjacentHTML('beforeend', added_);
     row.append(btn('Deadline', () => askDeadline(t)), res, iconBtn(PEN, 'Tahrirlash', () => editor(t)),
       trashBtn(k === 'groups' ? 'Shu guruhdan olib tashlash' : 'Shu talabadan olib tashlash', async () => {
