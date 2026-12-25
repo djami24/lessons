@@ -3307,7 +3307,8 @@ html body #view-oquv-progress .ojp-card table.data-table th{background:transpare
         </div>
 
         <div class="ojp-sec ojp-hist">
-          <p class="ojp-hist-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"></use></svg> Oylar bo'yicha tarix <span>(qatorni bossangiz shu oy ochiladi)</span></p>
+          <p class="ojp-hist-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar-days"></use></svg> Oylar bo'yicha tarix <span>(qatorni bossangiz shu oy ochiladi)</span> <button type="button" class="btn btn-ghost btn-sm" id="ojGrowthBtn" aria-expanded="false" onclick="const g=document.getElementById('ojGrowth');g.hidden=!g.hidden;this.setAttribute('aria-expanded',!g.hidden)">📈 O'sish statistikasi</button></p>
+          <div id="ojGrowth" hidden style="margin-bottom:16px;"></div>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Oy</th><th>Darslar</th><th>Davomat</th><th>Uy vazifa</th><th>Kelmadi</th><th>Kech</th><th>Jazo</th><th>Ball</th><th></th></tr></thead><tbody id="ojMonthHistoryBody"></tbody></table></div>
           <div class="ojp-note">Davomat = (Keldi + ½ × Kech qoldi) / belgilangan darslar. Ball = 60% davomat + 40% uy vazifa (testi bo'lsa: 40% davomat + 30% uy vazifa + 30% test o'rtachasi), so'ng jazolangan har bir kun uchun −2 ball (ko'pi bilan −20).</div>
         </div>
@@ -13610,6 +13611,35 @@ function ojEnsureMonthTest(){
     if (t && t.avg !== null && t.avg !== undefined) { _ojMonthTestAvg = t.avg; ojRenderMonthStats(); }
   }).catch(() => {});
 }
+// Barcha o'qigan oylar bo'yicha o'sish: birinchi oy bilan oxirgi oy solishtiriladi
+function ojRenderGrowth(rows){
+  const box = document.getElementById('ojGrowth');
+  if (rows.length < 2) { box.innerHTML = '<p class="ojp-note">O\'sishni ko\'rish uchun kamida 2 oylik yozuv kerak.</p>'; return; }
+  const sets = [['Ball','score','#d97706'], ['Davomat','att','#10b981'], ['Uy vazifa','hw','#4f6ef7']];
+  const W = 720, H = 240, x = i => 40 + i * (W - 70) / (rows.length - 1), y = v => 15 + (100 - v) * 1.9;
+  const has = v => v !== null && v !== undefined && !isNaN(v);
+  const verdict = d => d > 0 ? ['▲ O\'syapti', '#10b981'] : d < 0 ? ['▼ Pasayyapti', '#ef4444'] : ['• O\'zgarmagan', '#8a8f9c'];
+  const sign = d => (d > 0 ? '+' : '') + d;
+  let cards = '', lines = '';
+  sets.forEach(([name, k, col]) => {
+    const pts = rows.map((r, i) => ({ i, v: has(r[k]) ? Math.round(r[k]) : null })).filter(p => p.v !== null);
+    if (!pts.length) return;
+    lines += '<polyline fill="none" stroke="' + col + '" stroke-width="3" points="' + pts.map(p => x(p.i) + ',' + y(p.v)).join(' ') + '"/>' +
+      pts.map(p => '<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="4" fill="' + col + '"><title>' + rpLabel(rows[p.i].ym) + ' · ' + name + ': ' + p.v + '</title></circle>').join('');
+    if (pts.length < 2) return;
+    const first = pts[0].v, last = pts[pts.length - 1].v, d = last - first, [txt, c] = verdict(d);
+    cards += '<div style="border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:10px 14px;flex:1;min-width:180px;">' +
+      '<b style="color:' + col + '">● ' + name + '</b><div style="font-weight:700;color:' + c + '">' + txt + ' (' + sign(d) + ')</div>' +
+      '<small>' + first + ' → ' + last + ' · oxirgi oyda ' + sign(last - pts[pts.length - 2].v) + '</small></div>';
+  });
+  const grid = [0, 25, 50, 75, 100].map(v => '<line x1="40" x2="' + (W - 30) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="currentColor" opacity=".12"/><text x="4" y="' + (y(v) + 4) + '" font-size="11" fill="currentColor" opacity=".6">' + v + '</text>').join('');
+  const step = Math.ceil(rows.length / 7);
+  const labels = rows.map((r, i) => (rows.length - 1 - i) % step ? '' : '<text x="' + x(i) + '" y="' + (H - 4) + '" font-size="11" text-anchor="middle" fill="currentColor">' + rpLabel(r.ym).split(' ')[0].slice(0, 3) + " '" + r.ym.slice(2, 4) + '</text>').join('');
+  box.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' + cards + '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:' + W + 'px;height:auto;" role="img" aria-label="Oylar bo\'yicha ball, davomat va uy vazifa">' + grid + lines + labels + '</svg>' +
+    '<p class="ojp-note">' + rpLabel(rows[0].ym) + ' — ' + rpLabel(rows[rows.length - 1].ym) + ' (' + rows.length + ' oy). Joriy oy hali tugamagan bo\'lishi mumkin.</p>';
+}
+
 function ojRenderMonthStats(){
   ojEnsureMonthTest();
   const g = { id: _ojActiveGroupId, name: _ojActiveGroupName }, s = { id: _ojActiveStudentId, name: _ojActiveStudentName };
@@ -13645,6 +13675,8 @@ function ojRenderMonthStats(){
   document.getElementById('ojStatGradeDelta').innerHTML = hp ? rpDelta(a.punCnt, p.punCnt, true, '') : '';
   document.getElementById('ojMonthInfo').textContent = isAll ? 'Barcha oylar bo\'yicha umumiy hisob'
     : rpLabel(_ojMonthSel) + ' · jadval bo\'yicha ' + sched.length + ' ta dars' + (hp ? ' · farq: ' + rpLabel(rpPrevYm(_ojMonthSel)) + 'ga nisbatan' : '');
+
+  ojRenderGrowth(months.slice().sort().map(ym => { const g = stAgg(inM(ym)); return g.marked ? { ym, att: g.att, hw: g.hw, score: stScoreT(g, _ojMonthTestAvg) } : null; }).filter(Boolean));
 
   // Oylar bo'yicha tarix (arxiv)
   const td = 'padding:8px 10px;';
