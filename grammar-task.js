@@ -503,7 +503,7 @@ async function studentHome(){
   const hidden = new Set(states._hidden?.answers || []);
   head.append(btn(`Topshirganlarim (${rows.filter(r => !hidden.has(r.id)).length})`, () => history(rows, hidden)));
   const topics = myTopics();
-  msg.textContent = topics.length ? 'Mavzuni tanlang.' : 'Hozircha mavzu biriktirilmagan.';
+  msg.textContent = topics.length ? 'Mavzuni tanlang.' : '';
   topics.forEach(t => {
     const st = states[t.id], total = keys(t.items).length;
     // eski natijasi bor, holati yozilmagan mavzu ham qulflangan
@@ -1193,29 +1193,48 @@ if(isAdmin){
   VIEWS.push('grammar-task');
   STUDENT_VIEW_NAV_MAP['grammar-task'] = navId;
   // pauzadagi mashq eslatmasi: saytga har kirganda (yoki ilovaga qaytganda) chiqadi
-  let paused = null, asked = '', remindEl = null;
-  const loadPaused = () => db.collection('grammarState').where('studentId','==',currentUid).get()
-    .then(r => { paused = r.docs.map(d => d.data()).filter(x => x.status === 'paused' && (x.answers || []).some(Boolean))
-      .sort((a,b) => (b.savedAt || 0) - (a.savedAt || 0)); remind(); })
+  let paused = null, asked = '', remindEl = null, started = null;
+  const offered = new Set(); // shu kirishda taklif qilingan mashqlar
+  const loadPaused = () => Promise.all(['grammarState','grammarSubs'].map(c => db.collection(c).where('studentId','==',currentUid).get()))
+    .then(([r, s]) => {
+      const states = r.docs.map(d => d.data());
+      started = new Set([...states, ...s.docs.map(d => d.data())].map(x => x.topic));
+      paused = states.filter(x => x.status === 'paused' && (x.answers || []).some(Boolean)).sort((a,b) => (b.savedAt || 0) - (a.savedAt || 0));
+      remind();
+    })
     .catch(() => { asked = ''; });
-  function remind(){
-    if(!paused || remindEl || !box.hidden) return;
-    const st = paused.find(x => myTopics().some(t => t.id === x.topic && !expired(t)));
-    if(!st) return;
-    const topic = myTopics().find(t => t.id === st.topic);
-    paused = null;
+  function popup(title, text, yes, run){
     const m = document.createElement('div'); m.className = 'gt-remind';
     m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
-    m.innerHTML = `<div><h3>Grammar Task pauzada</h3><p>Siz “${esc(topic.title)}” mashqini pauza qilgansiz (${st.answers.filter(Boolean).length} / ${keys(topic.items).length} bajarilgan).${deadlineOf(topic) ? ` Muddat: ${dateText(deadlineOf(topic))}.` : ''} Yechasizmi?</p></div>`;
+    m.innerHTML = `<div><h3>${title}</h3><p>${text}</p></div>`;
     const close = () => { m.remove(); remindEl = null; };
     m.firstChild.append(
-      btn('Ha, davom etaman', () => {
+      btn(yes, () => {
         close(); switchView('grammar-task');
         if(typeof setActiveNav === 'function') setActiveNav(navId);
-        exercise(topic, st);
+        run();
       }, true),
       btn('Keyinroq', close));
     remindEl = m; document.body.append(m);
+  }
+  // yangi biriktirilgan: hali boshlanmagan, muddati o'tmagan mashq
+  function offerNew(){
+    const key = t => t.id + ':' + addedAt(t);
+    const fresh = myTopics().filter(t => !started.has(t.id) && !live.some(x => x.topic === t.id) && !offered.has(key(t)) && !expired(t));
+    if(!fresh.length) return;
+    fresh.forEach(t => offered.add(key(t)));
+    const t = fresh[0], dl = deadlineOf(t);
+    popup('Sizga yangi Grammar Task biriktirildi', `“${esc(t.title)}” (${keys(t.items).length} ta mashq)${fresh.length > 1 ? ` va yana ${fresh.length - 1} ta mavzu` : ''}.${dl ? ` Muddat: ${dateText(dl)}.` : ''} Hozir bajarasizmi?`,
+      'Ha, bajaraman', () => fresh.length > 1 ? studentHome() : exercise(t));
+  }
+  function remind(){
+    if(!started || remindEl || !box.hidden) return;
+    const st = (paused || []).find(x => myTopics().some(t => t.id === x.topic && !expired(t)));
+    if(!st) return offerNew();
+    const topic = myTopics().find(t => t.id === st.topic);
+    paused = null;
+    popup('Grammar Task pauzada', `Siz “${esc(topic.title)}” mashqini pauza qilgansiz (${st.answers.filter(Boolean).length} / ${keys(topic.items).length} bajarilgan).${deadlineOf(topic) ? ` Muddat: ${dateText(deadlineOf(topic))}.` : ''} Yechasizmi?`,
+      'Ha, davom etaman', () => exercise(topic, st));
   }
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState === 'visible' && asked && box.hidden && !remindEl) loadPaused();
@@ -1250,7 +1269,7 @@ if(isAdmin){
       homeBox.append(card);
     });
   }
-  // menyu faqat biriktirilgan mavzusi bor talabaga ko'rinadi
+  // menyu doim ko'rinadi
   const sync = () => {
     if(typeof currentUid !== 'undefined' && currentUid){
       if(!subscribed){
@@ -1268,13 +1287,12 @@ if(isAdmin){
       }
     }
     if(typeof currentUid !== 'undefined' && currentUid && asked !== currentUid){
-      asked = currentUid; if(remindEl){ remindEl.remove(); remindEl = null; } loadPaused();
+      asked = currentUid; started = null; offered.clear(); if(remindEl){ remindEl.remove(); remindEl = null; } loadPaused();
     }
     remind(); // mavzular kechroq yuklansa ham chiqadi
     homeCards();
     if(remindEl && (typeof currentUid === 'undefined' || !currentUid)){ remindEl.remove(); remindEl = null; asked = ''; }
-    const d = subscribed && myTopics().length ? '' : 'none';
-    if(nav.style.display !== d) nav.style.display = d;
+    if(nav.style.display) nav.style.display = '';
   };
   sync(); setInterval(sync, 1000);
 }
