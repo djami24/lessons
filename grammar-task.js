@@ -769,7 +769,7 @@ async function ownerPage(askId){
   mine.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
     const m = marks[t.id];
-    row.innerHTML = `${m ? `<span class="gt-mark ${m}" title="${m === 'done' ? 'Hamma topshirgan' : 'Hali yechilyapti'}">${m === 'done' ? '✓' : ''}</span>` : ''}<div><b>${num.get(t.id)}. ${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
+    row.innerHTML = `${m ? `<span class="gt-mark ${m}" title="${m === 'done' ? 'Hamma topshirgan' : 'Hali yechilyapti'}">${m === 'done' ? '✓' : ''}</span>` : ''}<div><b>${num.get(t.id)}. ${esc(t.title)}</b><small>${t.items.some(isMc) ? 'MCQ Test' : 'Gap Filling'} · ${t.items.length} ta mashq${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
     const res = btn('Natijalar', () => results(t)); res.dataset.topic = t.id;
     const added_ = when_(t) ? `<span class="gt-date" title="Qo‘shilgan sana">${dateText(when_(t))}</span>` : '';
     row.insertAdjacentHTML('beforeend', added_);
@@ -791,7 +791,7 @@ function pick(topics){
   if(!topics.length) box.insertAdjacentHTML('beforeend', '<p>Qo‘shiladigan boshqa mavzu yo‘q.</p>');
   topics.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
-    row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta mashq</small></div>`;
+    row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.some(isMc) ? 'MCQ Test' : 'Gap Filling'} · ${t.items.length} ta mashq</small></div>`;
     row.append(btn('Qo‘shish', async b => {
       b.disabled = true;
       try{ await saveTopic(t, { [owner.kind]: [...(t[owner.kind] || []), owner.id], assigned: { ...(t.assigned || {}), [owner.id]: Date.now() } });
