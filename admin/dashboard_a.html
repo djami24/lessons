@@ -19514,12 +19514,14 @@ const CefrWriting = (function(){
     openModal('modalCwrRes');
   }
 
+  const totalWords = (t, s) => partsOf(t).reduce((n, p) => n + wc(s[p.k]), 0);
+
   function detailHtml(t, uid, s){
     const locked = s.status === 'draft';
     let h = '<div class="cwr-detail">';
     h += locked
       ? '<p class="crl-hint">Talaba hali topshirmagan (qoralama). Topshirgach baholay olasiz.</p>'
-      : '<p class="crl-hint">Topshirilgan: ' + esc(fmtTs(s.submittedAt) || '—') + (s.gradedAt ? ' · Baholangan: ' + esc(fmtTs(s.gradedAt)) : '') + '</p>';
+      : '<p class="crl-hint">Topshirilgan: ' + esc(fmtTs(s.submittedAt) || '—') + (s.gradedAt ? ' · Baholangan: ' + esc(fmtTs(s.gradedAt)) : '') + ' · <b>Jami: ' + totalWords(t, s) + ' so&#39;z</b></p>';
     partsOf(t).forEach(p => {
       const qt = (t.q && t.q[p.k]) || '';
       const qimg = imgOf(t, p.k);
@@ -19548,6 +19550,7 @@ const CefrWriting = (function(){
     $('cwrResBody').innerHTML = as.map(uid => {
       const s = subOf(t.id, uid), st = statusOf(s), isOpen = resOpen === uid;
       return '<div class="cwr-row"><div class="cwr-row-top"><strong>' + esc(nameOf(uid, t)) + '</strong>' + chip(st) +
+        (s ? '<span class="crl-hint">' + totalWords(t, s) + ' so&#39;z</span>' : '') +
         (s && s.status === 'graded' && s.overall != null ? '<span class="cwr-ball">' + esc(s.overall) + ' ball</span>' : '') +
         '<span style="flex:1"></span>' +
         (s ? '<button class="btn btn-primary btn-sm" data-view="' + esc(uid) + '">' + (isOpen ? 'Yopish' : (st === 'graded' ? 'Ko&#39;rish' : (st === 'draft' ? 'Qoralama' : 'Tekshirish'))) + '</button>' : '<span class="crl-hint">Hali yozmagan</span>') +
