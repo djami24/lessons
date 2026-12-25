@@ -721,10 +721,12 @@ async function adminHome(){
       const b = document.createElement('button'); b.type = 'button'; b.className = 'gt-name';
       b.innerHTML = `<b>${esc(x.name)}</b><small>${topics.filter(t => (t[ownerTab] || []).includes(x.id)).length} ta mavzu</small>`;
       b.onclick = () => { owner = { ...x, kind: ownerTab }; ownerPage(); };
+      b.dataset.owner = x.id;
       row.append(b, showHidden ? btn('Qaytarish', () => setHidden(x.id, false).catch(e => alert('Saqlanmadi: ' + e.message)))
         : trashBtn(`${x.name}: ro‘yxatdan olib tashlash`, () => setHidden(x.id, true)));
       list.append(row);
     });
+    paint();
     if(gone.length) list.append(btn(showHidden ? 'Asosiy ro‘yxat' : `Olib tashlanganlar (${gone.length})`, () => { showHidden = !showHidden; draw(); }));
   }
   box.append(tabs, list);
@@ -738,21 +740,42 @@ async function ownerPage(askId){
   const k = owner.kind, has = t => (t[k] || []).includes(owner.id);
   box.innerHTML = '';
   const head = header(owner.name, adminHome);
-  head.append(btn('Mavjud mavzudan', () => pick(topics.filter(t => !has(t)))), btn('+ Yangi mavzu', () => editor(), true));
+  const sorter = document.createElement('select'); sorter.className = 'gt-btn'; sorter.setAttribute('aria-label', 'Saralash');
+  sorter.innerHTML = SORTS.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+  sorter.value = sortBy; sorter.onchange = () => { sortBy = sorter.value; ownerPage(); };
+  head.append(sorter, btn('Mavjud mavzudan', () => pick(topics.filter(t => !has(t)))), btn('+ Yangi mavzu', () => editor(), true));
   box.append(head);
   const when_ = t => (t.assigned || {})[owner.id] || t.createdAt || 0;
-  const mine = topics.filter(has).sort((a,b) => when_(b) - when_(a));
+  const mine = topics.filter(has).sort((a,b) => when_(a) - when_(b));
+  const num = new Map(mine.map((t,i) => [t.id, i + 1])); // raqam qo'shilish tartibida
+  let marks = {};
+  try{
+    // ochilgan zahoti natijalar tayyor bo'lsin
+    subs = (await db.collection('grammarSubs').get()).docs.map(d => ({ ...d.data(), id: d.id }));
+    await Promise.all(subs.map(async r => { r.gid = (await info(r.studentId)).gid; }));
+    marks = await progress(mine);
+  }catch(e){ console.warn('Grammar holat:', e); }
+  if(sortBy === 'new') mine.reverse();
+  if(sortBy === 'best' || sortBy === 'worst'){
+    const dir = sortBy === 'best' ? -1 : 1, avg = new Map(mine.map(t => [t.id, average(t)]));
+    mine.sort((a,b) => (avg.get(a.id) === null) - (avg.get(b.id) === null) || dir * (avg.get(a.id) - avg.get(b.id)));
+  }
   if(!mine.length) box.insertAdjacentHTML('beforeend', '<p>Hali mashq qo‘shilmagan.</p>');
   mine.forEach(t => {
     const row = document.createElement('div'); row.className = 'gt-item';
-    row.innerHTML = `<div><b>${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
-    row.append(btn('Deadline', () => askDeadline(t)), btn('Natijalar', () => results(t)), iconBtn(PEN, 'Tahrirlash', () => editor(t)),
+    const m = marks[t.id];
+    row.innerHTML = `${m ? `<span class="gt-mark ${m}" title="${m === 'done' ? 'Hamma topshirgan' : 'Hali yechilyapti'}">${m === 'done' ? '✓' : ''}</span>` : ''}<div><b>${num.get(t.id)}. ${esc(t.title)}</b><small>${t.items.length} ta ${t.items.some(isMc) ? 'savol' : 'gap'}${(t.deadlines || {})[owner.id] ? ` · ⏰ ${dateText(t.deadlines[owner.id])}${t.deadlines[owner.id] <= Date.now() ? ' (tugagan)' : ''}` : ''}</small></div>`;
+    const res = btn('Natijalar', () => results(t)); res.dataset.topic = t.id;
+    const added_ = when_(t) ? `<span class="gt-date" title="Qo‘shilgan sana">${dateText(when_(t)).slice(0,10)}</span>` : '';
+    row.insertAdjacentHTML('beforeend', added_);
+    row.append(btn('Deadline', () => askDeadline(t)), res, iconBtn(PEN, 'Tahrirlash', () => editor(t)),
       trashBtn(k === 'groups' ? 'Shu guruhdan olib tashlash' : 'Shu talabadan olib tashlash', async () => {
         const deadlines = { ...(t.deadlines || {}) }; delete deadlines[owner.id];
         await saveTopic(t, { [k]: t[k].filter(id => id !== owner.id), ...(t.deadlines ? { deadlines } : {}) }); ownerPage();
       }));
     box.append(row);
   });
+  paint();
   const added = mine.find(t => t.id === askId);
   if(added) askDeadline(added);
   window.scrollTo(0,0);
@@ -867,6 +890,9 @@ async function results(topic){
     const docs = (await ofOwner(snap.docs)).sort((a,b) => (b.data().at?.seconds||0) - (a.data().at?.seconds||0));
     box.querySelector('p').textContent = docs.length ? 'Xatolarni ko‘rish uchun natijani bosing.' : 'Hali hech kim topshirmagan.';
     if(!docs.length) return;
+    const viewed = {};
+    docs.forEach(d => { const r = d.data(); viewed[seenKey(r)] = Math.max(viewed[seenKey(r)] || 0, atMs(r)); });
+    hiddenRef().set({ seen: viewed }, { merge: true }).catch(e => console.warn(e));
     const table = document.createElement('div'); table.className = 'gt-table';
     table.innerHTML = '<div class="gt-tr gt-th"><span>Talaba</span><span>To‘g‘ri</span><span>Foiz</span><span>Baho</span><span>Sana</span></div>';
     docs.forEach(doc => {
@@ -1017,9 +1043,96 @@ function adminOne(docRef, r, topic){
   window.scrollTo(0,0);
 }
 
+/* ---------- Yangi topshiriqlar belgisi va grammar pointlar (admin) ---------- */
+const SINCE = new Date(2026, 11, 25).getTime(); // shu sanadan boshlab point va qizil belgi hisoblanadi
+let subs = [], seen = {}, liveTopics = [], sortBy = 'new';
+const who = {}; // uid -> { code, gid }
+const info = uid => who[uid] || (who[uid] = (async () => {
+  const code = (await db.collection('students').doc(uid).get()).data()?.oquvProgressCode || '';
+  const gid = code ? (await db.collection('oquv_progress').doc(code).get()).data()?.groupId || '' : '';
+  return { code, gid };
+})().catch(e => { delete who[uid]; throw e; }));
+const atMs = r => r.at?.toMillis ? r.at.toMillis() : 0;
+const seenKey = r => r.topic + '__' + r.studentId;
+const isNew = r => atMs(r) > Math.max(SINCE, seen[seenKey(r)] || 0);
+const pointsFor = p => p >= 99 ? 10 : p >= 80 ? 8 : p >= 60 ? 5 : p >= 40 ? 2 : 0;
+const belongs = (r, id) => r.studentId === id || r.gid === id;
+function paint(){
+  const fresh = subs.filter(isNew).map(r => ({ r, t: liveTopics.find(t => t.id === r.topic) })).filter(x => x.t);
+  const mine = (x, id) => belongs(x.r, id) && [...(x.t.groups || []), ...(x.t.students || [])].includes(id);
+  nav.classList.toggle('gt-new', fresh.some(x => [...(x.t.groups || []), ...(x.t.students || [])].some(id => belongs(x.r, id))));
+  box.querySelectorAll('[data-owner]').forEach(el => el.classList.toggle('gt-new', fresh.some(x => mine(x, el.dataset.owner))));
+  box.querySelectorAll('[data-topic]').forEach(el => el.classList.toggle('gt-new', !!owner && fresh.some(x => x.t.id === el.dataset.topic && mine(x, owner.id))));
+}
+// Point bonus ichida saqlanadi: mashq o'chirilsa ham qoladi. Faqat guruh talabalari uchun.
+async function award(r){
+  const at = atMs(r), mark_ = 'gt-pt-' + r.id;
+  if(at < SINCE) return;
+  try{ if(localStorage.getItem(mark_)) return; }catch(e){}
+  const t = (await db.collection('grammarTopics').doc(r.topic).get()).data() || {};
+  const { code, gid } = await info(r.studentId);
+  const individualOnly = (t.students || []).includes(r.studentId) && !(t.groups || []).includes(gid);
+  const g = graded(r), points = pointsFor(g.pct);
+  if(code && gid && !individualOnly && points){
+    const ref = db.collection('oquv_progress').doc(code).collection('bonus').doc('gr_' + r.topic + '_' + r.studentId);
+    const old = await ref.get(), d = new Date(at);
+    if(!old.exists || old.data().points < points) await ref.set({ points, source: 'grammar',
+      date: `${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())}`, reason: `Grammar Task: ${r.title || t.title || ''} (${g.pct}%)` });
+  }
+  try{ localStorage.setItem(mark_, '1'); }catch(e){}
+}
+function watch(){
+  let stops = [];
+  firebase.auth().onAuthStateChanged(user => {
+    stops.forEach(f => f()); stops = []; subs = [];
+    if(!user) return;
+    const no = () => {};
+    stops = [
+      db.collection('grammarTopics').onSnapshot(s => { liveTopics = s.docs.map(d => ({ ...d.data(), id: d.id })).filter(t => !t.deleted); paint(); }, no),
+      hiddenRef().onSnapshot(s => { seen = s.data()?.seen || {}; paint(); }, no),
+      db.collection('grammarSubs').onSnapshot(async s => {
+        const list = s.docs.map(d => ({ ...d.data(), id: d.id }));
+        await Promise.all(list.map(async r => {
+          try{ r.gid = (await info(r.studentId)).gid; await award(r); }catch(e){ console.warn('Grammar point:', e); }
+        }));
+        subs = list; paint();
+      }, no)
+    ];
+  });
+}
+const SORTS = [['new','Eng so‘nggi qo‘shilgan'],['old','Eng oldin qo‘shilgan'],['best','Eng yaxshi yechilgan'],['worst','Eng yomon yechilgan']];
+// o'rtacha natija: har talabaning eng yaxshi urinishi olinadi; hech kim yechmagan bo'lsa null
+function average(t){
+  const best = {};
+  subs.filter(r => r.topic === t.id && belongs(r, owner.id)).forEach(r => { best[r.studentId] = Math.max(best[r.studentId] || 0, graded(r).pct); });
+  const v = Object.values(best);
+  return v.length ? v.reduce((a,b) => a + b, 0) / v.length : null;
+}
+// ko'k belgi: hamma topshirgan; jigarrang: hali yechyapti
+async function progress(mine){
+  const [roster, paused] = await Promise.all([
+    owner.kind === 'groups' ? db.collection('oquv_progress').where('groupId','==',owner.id).get()
+      .then(s => s.docs.filter(d => d.data().status !== 'left').map(d => d.id)) : [owner.id],
+    db.collection('grammarState').where('status','==','paused').get().then(s => s.docs.map(d => d.data()))
+  ]);
+  const idOf = async uid => owner.kind === 'groups' ? (await info(uid)).code : uid;
+  const out = {};
+  await Promise.all(mine.map(async t => {
+    const done = new Set(await Promise.all(subs.filter(r => r.topic === t.id).map(r => idOf(r.studentId))));
+    const n = roster.filter(id => done.has(id)).length;
+    const busy = await Promise.all(paused.filter(x => x.topic === t.id && (x.answers || []).some(Boolean)).map(x => idOf(x.studentId)));
+    out[t.id] = roster.length && n === roster.length ? 'done' : n || busy.some(id => roster.includes(id)) ? 'half' : '';
+  }));
+  return out;
+}
+
 /* ---------- Menyu ---------- */
 const original = window.switchView;
 if(isAdmin){
+  document.head.insertAdjacentHTML('beforeend', `<style>.gt-new{position:relative}.gt-new::after{content:'';position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#ef4444}
+.gt-mark{flex:none!important;width:18px;height:18px;border-radius:50%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;color:#fff;font:800 12px/1 sans-serif}.gt-mark.done{background:#2563eb}.gt-mark.half{background:#8b5a2b}.gt-date{font-size:12px;opacity:.7;white-space:nowrap}
+#view-grammar-task select.gt-btn{background:transparent;color:inherit}#view-grammar-task select.gt-btn option{color:#111;background:#fff}</style>`);
+  watch();
   window.switchView = function(view){
     original(view);
     box.hidden = view !== 'grammar-task';
