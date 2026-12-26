@@ -276,6 +276,9 @@ const mc = line => {
   const raw = all.filter(o => !o.startsWith('?'));
   return { q, why: (all.find(o => o.startsWith('?')) || '').slice(1), opts: raw.map(o => o.replace(/^\*/, '')), ans: (raw.find(o => o.startsWith('*')) || '').slice(1) };
 };
+// "(at: ... ishlatiladi)" ko'rinishida yozilsa: ikki nuqtadan oldingisi javob, keyingisi izoh
+const fixGap = line => line.replace(/\(([^()|:]{1,30}):([^()|]+)\)/g, (all, a, why) =>
+  why.trim().length > 40 || /\b(ishlatiladi|qo['‘’ʻ]llaniladi|bilan|uchun|oldidan|chunki)\b/i.test(why) ? `(${a.trim()} | ${why.trim()})` : all);
 const keys = items => items.flatMap(line => isMc(line) ? [mc(line).ans] : line.split(GAP).filter((p,i) => i % 2).map(ansOf));
 // matndan savollarni ajratadi: savol, keyin A) B) C) variantlar, to'g'risida *
 // AI javobidagi ortiqcha belgilarni olib tashlaydi (``` va **qalin**)
@@ -292,7 +295,7 @@ const aiPrompt = (type, topic, n) => (type === 'mc' ? [
   'One sentence per line. Where the gap should be, write round brackets with the base form of the verb, a colon, then the correct form, like this:', '',
   'I (visit: visited | "last weekend" o‘tgan zamonni bildiradi, visit + ed) my grandmother last weekend.', "She (not be: wasn't/was not | yesterday o‘tgan zamon, she bilan was ishlatiladi) at home yesterday.", '',
   'After | inside the brackets, explain in simple Uzbek, in under 150 characters, why that answer is right. The explanation must not contain brackets or the | sign.', '',
-  'The student sees only the base form and types the correct form. If the topic is not about verbs, write only the correct answer and the explanation, like: I have (an | unli tovush oldidan an ishlatiladi) apple.', '',
+  'The student sees only the base form and types the correct form. If the topic is not about verbs, write only the correct answer, then |, then the explanation, with no colon, like: I have (an | unli tovush oldidan an ishlatiladi) apple.', '',
   'Rules: do not use ___ and do not use brackets or colons inside brackets for anything else. Separate alternative correct answers with /. No numbering, no answer key.'
 ]).join('\n');
 function parseMc(text){
@@ -870,7 +873,7 @@ function editor(topic){
   box.firstChild.prepend(btn('← Orqaga', back));
   const title = box.querySelector('#gtTitle'), area = box.querySelector('#gtItems'), out = box.querySelector('.gt-score');
   const count = box.querySelector('.gt-count');
-  const lines = () => tidy(area.value).split('\n').map(x => x.trim()).filter(Boolean);
+  const lines = () => tidy(area.value).split('\n').map(x => fixGap(x.trim())).filter(Boolean);
   const recount = () => { count.textContent = type === 'mc' ? `${parseMc(area.value).length} ta savol topildi` : `${lines().length} ta gap topildi`; };
   const tabs = [['gap','Bo‘sh joyni to‘ldirish'],['mc','Multiple choice']].map(([k,t]) => btn(t, () => { drafts[type] = area.value; type = k; show(); }));
   box.querySelector('.gt-tabs-type').append(...tabs);
@@ -907,7 +910,7 @@ function editor(topic){
       items = list.map(mcLine);
     } else {
       items = lines();
-      const bad = items.findIndex(line => { const a = keys([line]); return isMc(line) || !a.length || a.some(x => x.split('/').some(y => !y.trim() || y.trim().length > 40)); });
+      const bad = items.findIndex(line => { const a = keys([line]); return isMc(line) || !a.length || a.some(x => x.split('/').some(y => !y.trim() || y.trim().length > 200)); });
       if(!items.length){ out.textContent = 'Kamida bitta gap yozing.'; return; }
       if(bad >= 0){ out.textContent = `${bad+1}-gapda qavs ichidagi javob yo‘q yoki juda uzun.`; return; }
     }
