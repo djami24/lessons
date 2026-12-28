@@ -23202,5 +23202,127 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
 })();
 </script>
 <script src="../grammar-task.js?v=34"></script>
+<script>
+/* ===== Chat sarlavhasi bosilsa: talaba ma'lumoti + yuborilgan rasmlar ===== */
+(function(){
+  const HEAD = '#view-chats .chat-detail-header';
+  const st = document.createElement('style');
+  st.textContent = `
+  #view-chats .chat-detail-header .chat-detail-avatar,#view-chats .chat-detail-header .chat-detail-info{cursor:pointer}
+  .ci-back{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);display:flex;justify-content:flex-end}
+  .ci-panel{width:min(380px,100%);height:100%;overflow-y:auto;box-sizing:border-box;padding:16px 18px calc(24px + env(safe-area-inset-bottom,0px));background:var(--m-paper,#fff);color:var(--m-ink,#111);border-left:1px solid var(--m-line,#ddd)}
+  .ci-x{float:right;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
+  .ci-ava{clear:both;width:96px;height:96px;margin:0 auto 10px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff}
+  .ci-ava img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+  .ci-panel h3{margin:0;text-align:center;font-size:19px}
+  .ci-panel h4{margin:18px 0 8px;font-size:15px}
+  .ci-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--m-line,#ddd);font-size:14px}
+  .ci-row span:first-child{color:var(--m-gray,#777)} .ci-row span:last-child{text-align:right;overflow-wrap:anywhere}
+  .ci-full{width:100%;margin-top:14px;padding:10px;border:0;border-radius:10px;background:var(--m-paper3,#eef);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+  .ci-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .ci-grid button{padding:0;border:0;aspect-ratio:1;border-radius:8px;overflow:hidden;cursor:zoom-in;background:var(--m-paper3,#eee)}
+  .ci-grid img{width:100%;height:100%;object-fit:cover;display:block}
+  .ci-lb{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center}
+  .ci-lb img{max-width:92vw;max-height:84vh}
+  .ci-lb button{position:absolute;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer}
+  .ci-lb small{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));color:#ddd;font-size:13px;pointer-events:none}`;
+  document.head.appendChild(st);
+
+  let panel = null, box = null;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const closeBox = () => { if(box){ box.remove(); box = null; } };
+  const closePanel = () => { closeBox(); if(panel){ panel.remove(); panel = null; } };
+
+  function viewer(list, i){
+    closeBox();
+    box = el('div','ci-lb');
+    const img = el('img'), cap = el('small');
+    const show = n => {
+      i = (n + list.length) % list.length;
+      img.src = list[i].src; img.alt = 'Rasm';
+      cap.textContent = [list[i].who, list[i].when, (i + 1) + ' / ' + list.length].filter(Boolean).join(', ');
+    };
+    const btn = (txt, label, pos, fn) => {
+      const b = el('button', '', txt); b.type = 'button'; b.setAttribute('aria-label', label); b.style.cssText = pos;
+      b.onclick = e => { e.stopPropagation(); fn(); }; box.appendChild(b);
+    };
+    box.append(img, cap);
+    btn('✕', 'Yopish', 'top:14px;right:14px', closeBox);
+    if(list.length > 1){
+      btn('‹', 'Oldingi', 'left:10px', () => show(i - 1));
+      btn('›', 'Keyingi', 'right:10px', () => show(i + 1));
+    }
+    box.onclick = e => { if(e.target === box) closeBox(); };
+    box.show = d => show(i + d);
+    document.body.appendChild(box);
+    show(i);
+  }
+
+  async function openInfo(uid, name){
+    closePanel();
+    const back = panel = el('div','ci-back');
+    const side = el('div','ci-panel');
+    const x = el('button','ci-x','✕'); x.type = 'button'; x.setAttribute('aria-label','Yopish'); x.onclick = closePanel;
+    const ava = el('div','ci-ava'); ava.style.background = avatarColorFor(uid);
+    ava.innerHTML = avatarInner(uid, escapeHtml((name.trim().charAt(0) || 'T').toUpperCase()));
+    ava.onclick = () => { const im = ava.querySelector('img'); if(im) viewer([{ src: im.src, who: name }], 0); };
+    const info = el('div','', 'Yuklanmoqda…');
+    const photos = el('div','', 'Yuklanmoqda…');
+    side.append(x, ava, el('h3','',name), info, el('h4','','Yuborilgan rasmlar'), photos);
+    back.appendChild(side);
+    back.onclick = e => { if(e.target === back) closePanel(); };
+    document.getElementById('view-chats').appendChild(back);
+
+    try{
+      let s = state.students.find(v => v.id === uid);
+      if(!s){ const d = await db.collection('students').doc(uid).get(); if(d.exists) s = { id: uid, ...d.data() }; }
+      info.textContent = s ? '' : 'Talaba ma’lumoti topilmadi.';
+      if(s){
+        [['Telefon', s.phone], ['Login', s.email],
+         ['Tug‘ilgan sana', formatStudentBirthDate(s.birthDate)],
+         ['Saytga qo‘shilgan', formatStudentCreatedAt(s.createdAt)]].forEach(([k, v]) => {
+          const r = el('div','ci-row'); r.append(el('span','',k), el('span','',v || '-')); info.appendChild(r);
+        });
+        const full = el('button','ci-full','To‘liq profilni ochish'); full.type = 'button';
+        full.onclick = () => { closePanel(); openStudentDetail(s); };
+        info.appendChild(full);
+      }
+    }catch(err){ info.textContent = 'Ma’lumot yuklanmadi: ' + err.message; }
+
+    try{
+      const snap = await db.collection('chats').doc(uid).collection('messages').orderBy('createdAt','desc').get();
+      const list = [];
+      snap.docs.forEach(d => {
+        const m = d.data();
+        if(m.deleted || !String(m.image || '').startsWith('data:image/')) return;
+        list.push({ src: m.image, who: m.senderRole === 'teacher' ? 'Siz' : name,
+          when: m.createdAt && m.createdAt.toDate ? m.createdAt.toDate().toLocaleDateString('uz-UZ') : '' });
+      });
+      photos.textContent = list.length ? '' : 'Bu chatda hali rasm yo‘q.';
+      photos.className = list.length ? 'ci-grid' : '';
+      list.forEach((p, i) => {
+        const b = el('button'); b.type = 'button'; b.title = p.who + ' ' + p.when;
+        const img = el('img'); img.src = p.src; img.alt = 'Rasm'; img.loading = 'lazy';
+        b.appendChild(img); b.onclick = () => viewer(list, i); photos.appendChild(b);
+      });
+    }catch(err){ photos.textContent = 'Rasmlar yuklanmadi: ' + err.message; }
+  }
+
+  // window darajasida: avatarni kattalashtiruvchi eski kod (document) dan oldin ishlaydi
+  window.addEventListener('click', e => {
+    const hit = e.target.closest && e.target.closest(HEAD + ' .chat-detail-avatar, ' + HEAD + ' .chat-detail-info');
+    if(!hit || !adminActiveChatId) return;
+    if(document.getElementById('chatDetailName').classList.contains('chat-detail-empty')) return;
+    e.preventDefault(); e.stopPropagation();
+    openInfo(adminActiveChatId, adminActiveChatName || 'Talaba');
+  }, true);
+
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ if(box) closeBox(); else closePanel(); }
+    else if(box && e.key === 'ArrowLeft') box.show(-1);
+    else if(box && e.key === 'ArrowRight') box.show(1);
+  });
+})();
+</script>
 </body>
 </html>
