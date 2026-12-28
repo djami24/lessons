@@ -23327,5 +23327,119 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   });
 })();
 </script>
+<script>
+/* ===== Sayt sozlamalari: kartochkali bo'limlar (mavjud maydon va ID'lar o'zgarmaydi) ===== */
+(function(){
+  const view = document.getElementById('view-site-settings');
+  const form = document.getElementById('siteSettingsForm');
+  if(!view || !form) return;
+  const $ = id => document.getElementById(id);
+  const sec = id => $(id) && $(id).closest('.ss-section');
+
+  // Chat va kartochka sozlamalarini alohida bo'limga ko'chiramiz (forma ichida qoladi)
+  const cab = document.createElement('div');
+  cab.className = 'ss-section';
+  cab.innerHTML = '<h3>Chatlar va kartochkalar</h3>';
+  ['settingChatsHidden','settingNewsSlideSeconds','settingNewsReferCard'].forEach(id => {
+    const f = $(id) && $(id).closest('.field'); if(f) cab.appendChild(f);
+  });
+  form.insertBefore(cab, form.firstElementChild);
+
+  const P = {
+    look:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="16" cy="11" r="1"/><path d="M12 21c-2-2 0-4 2-4h3"/>',
+    home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
+    parts:'<rect x="3" y="3" width="18" height="6" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+    chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/>',
+    people:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a6 6 0 0 1 4 6"/>',
+    spark:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+    send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+    tool:'<path d="M14 6a5 5 0 0 0-6 7l-5 5 3 3 5-5a5 5 0 0 0 7-6l-3 3-3-1-1-3z"/>',
+    back:'<path d="M19 12H5M11 6l-6 6 6 6"/>'
+  };
+  const icon = n => '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>';
+
+  // [nom, ikonka, rang, tavsif, elementlar, umumiy saqlash tugmasi kerakmi]
+  const G = [
+    ['Ko‘rinish','look','#d98e3f','Brend, orqa fon va ranglar',[sec('settingBrandName'), sec('settingColorPrimary')],true],
+    ['Bosh sahifa','home','#3b74e8','Hero, yuqori panel, yugurma yozuv, raqamlar',['settingNavHomeLabel','settingMarqueeText','settingHeroTitle','settingStat1Value'].map(sec),true],
+    ['Sahifa bo‘limlari','parts','#2f9390','Imkoniyatlar, kirish kartochkalari, footer, blog',['settingToolsHeading','settingAccessHeading','settingFooterPhone','settingBlogHeading'].map(sec),true],
+    ['Kabinet va chatlar','chat','#8b5cd6','Chatlar, kartochkalar, so‘z o‘yini',[cab, sec('settingWordGameEnabled')],true],
+    ['Odamlar','people','#d0558a','Talabalar fikri, o‘qituvchi, storylar',[sec('tslAdminList'), sec('tiName'), $('storiesAdminCard')],false],
+    ['Bezaklar','spark','#38a05c','Qor, qor shari, gulchambar',[$('snowFxCard'), $('snowGlobeCard'), $('garlandModeCard')],false],
+    ['Telegram bot','send','#2a9fd0','Token va xabarnoma chatlari',[$('telegramBotCard')],false],
+    ['Texnik ishlar','tool','#d65050','Saytni vaqtincha yopish',[$('maintenanceModeCard')],false]
+  ];
+
+  const home = document.createElement('div'); home.className = 'sx-grid';
+  const bar = document.createElement('div'); bar.className = 'sx-bar';
+  bar.innerHTML = '<button type="button" class="sx-back">' + icon('back') + 'Barcha bo‘limlar</button><h2></h2>';
+  const head = view.querySelector('.admin-header');
+  head.after(home, bar);
+
+  const all = [...G.flatMap(g => g[4]).filter(Boolean)];
+  const actions = form.querySelector('.modal-actions'), error = $('siteSettingsError');
+
+  function show(i){
+    const g = G[i];
+    view.classList.toggle('sx-open', !!g);
+    home.classList.toggle('sx-off', !!g);
+    bar.classList.toggle('sx-off', !g);
+    all.forEach(el => el.classList.toggle('sx-off', !g || !g[4].includes(el)));
+    form.classList.toggle('sx-off', !g || !g[4].some(el => el && form.contains(el)));
+    if(actions) actions.classList.toggle('sx-off', !g || !g[5]);
+    if(g) bar.querySelector('h2').textContent = g[0];
+  }
+
+  G.forEach((g, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sx-tile';
+    b.innerHTML = '<span class="sx-ico" style="color:' + g[2] + ';background:' + g[2] + '22">' + icon(g[1]) + '</span><span><strong>' + g[0] + '</strong><small>' + g[3] + '</small></span>';
+    b.onclick = () => { show(i); view.scrollIntoView({ block:'start' }); };
+    home.appendChild(b);
+  });
+  bar.querySelector('button').onclick = () => { show(-1); view.scrollIntoView({ block:'start' }); };
+  $('navSiteSettings').addEventListener('click', () => show(-1));
+  // Yashirin bo'limdagi noto'g'ri maydon bo'lsa, o'sha bo'limni ochamiz
+  form.addEventListener('invalid', e => {
+    const i = G.findIndex(g => g[4].some(el => el && el.contains(e.target)));
+    if(i > -1 && e.target.closest('.sx-off')) show(i);
+  }, true);
+  if(error) error.setAttribute('role','alert');
+
+  const st = document.createElement('style');
+  st.textContent = `
+  #view-site-settings{max-width:960px;margin-inline:auto}
+  #view-site-settings .sx-off{display:none !important}
+  .sx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:8px}
+  .sx-tile{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:22px;text-align:left;font:inherit;color:inherit;background:rgba(127,127,127,.07);border:1px solid rgba(127,127,127,.25);border-radius:18px;cursor:pointer}
+  .sx-tile:hover{border-color:#3b74e8}
+  .sx-tile strong{display:block;font-size:18px;margin-bottom:6px}
+  .sx-tile small{display:block;font-size:13.5px;line-height:1.5;opacity:.7}
+  .sx-ico{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;flex:none}
+  .sx-ico svg,.sx-back svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sx-bar{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:4px 0 20px}
+  .sx-bar h2{margin:0;font-size:24px}
+  .sx-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font:inherit;color:inherit;background:none;border:1px solid rgba(127,127,127,.35);border-radius:12px;cursor:pointer}
+  #view-site-settings #siteSettingsForm{max-width:none !important;width:100%;display:flex;flex-direction:column;gap:18px}
+  #view-site-settings .home-section-card{margin:0 0 18px !important;padding:22px !important;border-radius:18px !important}
+  #view-site-settings .ss-section{margin:0 !important;padding:22px !important;border:1px solid rgba(127,127,127,.25);border-radius:18px}
+  #view-site-settings .ss-section > h3{margin:0 0 16px !important}
+  #view-site-settings .field{margin-bottom:16px;min-width:0}
+  #view-site-settings :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){max-width:100%;box-sizing:border-box;font-size:16px}
+  @media (max-width:640px){
+    .sx-grid{grid-template-columns:1fr;gap:12px}
+    .sx-tile{flex-direction:row;align-items:center;gap:14px;padding:16px}
+    #view-site-settings .home-section-card,#view-site-settings .ss-section{padding:16px !important}
+    #view-site-settings :is(.ss-pair,.ss-colors,[style*="grid-template-columns"]:not(.gm-grid)){grid-template-columns:minmax(0,1fr) !important}
+    #view-site-settings .home-section-card [style*="display:flex"]{flex-wrap:wrap}
+    #view-site-settings .btn{min-height:44px}
+    #view-site-settings .modal-actions{flex-wrap:wrap}
+    #view-site-settings .modal-actions{gap:8px;padding:10px !important}
+    #view-site-settings .modal-actions .btn{flex:1 1 0;min-width:0;justify-content:center;font-size:13px;padding-inline:8px}
+  }`;
+  document.head.appendChild(st);
+  show(-1);
+})();
+</script>
 </body>
 </html>
