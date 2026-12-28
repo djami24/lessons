@@ -2462,6 +2462,7 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
           <select id="settingChatsHidden" class="st-select">
             <option value="shown">Ko‘rsatish: chatlar hamma joyda ko‘rinadi</option>
             <option value="hidden">Yashirish: chatlar berkitiladi, yozishmalar saqlanib qoladi</option>
+            <option value="admin">Faqat admin panelda yashirish: talaba va ota-onalarda ko‘rinadi</option>
           </select>
         </div>
 
@@ -5614,7 +5615,7 @@ auth.onAuthStateChanged(async (user) => {
     const _sd = await db.collection('settings').doc('site').get();
     if(_sd.exists){
       if(window.setAdminBgMode) window.setAdminBgMode(_sd.data().adminBgMode, _sd.data());
-      if(window.setChatsHidden) window.setChatsHidden(_sd.data().chatsHidden === true);
+      if(window.setChatsHidden) window.setChatsHidden(_sd.data().chatsHidden === true || _sd.data().chatsHiddenAdmin === true);
       const _lu = (_sd.data().logoUrl || '').trim();
       const _im = document.querySelector('[data-site-logo] img');
       const _sp = document.querySelector('[data-site-logo]');
@@ -8581,6 +8582,7 @@ const DEFAULT_SITE_SETTINGS = {
   marqueeEnabled: true,
   adminBgMode: 'glass',
   chatsHidden: false,
+  chatsHiddenAdmin: false,
   newsSlideSeconds: 5,
   newsReferEnabled: true,
 
@@ -8713,7 +8715,7 @@ function fillSiteSettingsForm(data){
 
   document.getElementById('settingMarqueeEnabled').checked = data.marqueeEnabled !== false;
   document.getElementById('settingAdminBg').value = (data.adminBgMode === 'plain' || data.adminBgMode === 'knit') ? data.adminBgMode : 'glass';
-  document.getElementById('settingChatsHidden').value = data.chatsHidden === true ? 'hidden' : 'shown';
+  document.getElementById('settingChatsHidden').value = data.chatsHidden === true ? 'hidden' : (data.chatsHiddenAdmin === true ? 'admin' : 'shown');
   document.getElementById('settingNewsSlideSeconds').value = ([3, 5, 10].indexOf(Number(data.newsSlideSeconds)) !== -1) ? String(Number(data.newsSlideSeconds)) : '5';
   document.getElementById('settingNewsReferCard').value = data.newsReferEnabled === false ? 'hidden' : 'shown';
   document.getElementById('settingMarqueeText').value = data.marqueeText || '';
@@ -9463,6 +9465,7 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
     marqueeEnabled: document.getElementById('settingMarqueeEnabled').checked,
     adminBgMode: (function(v){ return (v === 'plain' || v === 'knit') ? v : 'glass'; })(document.getElementById('settingAdminBg').value),
     chatsHidden: document.getElementById('settingChatsHidden').value === 'hidden',
+    chatsHiddenAdmin: document.getElementById('settingChatsHidden').value === 'admin',
     newsSlideSeconds: (function(v){ v = Number(v); return (v === 3 || v === 5 || v === 10) ? v : 5; })(document.getElementById('settingNewsSlideSeconds').value),
     newsReferEnabled: document.getElementById('settingNewsReferCard').value !== 'hidden',
 
@@ -9519,7 +9522,7 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
 
     showToast('Sayt sozlamalari saqlandi.');
     if(window.setAdminBgMode) window.setAdminBgMode(data.adminBgMode, data);
-    if(window.setChatsHidden) window.setChatsHidden(data.chatsHidden === true);
+    if(window.setChatsHidden) window.setChatsHidden(data.chatsHidden === true || data.chatsHiddenAdmin === true);
 
     // Reflect the marquee toggle/text immediately on this page too: the
     // site-settings.js loader only reads settings once on page load, so
