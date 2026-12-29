@@ -1530,6 +1530,10 @@ body #view-chat .chat-textarea{font-family:inherit !important;resize:none}
         </div>
 
         <!-- 1 oylik POINT kartochkasi -->
+        <div class="card" id="lessonCountCard" hidden style="margin-bottom:18px;text-align:center;padding:18px;">
+          <div style="font-weight:700;">EDUda darsingiz boshlanishiga qoldi:</div>
+          <div id="lessonCountTime" style="font-size:2rem;font-weight:800;color:#2F6FED;font-variant-numeric:tabular-nums;margin-top:6px;"></div>
+        </div>
         <div id="hwPointsBadge" class="pts-card" role="button" tabindex="0" aria-label="Point tafsilotlari va qoidalar" hidden>
           <span class="pts-glow" aria-hidden="true"></span>
           <div class="pts-head">
@@ -12119,6 +12123,40 @@ body.dark #profileGrowthBtn{background:#fff !important;color:#111 !important;bor
   window.addEventListener('change', e => { if(off && inChat(e) && e.target.type === 'file'){ e.target.value = ''; block(e); } }, true);
   window.addEventListener('paste', e => { if(off && inChat(e) && hasFile(e.clipboardData)) block(e); }, true);
   window.addEventListener('drop', e => { if(off && inChat(e) && hasFile(e.dataTransfer)) block(e); }, true);
+})();
+</script>
+<script>
+(function(){
+  const card = document.getElementById('lessonCountCard'), out = document.getElementById('lessonCountTime');
+  let unsub = null, items = {}, gid = null, busy = false;
+  const two = n => String(n).padStart(2, '0');
+  function tick(){
+    const it = gid && items[gid];
+    const s = it && !document.body.classList.contains('ind-mode') ? Math.ceil((it.at - Date.now()) / 1000) : 0;
+    card.hidden = !(s > 0);
+    if(s > 0){
+      const d = Math.floor(s / 86400);
+      out.textContent = (d ? d + ' kun ' : '') + two(Math.floor(s / 3600) % 24) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+    }
+  }
+  function findGroup(n){
+    if(!busy) return;
+    if(typeof state !== 'undefined' && state.student && currentUid){
+      resolveStudentKundalikGroupId().then(g => { gid = g; busy = false; tick(); });
+    } else if(n < 40) setTimeout(() => findGroup(n + 1), 500);
+    else busy = false;
+  }
+  auth.onAuthStateChanged(u => {
+    if(unsub){ unsub(); unsub = null; }
+    items = {}; gid = null; busy = false; tick();
+    if(!u) return;
+    unsub = db.collection('settings').doc('lessonStart').onSnapshot(d => {
+      items = (d.exists && d.data().items) || {};
+      if(!gid && !busy){ busy = true; findGroup(0); }
+      tick();
+    }, e => console.warn('Dars vaqti yuklanmadi:', e));
+  });
+  setInterval(tick, 1000);
 })();
 </script>
 </body>
