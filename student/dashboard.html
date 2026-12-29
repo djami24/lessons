@@ -1502,7 +1502,23 @@ body #view-chat .chat-textarea{font-family:inherit !important;resize:none}
       <div id="storiesBar" hidden></div>
       <div id="newsBannerBox" hidden></div>
       <!-- profile — dinamik (Firestore'dan to'ldiriladi) -->
-      <div class="card profile-card-new">
+      <style>
+          #lessonCountCard{display:flex;flex-wrap:wrap;align-items:center;gap:14px;box-sizing:border-box;width:100%;margin:0 0 18px;padding:18px 20px;background:#fff;color:#0f172a;border-radius:20px;border-left:6px solid #f59e0b;box-shadow:0 4px 18px rgba(15,23,42,.07);}
+          #lessonCountCard[hidden]{display:none;}
+          #lessonCountCard .lc-text{flex:1 1 180px;font-weight:700;font-size:15px;line-height:1.35;}
+          #lessonCountCard small{display:block;font-weight:400;font-size:13px;color:#64748b;margin-top:4px;}
+          #lessonCountCard .lc-row{display:flex;gap:6px;flex:none;max-width:100%;}
+          #lessonCountCard .lc-box{width:56px;background:#0f172a;color:#fff;border-radius:10px;text-align:center;padding:8px 0;}
+          #lessonCountCard b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;}
+          #lessonCountCard i{display:block;font-style:normal;font-size:9px;color:#94a3b8;}
+          body.dark #lessonCountCard{background:#16161a;color:#f1f5f9;}
+          body.dark #lessonCountCard .lc-box{background:#26262d;}
+        </style>
+        <div id="lessonCountCard" hidden>
+          <div class="lc-text">EDUda darsingiz boshlanishiga qoldi<small>Darsga tayyor turing!</small></div>
+          <div class="lc-row"><div class="lc-box"><b id="lcd">00</b><i>kun</i></div><div class="lc-box"><b id="lch">00</b><i>soat</i></div><div class="lc-box"><b id="lcm">00</b><i>daqiqa</i></div><div class="lc-box"><b id="lcs">00</b><i>soniya</i></div></div>
+        </div>
+        <div class="card profile-card-new">
         <div class="pnew-main">
           <div class="pnew-name" id="homeStudentName"><span class="sk sk-name" role="status" aria-label="Yuklanmoqda"></span></div>
           <div class="pnew-badge-row">
@@ -1530,21 +1546,6 @@ body #view-chat .chat-textarea{font-family:inherit !important;resize:none}
         </div>
 
         <!-- 1 oylik POINT kartochkasi -->
-        <style>
-          #lessonCountCard{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:18px;padding:16px 18px;border-left:6px solid #f59e0b;}
-          #lessonCountCard[hidden]{display:none;}
-          #lessonCountCard .lc-text{flex:1 1 200px;font-weight:700;}
-          #lessonCountCard small{display:block;font-weight:400;opacity:.65;margin-top:4px;}
-          #lessonCountCard .lc-row{display:flex;gap:6px;flex:1 1 240px;max-width:300px;}
-          #lessonCountCard .lc-box{flex:1;background:#0f172a;color:#fff;border-radius:10px;text-align:center;padding:8px 0;}
-          body.dark #lessonCountCard .lc-box{background:#26262d;}
-          #lessonCountCard b{display:block;font-size:22px;font-variant-numeric:tabular-nums;}
-          #lessonCountCard i{display:block;font-style:normal;font-size:10px;color:#94a3b8;}
-        </style>
-        <div class="card" id="lessonCountCard" hidden>
-          <div class="lc-text">EDUda darsingiz boshlanishiga qoldi<small>Darsga tayyor turing!</small></div>
-          <div class="lc-row"><div class="lc-box"><b id="lcd">00</b><i>kun</i></div><div class="lc-box"><b id="lch">00</b><i>soat</i></div><div class="lc-box"><b id="lcm">00</b><i>daqiqa</i></div><div class="lc-box"><b id="lcs">00</b><i>soniya</i></div></div>
-        </div>
         <div id="hwPointsBadge" class="pts-card" role="button" tabindex="0" aria-label="Point tafsilotlari va qoidalar" hidden>
           <span class="pts-glow" aria-hidden="true"></span>
           <div class="pts-head">
