@@ -2466,6 +2466,14 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
           </select>
         </div>
 
+        <div class="field">
+          <span>Chatda rasm yuborish <span style="font-weight:400; color:var(--gray);">(talabalar uchun)</span></span>
+          <select id="settingChatImages" class="st-select">
+            <option value="on">Yoqilgan: talabalar rasm yubora oladi</option>
+            <option value="off">O‘chirilgan: tugma ko‘rinadi, bosilganda xatolik chiqadi</option>
+          </select>
+        </div>
+
         </div>
 
         <div class="ss-pair">
@@ -8583,6 +8591,7 @@ const DEFAULT_SITE_SETTINGS = {
   adminBgMode: 'glass',
   chatsHidden: false,
   chatsHiddenAdmin: false,
+  chatImagesOff: false,
   newsSlideSeconds: 5,
   newsReferEnabled: true,
 
@@ -8716,6 +8725,7 @@ function fillSiteSettingsForm(data){
   document.getElementById('settingMarqueeEnabled').checked = data.marqueeEnabled !== false;
   document.getElementById('settingAdminBg').value = (data.adminBgMode === 'plain' || data.adminBgMode === 'knit') ? data.adminBgMode : 'glass';
   document.getElementById('settingChatsHidden').value = data.chatsHidden === true ? 'hidden' : (data.chatsHiddenAdmin === true ? 'admin' : 'shown');
+  document.getElementById('settingChatImages').value = data.chatImagesOff === true ? 'off' : 'on';
   document.getElementById('settingNewsSlideSeconds').value = ([3, 5, 10].indexOf(Number(data.newsSlideSeconds)) !== -1) ? String(Number(data.newsSlideSeconds)) : '5';
   document.getElementById('settingNewsReferCard').value = data.newsReferEnabled === false ? 'hidden' : 'shown';
   document.getElementById('settingMarqueeText').value = data.marqueeText || '';
@@ -9466,6 +9476,7 @@ document.getElementById('siteSettingsForm').addEventListener('submit', async (e)
     adminBgMode: (function(v){ return (v === 'plain' || v === 'knit') ? v : 'glass'; })(document.getElementById('settingAdminBg').value),
     chatsHidden: document.getElementById('settingChatsHidden').value === 'hidden',
     chatsHiddenAdmin: document.getElementById('settingChatsHidden').value === 'admin',
+    chatImagesOff: document.getElementById('settingChatImages').value === 'off',
     newsSlideSeconds: (function(v){ v = Number(v); return (v === 3 || v === 5 || v === 10) ? v : 5; })(document.getElementById('settingNewsSlideSeconds').value),
     newsReferEnabled: document.getElementById('settingNewsReferCard').value !== 'hidden',
 
