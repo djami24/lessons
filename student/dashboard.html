@@ -12090,5 +12090,36 @@ body.dark #profileGrowthBtn{background:#fff !important;color:#111 !important;bor
 #stGrowth #ojGrowthSheet div[style*="gap:8px"] > div{min-width:90px}
 #stGrowth #ojGrowthSheet table{font-size:14px}
 </style>
+<script>
+// ===== Chatda rasm yuborishni admin o'chirishi (settings/site.chatImagesOff) =====
+(function(){
+  let off = false, unsub = null, box = null, timer = 0;
+  auth.onAuthStateChanged(u => {
+    if(unsub){ unsub(); unsub = null; }
+    if(!u) return;
+    unsub = db.collection('settings').doc('site').onSnapshot(d => {
+      off = !!(d.exists && d.data().chatImagesOff === true);
+    }, e => console.warn('Sozlama yuklanmadi:', e));
+  });
+  function showError(){
+    if(!box){
+      box = document.createElement('div'); box.setAttribute('role', 'alert');
+      box.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:100000;background:#dc2626;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:.9rem;width:max-content;max-width:90vw;text-align:center;';
+      document.body.appendChild(box);
+    }
+    box.textContent = 'Xatolik: rasm yuborish o‘qituvchi tomonidan o‘chirilgan.';
+    box.hidden = false; clearTimeout(timer);
+    timer = setTimeout(() => { box.hidden = true; }, 3000);
+  }
+  function block(e){ e.preventDefault(); e.stopImmediatePropagation(); showError(); }
+  const inChat = e => e.target.closest && e.target.closest('#view-chat');
+  const hasFile = dt => !!dt && Array.from(dt.types || []).includes('Files');
+  // capture: chat-shared.js dagi ishlovchilardan oldin ishlaydi
+  window.addEventListener('click', e => { if(off && inChat(e) && e.target.closest('.chat-attach-btn, input[type=file]')) block(e); }, true);
+  window.addEventListener('change', e => { if(off && inChat(e) && e.target.type === 'file'){ e.target.value = ''; block(e); } }, true);
+  window.addEventListener('paste', e => { if(off && inChat(e) && hasFile(e.clipboardData)) block(e); }, true);
+  window.addEventListener('drop', e => { if(off && inChat(e) && hasFile(e.dataTransfer)) block(e); }, true);
+})();
+</script>
 </body>
 </html>
