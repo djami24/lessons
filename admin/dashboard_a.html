@@ -3058,17 +3058,6 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
         </div>
         <button class="btn btn-primary" id="openAddOquvGroup">+ Guruh qo'shish</button>
       </div>
-      <div id="lsPanel" hidden style="border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:20px;">
-        <h3 style="margin:0 0 10px;">Dars boshlanish vaqti (talabaga sanoq)</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <select id="lsGroup" class="st-select" aria-label="Guruh" style="flex:1 1 180px;"></select>
-          <input type="date" id="lsDate" aria-label="Sana">
-          <input type="time" id="lsTime" aria-label="Vaqt">
-          <button type="button" class="btn btn-primary" id="lsSave">Saqlash</button>
-        </div>
-        <p id="lsMsg" role="status" style="margin:8px 0 0;font-size:.85rem;"></p>
-        <div id="lsList"></div>
-      </div>
       <div id="ojGroupsGrid" class="oj-groups-grid"></div>
       <div id="ojGroupsEmpty" class="oj-empty" style="display:none;">
         <div class="oj-empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-folder-open"></use></svg></div>
@@ -3172,6 +3161,13 @@ html body #view-oquv-students .ojg-kmenu .oj-punish-btn.is-active{background:rgb
             <div class="ojg-menu" id="ojActionsMenu">
               <button type="button" class="ojg-mi" id="ojMarkAllPresentBtn" title="Hali belgilanmagan barcha talabalarni 'Keldi' deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Hammasi keldi</button>
               <button type="button" class="ojg-mi" id="ojMarkAllHwBtn" title="Uy vazifasi hali belgilanmagan talabalarni (Kelmadi deb belgilanganlardan tashqari) UV qildi deb belgilash"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"></use></svg> Hammasi UV qildi</button>
+              <div class="ojg-mi-sep"></div>
+              <div id="lsBox">
+                <div class="ls-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Dars boshlanish vaqti</div>
+                <div class="ls-row"><input type="date" id="lsDate" aria-label="Sana"><input type="time" id="lsTime" aria-label="Vaqt"></div>
+                <div class="ls-row"><button type="button" id="lsSave">Saqlash</button><button type="button" id="lsDel" hidden>O‘chirish</button></div>
+                <p id="lsMsg" role="status"></p>
+              </div>
               <div class="ojg-mi-sep"></div>
               <button type="button" class="ojg-mi" id="ojNewMonthBtn" title="Yangi o'quv oyini boshlash: statistika shu sanadan boshidan hisoblanadi"><svg class="ic" aria-hidden="true"><use href="#i-calendar"></use></svg> Yangi oyni boshlash</button>
               <button type="button" class="ojg-mi" id="ojLeftStudentsBtn" title="Guruhdan chiqib ketgan talabalar"><svg class="ic" aria-hidden="true"><use href="#i-graduation-cap"></use></svg> Chiqib ketganlar <span id="ojLeftCount"></span></button>
@@ -23500,46 +23496,55 @@ body #view-chats .chat-page-header:has(#chatImgToggle){grid-template-columns:min
   });
 })();
 </script>
+<style>
+#lsBox{padding:4px 10px 2px;}
+#lsBox .ls-title{display:flex;align-items:center;gap:10px;font-size:.82rem;font-weight:700;color:var(--ink);margin-bottom:8px;}
+#lsBox .ls-title .ic{width:15px;height:15px;}
+#lsBox .ls-row{display:flex;gap:6px;margin-bottom:6px;}
+#lsBox input,#lsBox button{box-sizing:border-box;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:.78rem;background:transparent;color:var(--ink);}
+#lsBox input{flex:1;}
+body.dark #lsBox input{color-scheme:dark;}
+#lsBox button{flex:1;font-weight:700;cursor:pointer;}
+#lsBox #lsSave{background:#2563eb;border-color:#2563eb;color:#fff;}
+#lsBox button[hidden]{display:none;}
+#lsMsg{margin:0;font-size:.74rem;color:var(--gray);}
+</style>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
   const ref = () => db.collection('settings').doc('lessonStart');
-  let unsubs = [], groups = {}, items = {};
   const say = t => { $('lsMsg').textContent = t; };
-  function draw(){
-    const list = $('lsList'); list.textContent = '';
-    Object.keys(items).filter(g => items[g].at > Date.now()).sort((a, b) => items[a].at - items[b].at).forEach(g => {
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);';
-      const t = document.createElement('span');
-      t.textContent = (groups[g] || 'Guruh') + ' — ' + new Date(items[g].at).toLocaleString('uz-UZ', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-      const del = document.createElement('button');
-      del.type = 'button'; del.className = 'btn btn-ghost btn-sm'; del.textContent = 'O‘chirish';
-      del.onclick = () => ref().set({ items: { [g]: firebase.firestore.FieldValue.delete() } }, { merge: true }).catch(() => say('O‘chirib bo‘lmadi.'));
-      row.append(t, del); list.appendChild(row);
-    });
+  let items = {};
+  const two = n => String(n).padStart(2, '0');
+  function fill(){
+    const it = items[_ojActiveGroupId], live = !!it && it.at > Date.now();
+    const d = live ? new Date(it.at) : null;
+    $('lsDate').value = d ? d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) : '';
+    $('lsTime').value = d ? two(d.getHours()) + ':' + two(d.getMinutes()) : '';
+    $('lsDel').hidden = !live;
+    say(live ? 'Talabalarda sanoq ko‘rinyapti.' : '');
   }
-  auth.onAuthStateChanged(u => {
-    unsubs.forEach(f => f()); unsubs = [];
-    if(!u) return;
-    unsubs.push(db.collection('oquv_groups').onSnapshot(s => {
-      const keep = $('lsGroup').value;
-      groups = {}; s.docs.forEach(d => { groups[d.id] = d.data().name || 'Guruh'; });
-      $('lsGroup').replaceChildren(new Option('Guruhni tanlang', ''), ...Object.keys(groups).sort((a, b) => groups[a].localeCompare(groups[b])).map(g => new Option(groups[g], g)));
-      $('lsGroup').value = groups[keep] ? keep : '';
-      $('lsPanel').hidden = !!window.IS_TEACHER; draw();
-    }, e => console.warn(e)));
-    unsubs.push(ref().onSnapshot(d => { items = (d.exists && d.data().items) || {}; draw(); }, e => console.warn(e)));
+  // menyu ochilganda shu guruhning vaqti serverdan o'qiladi
+  $('ojActionsBtn').addEventListener('click', () => {
+    $('lsBox').hidden = !!window.IS_TEACHER;
+    items = {}; fill();
+    const gid = _ojActiveGroupId;
+    ref().get().then(d => { if(gid !== _ojActiveGroupId) return; items = (d.exists && d.data().items) || {}; fill(); })
+      .catch(() => say('Vaqtni yuklab bo‘lmadi.'));
   });
   $('lsSave').addEventListener('click', () => {
-    const g = $('lsGroup').value, at = new Date($('lsDate').value + 'T' + $('lsTime').value).getTime();
-    if(!g || !at){ say('Guruh, sana va vaqtni tanlang.'); return; }
+    const g = _ojActiveGroupId, at = new Date($('lsDate').value + 'T' + $('lsTime').value).getTime();
+    if(!g || !at){ say('Sana va vaqtni tanlang.'); return; }
     if(at <= Date.now()){ say('Kelajakdagi vaqtni tanlang.'); return; }
     say('Saqlanmoqda…');
     ref().set({ items: { [g]: { at: at } } }, { merge: true })
-      .then(() => say('Saqlandi.')).catch(e => { console.warn(e); say('Saqlab bo‘lmadi.'); });
+      .then(() => { items[g] = { at: at }; fill(); say('Saqlandi.'); }).catch(() => say('Saqlab bo‘lmadi.'));
   });
-  setInterval(draw, 30000);
+  $('lsDel').addEventListener('click', () => {
+    const g = _ojActiveGroupId;
+    ref().set({ items: { [g]: firebase.firestore.FieldValue.delete() } }, { merge: true })
+      .then(() => { delete items[g]; fill(); say('O‘chirildi.'); }).catch(() => say('O‘chirib bo‘lmadi.'));
+  });
 })();
 </script>
 </body>
