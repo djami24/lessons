@@ -3004,6 +3004,7 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
             <span class="chat-search-box-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"></use></svg></span>
             <input type="text" id="chatListSearchInput" placeholder="Qidirish...">
           </div>
+          <button type="button" id="chatImgToggle" hidden></button>
           <button class="btn btn-amber" id="openNewChatBtn" title="Yangi xabar" aria-label="Yangi xabar"><svg class="ic" aria-hidden="true"><use href="#i-square-pen"></use></svg></button>
         </div>
       </div>
@@ -23450,6 +23451,42 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
   }`;
   document.head.appendChild(st);
   show(-1);
+})();
+</script>
+<style>
+body #view-chats .chat-page-header:has(#chatImgToggle){grid-template-columns:minmax(0,1fr) auto auto auto !important;grid-template-areas:"title img tog new" !important;}
+#chatImgToggle{grid-area:img;width:40px;height:40px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:#2563eb;padding:0;}
+#chatImgToggle[hidden]{display:none;}
+#chatImgToggle.off{color:#dc2626;}
+</style>
+<script>
+// ===== Talabalar uchun chatda rasm yuborishni yoqish / o'chirish =====
+(function(){
+  const btn = document.getElementById('chatImgToggle');
+  let off = false, unsub = null;
+  const icon = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>';
+  function paint(){
+    btn.innerHTML = icon + (off ? '<path d="M2 2l20 20"/>' : '') + '</svg>';
+    btn.classList.toggle('off', off);
+    btn.title = off ? 'Rasm yuborish o‘chirilgan (yoqish uchun bosing)' : 'Rasm yuborish yoqilgan (o‘chirish uchun bosing)';
+    btn.setAttribute('aria-label', btn.title);
+    const sel = document.getElementById('settingChatImages'); if(sel) sel.value = off ? 'off' : 'on';
+  }
+  auth.onAuthStateChanged(u => {
+    if(unsub){ unsub(); unsub = null; }
+    btn.hidden = true;
+    if(!u) return;
+    unsub = db.collection('settings').doc('site').onSnapshot(d => {
+      off = !!(d.exists && d.data().chatImagesOff === true);
+      paint(); btn.hidden = !!window.IS_TEACHER;
+    }, e => console.warn('Sozlama yuklanmadi:', e));
+  });
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    db.collection('settings').doc('site').set({ chatImagesOff: !off }, { merge: true })
+      .catch(e => { console.warn(e); btn.title = 'Saqlab bo‘lmadi, qayta urinib ko‘ring'; btn.style.outline = '2px solid #dc2626'; })
+      .finally(() => { btn.disabled = false; });
+  });
 })();
 </script>
 </body>
