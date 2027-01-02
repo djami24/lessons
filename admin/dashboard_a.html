@@ -2350,6 +2350,33 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
       </div>
       <!-- ===== /SNOW GLOBE CARD ===== -->
 
+      <!-- ===== HERO VISUAL CARD ===== -->
+      <div class="home-section-card" id="heroVisualCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
+        <div class="home-section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">Bosh sahifa: rasm yoki neon yozuv</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Bosh sahifadagi katta blokda nima ko&lsquo;rinishini tanlang. Rasm manzillari o&lsquo;chib ketmaydi, istalgan payt qaytarasiz.</p>
+          </div>
+        </div>
+        <label class="field"><span>Nima ko&lsquo;rsatilsin</span>
+          <select id="heroVisualMode">
+            <option value="image">Rasm (qor shari sozlamasi bilan)</option>
+            <option value="neon">Neon yozuv</option>
+          </select>
+        </label>
+        <div id="heroNeonFields">
+          <label class="field"><span>Neon yozuv matni</span><input type="text" id="heroNeonText" maxlength="20" placeholder="2027"></label>
+          <label class="field"><span>Yorug&lsquo;lik rangi</span><input type="color" id="heroNeonColor" value="#ffffff"></label>
+          <label class="field"><span>Miltillash: <b id="heroNeonFlickerVal">25</b>%</span><input type="range" id="heroNeonFlicker" min="0" max="100" step="5" value="25"></label>
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom:8px;"><input type="checkbox" id="heroNeonGlass"> Shisha taglik ustida</label>
+        </div>
+        <div style="display:flex; gap:.7em; margin-top:14px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-amber btn-sm" id="heroVisualSaveBtn" disabled>Saqlash</button>
+          <span id="heroVisualStatus" role="status" style="font-size:.82rem; color:var(--gray); min-height:1.2em;"></span>
+        </div>
+      </div>
+      <!-- ===== /HERO VISUAL CARD ===== -->
+
       <!-- ===== HOME DECOR CARD ===== -->
       <div class="home-section-card" id="homeDecorCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
         <div class="home-section-head" style="margin-bottom:14px;">
@@ -9203,6 +9230,53 @@ async function notifyAbsentStudent(student, dateStr, note){
   if(nav) nav.addEventListener('click', load);
 })();
 // ===== /SNOW GLOBE SETTINGS =====
+
+// ===== HERO VISUAL SETTINGS (rasm / neon yozuv) =====
+(function(){
+  const mode = document.getElementById('heroVisualMode');
+  if(!mode) return;
+  const $id = id => document.getElementById(id);
+  const fields = $id('heroNeonFields'), text = $id('heroNeonText'), color = $id('heroNeonColor');
+  const flicker = $id('heroNeonFlicker'), flickerVal = $id('heroNeonFlickerVal'), glass = $id('heroNeonGlass');
+  const saveBtn = $id('heroVisualSaveBtn'), status = $id('heroVisualStatus');
+  function say(t, c){ status.textContent = t; status.style.color = c || 'var(--gray)'; }
+  function ui(){ fields.hidden = mode.value !== 'neon'; flickerVal.textContent = flicker.value; }
+  mode.addEventListener('change', ui);
+  flicker.addEventListener('input', ui);
+  async function load(){
+    saveBtn.disabled = true;
+    try{
+      const d = await db.collection('settings').doc('site').get();
+      const x = d.exists ? d.data() : {};
+      mode.value = x.heroVisualMode === 'neon' ? 'neon' : 'image';
+      text.value = x.heroNeonText || '2027';
+      color.value = x.heroNeonColor || '#ffffff';
+      flicker.value = typeof x.heroNeonFlicker === 'number' ? x.heroNeonFlicker : 25;
+      glass.checked = x.heroNeonGlass === true;
+      saveBtn.disabled = false; say('');
+    }catch(e){ say("Sozlamani o'qib bo'lmadi. Sahifani yangilang.", '#c0392b'); }
+    ui();
+  }
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; say('Saqlanmoqda…');
+    try{
+      await db.collection('settings').doc('site').set({
+        heroVisualMode: mode.value,
+        heroNeonText: text.value.trim() || '2027',
+        heroNeonColor: color.value,
+        heroNeonFlicker: Number(flicker.value),
+        heroNeonGlass: glass.checked
+      }, { merge: true });
+      say('Saqlandi. Bosh sahifani yangilab tekshiring.', '#2e6f6e');
+    }catch(err){ say("Saqlashda xatolik. Qayta urinib ko'ring.", '#c0392b'); }
+    finally{ saveBtn.disabled = false; }
+  });
+  ui();
+  load();
+  const nav = $id('navSiteSettings');
+  if(nav) nav.addEventListener('click', load);
+})();
+// ===== /HERO VISUAL SETTINGS =====
 
 // ===== HOME DECOR SETTINGS (tugmalardagi qor + lampalar) =====
 (function(){
@@ -23438,7 +23512,7 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
     ['Sahifa bo‘limlari','parts','#2f9390','Imkoniyatlar, kirish kartochkalari, footer, blog',['settingToolsHeading','settingAccessHeading','settingFooterPhone','settingBlogHeading'].map(sec),true],
     ['Kabinet va chatlar','chat','#8b5cd6','Chatlar, kartochkalar, so‘z o‘yini',[cab, sec('settingWordGameEnabled')],true],
     ['Odamlar','people','#d0558a','Talabalar fikri, o‘qituvchi, storylar',[sec('tslAdminList'), sec('tiName'), $('storiesAdminCard')],false],
-    ['Bezaklar','spark','#38a05c','Qor, qor shari, gulchambar',[$('snowFxCard'), $('snowGlobeCard'), $('homeDecorCard'), $('garlandModeCard')],false],
+    ['Bezaklar','spark','#38a05c','Qor, qor shari, gulchambar',[$('snowFxCard'), $('heroVisualCard'), $('snowGlobeCard'), $('homeDecorCard'), $('garlandModeCard')],false],
     ['Telegram bot','send','#2a9fd0','Token va xabarnoma chatlari',[$('telegramBotCard')],false],
     ['Texnik ishlar','tool','#d65050','Saytni vaqtincha yopish',[$('maintenanceModeCard')],false]
   ];
