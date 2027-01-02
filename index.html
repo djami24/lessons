@@ -1918,7 +1918,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   function teardown(){ if(ctl){ try{ctl.destroy();}catch(e){} ctl=null; } }
   // Admin panel (Sayt sozlamalari) da "Snow globe" o'chirilgan bo'lsa — eski to'rtburchak rasm qoladi
   function enabled(){
-    try{ if(window.__siteSettings && window.__siteSettings.snowGlobeEnabled===false) return false; }catch(e){}
+    try{ var s=window.__siteSettings; if(s && (s.snowGlobeEnabled===false || s.heroVisualMode==='neon')) return false; }catch(e){}
     return true;
   }
   function turnOff(){
@@ -1964,6 +1964,56 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   // Sozlamalar (Firestore / kesh) kelganda yoki admin o'zgartirganda — darrov yoqish/o'chirish
   window.addEventListener('siteSettingsApplied',function(){ if(enabled()) load(); else turnOff(); });
   new MutationObserver(function(){ if(ctl) ctl.update({theme:theme()}); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+<!-- Bosh sahifa rasmi o'rnida neon yozuv (admin: heroVisualMode = 'neon') -->
+<style>
+.hm-visual.nx-on{background:#0b0d14 !important;}
+.hm-visual.nx-on > :not(.nx-host){display:none !important;}
+.hm-visual .nx-host{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;}
+</style>
+<script>
+(function(){
+  var ctl=null, host=null, sig='', loading=false;
+  function settings(){
+    if(window.__siteSettings) return window.__siteSettings;
+    try{ return JSON.parse(localStorage.getItem('efSiteSettingsCache'))||{}; }catch(e){ return {}; }
+  }
+  function off(box){
+    if(ctl){ ctl.destroy(); ctl=null; }
+    if(host){ host.remove(); host=null; }
+    sig='';
+    if(box && box.classList.contains('nx-on')) box.classList.remove('nx-on');
+  }
+  function sync(){
+    var box=document.querySelector('.hm-visual[data-site-hero-visual]'); if(!box) return;
+    var s=settings();
+    if(s.heroVisualMode!=='neon'){ if(ctl||host) off(box); return; }
+    if(!window.NeonSign){
+      if(loading) return; loading=true;
+      var sc=document.createElement('script'); sc.src='neon-text.js?v=1';
+      sc.onload=function(){ loading=false; sync(); };
+      sc.onerror=function(){ console.warn('neon-text.js topilmadi (index.html yonida bo\u2018lishi kerak)'); };
+      document.head.appendChild(sc); return;
+    }
+    var o={
+      text: s.heroNeonText || '2027',
+      colors: [s.heroNeonColor || '#ffffff'],
+      flicker: typeof s.heroNeonFlicker==='number' ? s.heroNeonFlicker/100 : 0.25,
+      glass: s.heroNeonGlass===true
+    };
+    var next=JSON.stringify(o);
+    // boshqa skript blokni qayta chizgan bo'lsa (rasm almashsa), neonni qaytadan qo'yamiz
+    if(host && host.parentNode!==box) off(box);
+    if(ctl){ if(next!==sig){ sig=next; ctl.update(o); } return; }
+    box.classList.add('nx-on');
+    host=document.createElement('div'); host.className='nx-host'; box.appendChild(host);
+    sig=next; ctl=NeonSign.mount(host,o);
+  }
+  window.addEventListener('siteSettingsApplied', sync);
+  var box=document.querySelector('.hm-visual[data-site-hero-visual]');
+  if(box) new MutationObserver(sync).observe(box,{childList:true});
+  sync();
 })();
 </script>
 <!-- Tugmalar ustidagi qor effekti (SnowCap) -->
