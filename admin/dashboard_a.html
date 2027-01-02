@@ -2350,6 +2350,29 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
       </div>
       <!-- ===== /SNOW GLOBE CARD ===== -->
 
+      <!-- ===== HOME DECOR CARD ===== -->
+      <div class="home-section-card" id="homeDecorCard" style="margin-bottom:28px; border:2px solid var(--adm-line,var(--line));">
+        <div class="home-section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:1.1rem;">Tugmalardagi qor va lampalar</h2>
+            <p style="margin:0; color:var(--gray); font-size:.85rem;">Belgilangan bo&lsquo;lsa yoqilgan. O&lsquo;zgartirgach &laquo;Saqlash&raquo; tugmasini bosing.</p>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px;">
+          <label for="snowCapToggle" style="cursor:pointer;"><b style="font-size:.92rem;">Tugmalar ustidagi qor</b><br><span style="font-size:.82rem; color:var(--gray);">Bosh sahifadagi tugmalar ustiga yig&lsquo;iladigan qor.</span></label>
+          <input type="checkbox" id="snowCapToggle" role="switch" style="width:20px; height:20px; flex:none; cursor:pointer;">
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px;">
+          <label for="garlandToggle" style="cursor:pointer;"><b style="font-size:.92rem;">Lampalar (gulchambar)</b><br><span style="font-size:.82rem; color:var(--gray);">Navbar atrofidagi lampalar. Faqat tungi rejimda ko&lsquo;rinadi.</span></label>
+          <input type="checkbox" id="garlandToggle" role="switch" style="width:20px; height:20px; flex:none; cursor:pointer;">
+        </div>
+        <div style="display:flex; gap:.7em; margin-top:14px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="btn btn-amber btn-sm" id="homeDecorSaveBtn" disabled>Saqlash</button>
+          <span id="homeDecorStatus" role="status" style="font-size:.82rem; color:var(--gray); min-height:1.2em;"></span>
+        </div>
+      </div>
+      <!-- ===== /HOME DECOR CARD ===== -->
+
       <!-- ===== GARLAND MODE CARD ===== -->
       <style>
         .gm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
@@ -9180,6 +9203,37 @@ async function notifyAbsentStudent(student, dateStr, note){
   if(nav) nav.addEventListener('click', load);
 })();
 // ===== /SNOW GLOBE SETTINGS =====
+
+// ===== HOME DECOR SETTINGS (tugmalardagi qor + lampalar) =====
+(function(){
+  const cap = document.getElementById('snowCapToggle'), lamps = document.getElementById('garlandToggle');
+  if(!cap || !lamps) return;
+  const saveBtn = document.getElementById('homeDecorSaveBtn'), status = document.getElementById('homeDecorStatus');
+  function say(text, color){ status.textContent = text; status.style.color = color || 'var(--gray)'; }
+  async function load(){
+    saveBtn.disabled = true;
+    try{
+      const d = await db.collection('settings').doc('site').get();
+      const x = d.exists ? d.data() : {};
+      cap.checked = x.snowCapEnabled !== false;
+      // lampalar hali alohida saqlanmagan bo'lsa, qor effekti holatiga ergashadi
+      lamps.checked = x.garlandEnabled !== undefined ? x.garlandEnabled === true : x.snowEnabled !== false;
+      saveBtn.disabled = false; say('');
+    }catch(e){ say("Sozlamani o'qib bo'lmadi. Sahifani yangilang.", '#c0392b'); }
+  }
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; say('Saqlanmoqda…');
+    try{
+      await db.collection('settings').doc('site').set({ snowCapEnabled: cap.checked, garlandEnabled: lamps.checked }, { merge: true });
+      say('Saqlandi. Bosh sahifani yangilab tekshiring.', '#2e6f6e');
+    }catch(err){ say("Saqlashda xatolik. Qayta urinib ko'ring.", '#c0392b'); }
+    finally{ saveBtn.disabled = false; }
+  });
+  load();
+  const nav = document.getElementById('navSiteSettings');
+  if(nav) nav.addEventListener('click', load);
+})();
+// ===== /HOME DECOR SETTINGS =====
 
 // ===== GARLAND MODE SETTINGS =====
 (function(){
@@ -23384,7 +23438,7 @@ body.admin-theme.dark .kd-bc b.kd-bc-cur{color:#f2f4f8;}
     ['Sahifa bo‘limlari','parts','#2f9390','Imkoniyatlar, kirish kartochkalari, footer, blog',['settingToolsHeading','settingAccessHeading','settingFooterPhone','settingBlogHeading'].map(sec),true],
     ['Kabinet va chatlar','chat','#8b5cd6','Chatlar, kartochkalar, so‘z o‘yini',[cab, sec('settingWordGameEnabled')],true],
     ['Odamlar','people','#d0558a','Talabalar fikri, o‘qituvchi, storylar',[sec('tslAdminList'), sec('tiName'), $('storiesAdminCard')],false],
-    ['Bezaklar','spark','#38a05c','Qor, qor shari, gulchambar',[$('snowFxCard'), $('snowGlobeCard'), $('garlandModeCard')],false],
+    ['Bezaklar','spark','#38a05c','Qor, qor shari, gulchambar',[$('snowFxCard'), $('snowGlobeCard'), $('homeDecorCard'), $('garlandModeCard')],false],
     ['Telegram bot','send','#2a9fd0','Token va xabarnoma chatlari',[$('telegramBotCard')],false],
     ['Texnik ishlar','tool','#d65050','Saytni vaqtincha yopish',[$('maintenanceModeCard')],false]
   ];
