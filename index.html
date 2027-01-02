@@ -1971,6 +1971,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
 .hm-visual.nx-on,html[data-theme="dark"] .hm-visual.nx-on{overflow:visible !important;background:transparent !important;border-color:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none;}
 .hm-visual.nx-on > :not(.nx-host){display:none !important;}
 .hm-visual .nx-host{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;}
+@media (max-width:760px){ body.home-body .hm-visual-wrap:has(.nx-on){margin-bottom:-1.6rem;} }
 </style>
 <script>
 (function(){
@@ -1991,6 +1992,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     if(ctl){ ctl.destroy(); ctl=null; }
     if(host){ host.remove(); host=null; }
     sig='';
+    if(box){ box.style.height=''; box.style.aspectRatio=''; }
     if(box && box.classList.contains('nx-on')) box.classList.remove('nx-on');
   }
   function sync(){
@@ -1999,7 +2001,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     if(s.heroVisualMode!=='neon'){ if(ctl||host) off(box); return; }
     if(!window.NeonSign){
       if(loading) return; loading=true;
-      var sc=document.createElement('script'); sc.src='neon-text.js?v=2';
+      var sc=document.createElement('script'); sc.src='neon-text.js?v=3';
       sc.onload=function(){ loading=false; sync(); };
       sc.onerror=function(){ console.warn('neon-text.js topilmadi (index.html yonida bo\u2018lishi kerak)'); };
       document.head.appendChild(sc); return;
@@ -2028,6 +2030,12 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     if(ctl){ if(next!==sig){ sig=next; ctl.update(o); } return; }
     box.classList.add('nx-on');
     host=document.createElement('div'); host.className='nx-host'; box.appendChild(host);
+    // telefonda blok kvadrat emas, balandligi yozuvga moslanadi (tepa-pastda bo'sh joy qolmasin)
+    o.onSize=function(w,h){
+      var W=box.clientWidth, phone=window.matchMedia('(max-width: 760px)').matches;
+      var px=phone && W ? Math.round(Math.min(W, W*h/w + 16))+'px' : '';
+      if(box.style.height!==px){ box.style.height=px; box.style.aspectRatio=px?'auto':''; }
+    };
     sig=next; ctl=NeonSign.mount(host,o);
   }
   window.addEventListener('siteSettingsApplied', sync);
