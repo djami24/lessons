@@ -1974,6 +1974,10 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
   vertical-align: top;
 }
 
+.snow-cap.snow-cap--off, .snow-cap.snow-cap--off > * {
+  touch-action: manipulation;
+}
+
 .snow-cap--block {
   display: flex;
 }
@@ -2402,6 +2406,12 @@ function snowCap(host, options) {
     };
 }
 
+  function capEnabled() {
+    let s = window.__siteSettings;
+    if (!s) { try { s = JSON.parse(localStorage.getItem('efSiteSettingsCache')); } catch (e) {} }
+    return !(s && s.snowCapEnabled === false);
+  }
+
   document.querySelectorAll('.hm-pill, .hm-tg, .btn-primary, .btn-outline-teal, .hm-live').forEach(function (btn, n) {
     const host = document.createElement('span');
     host.className = 'snow-cap';
@@ -2411,6 +2421,11 @@ function snowCap(host, options) {
     let destroy;
     const start = () => {
       destroy?.();
+      destroy = undefined;
+      // Admin panel > Sayt sozlamalari > Bezaklar: snowCapEnabled (standart: yoqilgan)
+      const on = capEnabled();
+      host.classList.toggle('snow-cap--off', !on);
+      if (!on) return;
       destroy = snowCap(host, {
         theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
         depth: small ? 8 : 11,
@@ -2419,6 +2434,12 @@ function snowCap(host, options) {
     };
     start();
     new MutationObserver(start).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+    let was = capEnabled();
+    window.addEventListener('siteSettingsApplied', () => {
+      if (capEnabled() === was) return;
+      was = !was;
+      start();
+    });
   });
 })();
 </script>
