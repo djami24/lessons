@@ -2366,7 +2366,8 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
         </label>
         <div id="heroNeonFields">
           <label class="field"><span>Neon yozuv matni</span><input type="text" id="heroNeonText" maxlength="20" placeholder="2027"></label>
-          <label class="field"><span>Yorug&lsquo;lik rangi</span><input type="color" id="heroNeonColor" value="#ffffff"></label>
+          <label class="field"><span>Tungi rejimdagi rang</span><input type="color" id="heroNeonColor" value="#ffffff"></label>
+          <label class="field"><span>Kunduzgi rejimdagi rang</span><input type="color" id="heroNeonColorDay" value="#000000"></label>
           <label class="field"><span>Miltillash: <b id="heroNeonFlickerVal">25</b>%</span><input type="range" id="heroNeonFlicker" min="0" max="100" step="5" value="25"></label>
           <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom:8px;"><input type="checkbox" id="heroNeonGlass"> Shisha taglik ustida</label>
         </div>
@@ -9236,6 +9237,7 @@ async function notifyAbsentStudent(student, dateStr, note){
   const mode = document.getElementById('heroVisualMode');
   if(!mode) return;
   const $id = id => document.getElementById(id);
+  const colorDay = $id('heroNeonColorDay');
   const fields = $id('heroNeonFields'), text = $id('heroNeonText'), color = $id('heroNeonColor');
   const flicker = $id('heroNeonFlicker'), flickerVal = $id('heroNeonFlickerVal'), glass = $id('heroNeonGlass');
   const saveBtn = $id('heroVisualSaveBtn'), status = $id('heroVisualStatus');
@@ -9251,6 +9253,7 @@ async function notifyAbsentStudent(student, dateStr, note){
       mode.value = x.heroVisualMode === 'neon' ? 'neon' : 'image';
       text.value = x.heroNeonText || '2027';
       color.value = x.heroNeonColor || '#ffffff';
+      colorDay.value = x.heroNeonColorDay || '#000000';
       flicker.value = typeof x.heroNeonFlicker === 'number' ? x.heroNeonFlicker : 25;
       glass.checked = x.heroNeonGlass === true;
       saveBtn.disabled = false; say('');
@@ -9264,6 +9267,7 @@ async function notifyAbsentStudent(student, dateStr, note){
         heroVisualMode: mode.value,
         heroNeonText: text.value.trim() || '2027',
         heroNeonColor: color.value,
+        heroNeonColorDay: colorDay.value,
         heroNeonFlicker: Number(flicker.value),
         heroNeonGlass: glass.checked
       }, { merge: true });
