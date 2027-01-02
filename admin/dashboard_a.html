@@ -2365,7 +2365,8 @@ html body #view-home .hmx-card .hwb-body .today-assign-footer > span:hover{backg
           </select>
         </label>
         <div id="heroNeonFields">
-          <label class="field"><span>Neon yozuv matni</span><input type="text" id="heroNeonText" maxlength="20" placeholder="2027"></label>
+          <label class="field"><span>Neon yozuv matni (yangi qator uchun Enter bosing)</span><textarea id="heroNeonText" rows="3" maxlength="60" placeholder="2027"></textarea></label>
+          <label class="field"><span>Yozuv hajmi: <b id="heroNeonSizeVal">70</b>%</span><input type="range" id="heroNeonSize" min="20" max="100" step="5" value="70"></label>
           <label class="field"><span>Tungi rejimdagi rang</span><input type="color" id="heroNeonColor" value="#ffffff"></label>
           <label class="field"><span>Kunduzgi rejimdagi rang</span><input type="color" id="heroNeonColorDay" value="#000000"></label>
           <label class="field"><span>Miltillash: <b id="heroNeonFlickerVal">25</b>%</span><input type="range" id="heroNeonFlicker" min="0" max="100" step="5" value="25"></label>
@@ -9238,13 +9239,15 @@ async function notifyAbsentStudent(student, dateStr, note){
   if(!mode) return;
   const $id = id => document.getElementById(id);
   const colorDay = $id('heroNeonColorDay');
+  const size = $id('heroNeonSize'), sizeVal = $id('heroNeonSizeVal');
   const fields = $id('heroNeonFields'), text = $id('heroNeonText'), color = $id('heroNeonColor');
   const flicker = $id('heroNeonFlicker'), flickerVal = $id('heroNeonFlickerVal'), glass = $id('heroNeonGlass');
   const saveBtn = $id('heroVisualSaveBtn'), status = $id('heroVisualStatus');
   function say(t, c){ status.textContent = t; status.style.color = c || 'var(--gray)'; }
-  function ui(){ fields.hidden = mode.value !== 'neon'; flickerVal.textContent = flicker.value; }
+  function ui(){ fields.hidden = mode.value !== 'neon'; flickerVal.textContent = flicker.value; sizeVal.textContent = size.value; }
   mode.addEventListener('change', ui);
   flicker.addEventListener('input', ui);
+  size.addEventListener('input', ui);
   async function load(){
     saveBtn.disabled = true;
     try{
@@ -9254,6 +9257,7 @@ async function notifyAbsentStudent(student, dateStr, note){
       text.value = x.heroNeonText || '2027';
       color.value = x.heroNeonColor || '#ffffff';
       colorDay.value = x.heroNeonColorDay || '#000000';
+      size.value = typeof x.heroNeonSize === 'number' ? x.heroNeonSize : 70;
       flicker.value = typeof x.heroNeonFlicker === 'number' ? x.heroNeonFlicker : 25;
       glass.checked = x.heroNeonGlass === true;
       saveBtn.disabled = false; say('');
@@ -9268,6 +9272,7 @@ async function notifyAbsentStudent(student, dateStr, note){
         heroNeonText: text.value.trim() || '2027',
         heroNeonColor: color.value,
         heroNeonColorDay: colorDay.value,
+        heroNeonSize: Number(size.value),
         heroNeonFlicker: Number(flicker.value),
         heroNeonGlass: glass.checked
       }, { merge: true });
