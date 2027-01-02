@@ -2001,6 +2001,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
       text: s.heroNeonText || '2027',
       colors: [night ? (s.heroNeonColor || '#ffffff') : '#ffffff'],
       ink: night ? '' : (s.heroNeonColorDay || '#000000'),
+      scale: typeof s.heroNeonSize==='number' ? s.heroNeonSize/100 : 0.7,
       glow: night ? 1 : 0,
       flicker: typeof s.heroNeonFlicker==='number' ? s.heroNeonFlicker/100 : 0.25,
       glass: s.heroNeonGlass===true
