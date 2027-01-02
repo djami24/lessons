@@ -1728,6 +1728,7 @@ const createSign = (canvas, first, onFail) => {
     const height = look.glass && sheet ? Math.max(mesh.height, sheet.reachY * 2) : mesh.height;
     const across = Math.max(width / scale / 2, (height / scale / 2) * aspect);
     half = [across, across / aspect];
+    if (look.onSize) look.onSize(width, height);
     still = false;
   };
 
