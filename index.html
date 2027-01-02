@@ -1968,7 +1968,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
 </script>
 <!-- Bosh sahifa rasmi o'rnida neon yozuv (admin: heroVisualMode = 'neon') -->
 <style>
-.hm-visual.nx-on{background:#0b0d14 !important;}
+.hm-visual.nx-on,html[data-theme="dark"] .hm-visual.nx-on{overflow:visible !important;background:transparent !important;border-color:transparent !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none;}
 .hm-visual.nx-on > :not(.nx-host){display:none !important;}
 .hm-visual .nx-host{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;}
 </style>
@@ -1991,14 +1991,17 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     if(s.heroVisualMode!=='neon'){ if(ctl||host) off(box); return; }
     if(!window.NeonSign){
       if(loading) return; loading=true;
-      var sc=document.createElement('script'); sc.src='neon-text.js?v=1';
+      var sc=document.createElement('script'); sc.src='neon-text.js?v=2';
       sc.onload=function(){ loading=false; sync(); };
       sc.onerror=function(){ console.warn('neon-text.js topilmadi (index.html yonida bo\u2018lishi kerak)'); };
       document.head.appendChild(sc); return;
     }
+    var night=document.documentElement.getAttribute('data-theme')==='dark';
     var o={
       text: s.heroNeonText || '2027',
-      colors: [s.heroNeonColor || '#ffffff'],
+      colors: [night ? (s.heroNeonColor || '#ffffff') : '#ffffff'],
+      ink: night ? '' : (s.heroNeonColorDay || '#000000'),
+      glow: night ? 1 : 0,
       flicker: typeof s.heroNeonFlicker==='number' ? s.heroNeonFlicker/100 : 0.25,
       glass: s.heroNeonGlass===true
     };
@@ -2011,6 +2014,7 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
     sig=next; ctl=NeonSign.mount(host,o);
   }
   window.addEventListener('siteSettingsApplied', sync);
+  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   var box=document.querySelector('.hm-visual[data-site-hero-visual]');
   if(box) new MutationObserver(sync).observe(box,{childList:true});
   sync();
