@@ -1975,6 +1975,14 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
 <script>
 (function(){
   var ctl=null, host=null, sig='', loading=false;
+  var FONTS={
+    christmas:['Mountains of Christmas',700,'Mountains+of+Christmas:wght@700'],
+    jakarta:['Plus Jakarta Sans',800,'Plus+Jakarta+Sans:wght@800'],
+    merriweather:['Merriweather',900,'Merriweather:wght@900'],
+    berkshire:['Berkshire Swash',400,'Berkshire+Swash'],
+    pacifico:['Pacifico',400,'Pacifico'],
+    sacramento:['Sacramento',400,'Sacramento']
+  };
   function settings(){
     if(window.__siteSettings) return window.__siteSettings;
     try{ return JSON.parse(localStorage.getItem('efSiteSettingsCache'))||{}; }catch(e){ return {}; }
@@ -1997,10 +2005,18 @@ html[data-theme="dark"] body.home-body .hm-stat-ic{background:rgba(255,255,255,.
       document.head.appendChild(sc); return;
     }
     var night=document.documentElement.getAttribute('data-theme')==='dark';
+    var key=FONTS[s.heroNeonFont] ? s.heroNeonFont : 'christmas', f=FONTS[key];
     var o={
+      fontFamily: "'"+f[0]+"'",
+      fontWeight: f[1],
+      fontUrl: 'https://fonts.googleapis.com/css2?family='+f[2]+'&display=swap',
+      thickness: key==='sacramento' ? 0.055 : 0.045,
       text: s.heroNeonText || '2027',
       colors: [night ? (s.heroNeonColor || '#ffffff') : '#ffffff'],
       ink: night ? '' : (s.heroNeonColorDay || '#000000'),
+      lineHeight: typeof s.heroNeonLine==='number' ? s.heroNeonLine/100 : 1.5,
+      // harflar ustma-ust tushmasligi uchun zichlashtirish faqat sof raqamlarda
+      letterSpacing: key!=='sacramento' ? 0.02 : (/^\d+$/.test(s.heroNeonText || '2027') ? -0.09 : 0),
       scale: typeof s.heroNeonSize==='number' ? s.heroNeonSize/100 : 0.7,
       glow: night ? 1 : 0,
       flicker: typeof s.heroNeonFlicker==='number' ? s.heroNeonFlicker/100 : 0.25,
