@@ -1340,6 +1340,8 @@ uniform vec2 uPixels;
 uniform float uTime;
 uniform float uGrain;
 uniform float uDot;
+uniform float uInk;
+uniform vec3 uInkColor;
 out vec4 outColor;
 
 vec2 project(vec3 at) {
@@ -1446,6 +1448,12 @@ void main() {
   color = max(color + (fine * 0.004 + film * uGrain * 0.05 * smoothstep(0.0, 0.2, peak) * body) * step(0.002, peak), 0.0);
   float alpha = clamp(max(max(color.r, max(color.g, color.b)), 1.0 - (1.0 - cover) * (1.0 - solid)), 0.0, 1.0);
   outColor = vec4(min(color, alpha), alpha) * uFade;
+  if (uInk > 0.5) {
+    // kunduzgi rejim: naychalar tanlangan rangda "siyoh" bo'lib chiziladi (yorug' fonda ko'rinishi uchun)
+    float lit = max(color.r, max(color.g, color.b));
+    float a = max(smoothstep(0.35, 0.92, lit), uGlass * lit * 0.6) * uFade;
+    outColor = vec4(uInkColor * a, a);
+  }
 }`;
 
 const GLOW_SIGMAS = [0.8, 2.1, 5, 11, 24];
@@ -1958,6 +1966,9 @@ const createSign = (canvas, first, onFail) => {
     gl.uniform1f(item.at('uTime'), calm.matches ? 0 : Math.floor(time * 24) % 997);
     gl.uniform1f(item.at('uGrain'), clamp(look.grain, 0, 1));
     gl.uniform1f(item.at('uDot'), Math.max(1, (width / Math.max(1, canvas.clientWidth)) * 0.8));
+    const ink = look.ink ? parseInt(look.ink.slice(1), 16) : 0;
+    gl.uniform1f(item.at('uInk'), look.ink ? 1 : 0);
+    gl.uniform3f(item.at('uInkColor'), ((ink >> 16) & 255) / 255, ((ink >> 8) & 255) / 255, (ink & 255) / 255);
     screen();
     gl.bindVertexArray(null);
   };
@@ -2179,7 +2190,7 @@ const DEFAULTS = {
   fontWeight: 400, fontStyle: 'normal', letterSpacing: -0.09, lineHeight: 1, scale: 0.7,
   tubes: 'single', thickness: 0.055, brightness: 1, core: 1, glow: 1, spread: 1, plasma: 0.3,
   grain: 0, flicker: 0.25, faultyLetters: 0, on: true, intro: true, introDelay: 0,
-  glass: false, glassShape: 'contour', glassPadding: 0.12, glassColor: '#ffffff', glassOpacity: 0.35,
+  ink: '', glass: false, glassShape: 'contour', glassPadding: 0.12, glassColor: '#ffffff', glassOpacity: 0.35,
   interactive: true, tilt: 1, clickable: true, dpr: 0
 };
 
@@ -2201,7 +2212,8 @@ function mount(root, options){
     s.textContent = look.text;
     s.style.cssText = 'position:absolute;inset:0;display:grid;place-items:center;white-space:pre;font-size:clamp(3rem,14vw,8rem);text-shadow:0 0 .12em currentColor;';
     s.style.fontFamily = look.fontFamily + ', cursive';
-    s.style.color = look.colors[0];
+    s.style.color = look.ink || look.colors[0];
+    if(look.ink) s.style.textShadow = 'none';
     root.appendChild(s);
   };
   const open = () => { sign = createSign(canvas, look, plain); if(!sign) plain(); };
